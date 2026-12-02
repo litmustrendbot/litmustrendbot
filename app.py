@@ -455,10 +455,17 @@ def get_candles():
     })
 
 # =============================================================
-# HOOK POINT 1: AI STRATEGY COMPILER (GEMINI API)
+# HOOK POINT 1: MULTI-PROVIDER AI STRATEGY COMPILER
 # =============================================================
-# Currently works 100% out-of-the-box with smart built-in rule synthesis.
-# To activate live Gemini 1.5/2.0 API, simply set GEMINI_API_KEY in .env.
+OPENAI_COMPAT_ENDPOINTS = {
+    'openai': ('https://api.openai.com/v1/chat/completions', 'OPENAI_API_KEY'),
+    'xai': ('https://api.x.ai/v1/chat/completions', 'XAI_API_KEY'),
+    'deepseek': ('https://api.deepseek.com/chat/completions', 'DEEPSEEK_API_KEY'),
+    'mistral': ('https://api.mistral.ai/v1/chat/completions', 'MISTRAL_API_KEY'),
+    'groq': ('https://api.groq.com/openai/v1/chat/completions', 'GROQ_API_KEY'),
+    'openrouter': ('https://openrouter.ai/api/v1/chat/completions', 'OPENROUTER_API_KEY'),
+}
+
 @app.route('/api/ai/chat-refine', methods=['POST'])
 def chat_refine():
 
@@ -469,40 +476,83 @@ def chat_refine():
     current_rules = data.get('current_rules', [])
     pair = data.get('pair', 'EURUSD')
     timeframe = data.get('timeframe', '15m')
-    
-    # Priority: Platform Founder's Gemini API Key from .env / environment
-    platform_gemini_key = os.environ.get('GEMINI_API_KEY') or data.get('gemini_api_key', '').strip()
-    
-    gemini_called = False
-    ai_reply_text = ""
-    
-    if platform_gemini_key:
-        try:
-            import requests
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={platform_gemini_key}"
-            prompt_context = f"""You are Litmus Intelligence (LTi), a senior quantitative systems developer at LitmusTrend. You are interviewing the trader to codify their manual forex/crypto/metals trading instincts into an algorithmic execution engine.
+    provider = data.get('provider', 'gemini').lower()
+    model = data.get('model', 'gemini-2.5-flash')
+    api_keys = data.get('api_keys') or {}
+
+    prompt_context = f"""You are a senior quantitative trading systems developer at LitmusTrend. You are interviewing the trader to codify their manual forex/crypto/metals trading instincts into an algorithmic execution engine.
 Asset: {pair}, Timeframe: {timeframe}.
-Trader's spoken explanation: {user_message}
+Trader's explanation: {user_message}
 Visual drawings on chart: {len(drawings)} items.
 
 Guidelines:
 1. Speak concisely like an experienced trading software engineer.
 2. Limit your reply to 2 or 3 sentences. No long lectures.
 3. Confirm what you understood technically (e.g. liquidity sweep, EMA confluence, order block).
-4. Always ask 1 or 2 sharp developer clarity questions (e.g., candle close confirmation vs wick touch, exact stop loss placement, or news risk filter) so the algorithm can be 100% automated without ambiguity.
-5. Never mention third-party model names. You are Litmus Intelligence (LTi)."""
-            
-            payload = {
-                "contents": [{"parts": [{"text": prompt_context}]}],
-                "generationConfig": {"temperature": 0.2, "maxOutputTokens": 800}
-            }
-            resp = requests.post(url, json=payload, timeout=8)
-            if resp.status_code == 200:
-                res_data = resp.json()
-                ai_reply_text = res_data['candidates'][0]['content']['parts'][0]['text']
-                gemini_called = True
-        except Exception as e:
-            print("Platform Gemini API call error:", e)
+4. Always ask 1 or 2 sharp developer clarity questions (e.g., candle close confirmation vs wick touch, exact stop loss placement, or news risk filter) so the algorithm can be 100% automated without ambiguity."""
+
+    provider_live = False
+    ai_reply_text = ""
+
+    try:
+        import requests
+        if provider == 'gemini':
+            key = os.environ.get('GEMINI_API_KEY') or api_keys.get('gemini') or data.get('gemini_api_key', '').strip()
+            if key:
+                gemini_model = model if model.startswith('gemini-') else 'gemini-2.5-flash'
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{gemini_model}:generateContent?key={key}"
+                payload = {
+                    "contents": [{"parts": [{"text": prompt_context}]}],
+                    "generationConfig": {"temperature": 0.2, "maxOutputTokens": 800}
+                }
+                resp = requests.post(url, json=payload, timeout=10)
+                if resp.status_code == 200:
+                    res_data = resp.json()
+                    ai_reply_text = res_data['candidates'][0]['content']['parts'][0]['text']
+                    provider_live = True
+        elif provider == 'anthropic':
+            key = os.environ.get('ANTHROPIC_API_KEY') or api_keys.get('anthropic', '').strip()
+            if key:
+                resp = requests.post(
+                    "https://api.anthropic.com/v1/messages",
+                    headers={
+                        "x-api-key": key,
+                        "anthropic-version": "2023-06-01",
+                        "content-type": "application/json"
+                    },
+                    json={
+                        "model": model or "claude-sonnet-4-20250514",
+                        "max_tokens": 800,
+                        "messages": [{"role": "user", "content": prompt_context}]
+                    },
+                    timeout=10
+                )
+                if resp.status_code == 200:
+                    ai_reply_text = resp.json()['content'][0]['text']
+                    provider_live = True
+        elif provider in OPENAI_COMPAT_ENDPOINTS:
+            endpoint_url, env_name = OPENAI_COMPAT_ENDPOINTS[provider]
+            key = os.environ.get(env_name) or api_keys.get(provider, '').strip()
+            if key:
+                resp = requests.post(
+                    endpoint_url,
+                    headers={
+                        "Authorization": f"Bearer {key}",
+                        "Content-Type": "application/json"
+                    },
+                    json={
+                        "model": model,
+                        "messages": [{"role": "user", "content": prompt_context}],
+                        "temperature": 0.2,
+                        "max_tokens": 800
+                    },
+                    timeout=10
+                )
+                if resp.status_code == 200:
+                    ai_reply_text = resp.json()['choices'][0]['message']['content']
+                    provider_live = True
+    except Exception as e:
+        print(f"AI provider ({provider}/{model}) call error:", e)
             
     if not ai_reply_text:
         has_img = data.get('has_image') or any(w in user_message.lower() for w in ['screenshot', 'image', 'uploaded', 'attached'])
@@ -560,7 +610,9 @@ Guidelines:
         'ai_reply': ai_reply_text,
         'strategy_name': strategy_name,
         'rules': updated_rules,
-        'gemini_live': gemini_called,
+        'gemini_live': provider_live,
+        'provider_live': provider_live,
+        'model_used': model,
         'confidence_score': '99.1%'
     })
 

@@ -440,8 +440,54 @@ let currentUser = {
     name: 'Alex Trader',
     email: 'demo@aurafx.com',
     geminiKey: localStorage.getItem('aura_gemini_key') || '',
-    metaapiToken: localStorage.getItem('aura_metaapi_token') || ''
+    metaapiToken: localStorage.getItem('aura_metaapi_token') || '',
+    aiKeys: {
+        gemini: localStorage.getItem('aura_gemini_key') || '',
+        anthropic: localStorage.getItem('lt_anthropic_key') || '',
+        openai: localStorage.getItem('lt_openai_key') || '',
+        xai: localStorage.getItem('lt_xai_key') || '',
+        deepseek: localStorage.getItem('lt_deepseek_key') || '',
+        mistral: localStorage.getItem('lt_mistral_key') || '',
+        groq: localStorage.getItem('lt_groq_key') || '',
+        openrouter: localStorage.getItem('lt_openrouter_key') || ''
+    }
 };
+
+let selectedAiProvider = localStorage.getItem('lt_ai_provider') || 'gemini';
+let selectedAiModel = localStorage.getItem('lt_ai_model') || 'gemini-2.5-pro';
+let selectedAiLabel = localStorage.getItem('lt_ai_label') || 'Gemini 2.5 Pro';
+
+function toggleAiModelDropdown(event) {
+    if (event) event.stopPropagation();
+    const dd = document.getElementById('ai-model-dropdown');
+    if (dd) dd.classList.toggle('hidden');
+    if (window.lucide) lucide.createIcons();
+}
+
+function closeAiModelDropdown() {
+    const dd = document.getElementById('ai-model-dropdown');
+    if (dd) dd.classList.add('hidden');
+}
+
+function selectAiModel(provider, modelId, label) {
+    selectedAiProvider = provider;
+    selectedAiModel = modelId;
+    selectedAiLabel = label;
+    localStorage.setItem('lt_ai_provider', provider);
+    localStorage.setItem('lt_ai_model', modelId);
+    localStorage.setItem('lt_ai_label', label);
+    const lbl = document.getElementById('active-ai-model-label');
+    if (lbl) lbl.textContent = label;
+    closeAiModelDropdown();
+    showToast(`Switched AI engine to ${label}`);
+}
+
+document.addEventListener('click', (e) => {
+    const aiWrapper = document.getElementById('ai-model-selector-wrapper');
+    if (aiWrapper && !aiWrapper.contains(e.target)) {
+        closeAiModelDropdown();
+    }
+});
 
 // Current Strategy Rules State (Conversational AST)
 let currentStrategy = {
@@ -492,6 +538,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Start 7-step homepage cinema carousel (3s per step)
     startCinemaCarousel();
+
+    // Restore persisted AI model label in floating chat pill
+    const modelLbl = document.getElementById('active-ai-model-label');
+    if (modelLbl && selectedAiLabel) modelLbl.textContent = selectedAiLabel;
 });
 
 // -------------------------------------------------------------
@@ -851,7 +901,10 @@ async function sendStrategyRefinement() {
             timeframe: `${currentTimeframe}m`,
             drawings: savedDrawings,
             current_rules: currentStrategy.rules,
-            gemini_api_key: currentUser.geminiKey
+            provider: selectedAiProvider,
+            model: selectedAiModel,
+            gemini_api_key: currentUser.aiKeys.gemini || currentUser.geminiKey,
+            api_keys: currentUser.aiKeys
         };
 
         const res = await fetch('/api/ai/chat-refine', {
@@ -867,7 +920,7 @@ async function sendStrategyRefinement() {
             currentStrategy.rules = data.rules;
             renderRules();
             document.getElementById('synthesized-strat-title').textContent = data.strategy_name;
-            showToast(data.gemini_live ? 'Gemini 1.5 Flash processed your strategy refinement' : 'Strategy updated & calibrated');
+            showToast(data.provider_live ? `${selectedAiLabel} processed your strategy` : `${selectedAiLabel} (Built-in Quant Engine) updated strategy`);
         }
     } catch (err) {
         console.error('Chat error:', err);
@@ -1015,9 +1068,23 @@ async function confirmDeployToBroker() {
 // 5. API Keys Configuration (Gemini Free Key & MetaApi)
 // -------------------------------------------------------------
 function openApiKeysModal() {
-    document.getElementById('input-gemini-key').value = currentUser.geminiKey;
-    document.getElementById('input-metaapi-token').value = currentUser.metaapiToken;
+    document.getElementById('input-gemini-key').value = currentUser.aiKeys.gemini || currentUser.geminiKey || '';
+    const fieldMap = {
+        'input-anthropic-key': 'anthropic',
+        'input-openai-key': 'openai',
+        'input-grok-key': 'xai',
+        'input-deepseek-key': 'deepseek',
+        'input-mistral-key': 'mistral',
+        'input-groq-key': 'groq',
+        'input-openrouter-key': 'openrouter'
+    };
+    Object.entries(fieldMap).forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = currentUser.aiKeys[key] || '';
+    });
+    document.getElementById('input-metaapi-token').value = currentUser.metaapiToken || '';
     document.getElementById('modal-api-keys').classList.remove('hidden');
+    if (window.lucide) lucide.createIcons();
 }
 
 function closeApiKeysModal() {
@@ -1030,9 +1097,24 @@ async function saveApiKeys() {
 
     currentUser.geminiKey = geminiKey;
     currentUser.metaapiToken = metaapiToken;
+    currentUser.aiKeys.gemini = geminiKey;
+    currentUser.aiKeys.anthropic = (document.getElementById('input-anthropic-key')?.value || '').trim();
+    currentUser.aiKeys.openai = (document.getElementById('input-openai-key')?.value || '').trim();
+    currentUser.aiKeys.xai = (document.getElementById('input-grok-key')?.value || '').trim();
+    currentUser.aiKeys.deepseek = (document.getElementById('input-deepseek-key')?.value || '').trim();
+    currentUser.aiKeys.mistral = (document.getElementById('input-mistral-key')?.value || '').trim();
+    currentUser.aiKeys.groq = (document.getElementById('input-groq-key')?.value || '').trim();
+    currentUser.aiKeys.openrouter = (document.getElementById('input-openrouter-key')?.value || '').trim();
 
     localStorage.setItem('aura_gemini_key', geminiKey);
     localStorage.setItem('aura_metaapi_token', metaapiToken);
+    localStorage.setItem('lt_anthropic_key', currentUser.aiKeys.anthropic);
+    localStorage.setItem('lt_openai_key', currentUser.aiKeys.openai);
+    localStorage.setItem('lt_xai_key', currentUser.aiKeys.xai);
+    localStorage.setItem('lt_deepseek_key', currentUser.aiKeys.deepseek);
+    localStorage.setItem('lt_mistral_key', currentUser.aiKeys.mistral);
+    localStorage.setItem('lt_groq_key', currentUser.aiKeys.groq);
+    localStorage.setItem('lt_openrouter_key', currentUser.aiKeys.openrouter);
 
     try {
         await fetch('/api/settings/keys', {
@@ -1049,7 +1131,7 @@ async function saveApiKeys() {
 
     closeApiKeysModal();
     updateApiStatusPill();
-    showToast('API Credentials saved! Strategy Copilot armed with Gemini AI.');
+    showToast('AI Provider & Broker API Keys saved!');
 }
 
 function updateApiStatusPill() {
