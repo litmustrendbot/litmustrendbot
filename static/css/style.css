@@ -1,0 +1,519 @@
+/* Apple Design System Styling for LitmusTrend (Cupertino Light Mode) */
+
+@layer utilities {
+    .glass-panel {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(24px) saturate(180%);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+}
+
+/* Custom Apple Scrollbars */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.15);
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.25);
+}
+
+/* Nav Tab Active States */
+.nav-tab-btn.active {
+    background: transparent;
+    color: #FFFFFF;
+    box-shadow: none;
+    border: none;
+}
+
+/* Inactive header tabs: icon only; Active header tab: text only */
+.nav-tab-btn .nav-tab-label {
+    display: none;
+}
+.nav-tab-btn .nav-tab-icon {
+    display: inline-block;
+}
+.nav-tab-btn.active .nav-tab-icon {
+    display: none;
+}
+.nav-tab-btn.active .nav-tab-label {
+    display: inline-block;
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+/* Tool Button Active State */
+.tool-btn.active {
+    background: rgba(6, 182, 212, 0.2) !important;
+    color: #38BDF8 !important;
+    border: 1px solid rgba(56, 189, 248, 0.4) !important;
+}
+
+/* Smooth SVG Grid & Lines (Light Mode) */
+.chart-grid-line {
+    stroke: rgba(255, 255, 255, 0.06);
+    stroke-dasharray: 4, 4;
+}
+
+.chart-axis-text {
+    fill: #94A3B8;
+    font-size: 10px;
+    font-family: "JetBrains Mono", monospace;
+}
+
+/* Pulse Animation for Live Order Execution */
+@keyframes softPulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.6;
+        transform: scale(1.05);
+    }
+}
+
+.animate-soft-pulse {
+    animation: softPulse 2s infinite ease-in-out;
+}
+
+/* Candle Hover Glow */
+.candle-bar {
+    transition: filter 0.15s ease;
+}
+.candle-bar:hover {
+    filter: brightness(0.92);
+}
+
+/* ======================================================== */
+/* 3-Second Popping Step Showcase & Dynamic Backgrounds     */
+/* ======================================================== */
+
+/* Dynamic Background Slides (Full Bleed Cross-Fade) */
+.cinema-bg-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(1.04);
+    transition: opacity 1.0s cubic-bezier(0.16, 1, 0.3, 1), transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 1;
+}
+
+.cinema-bg-slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+    z-index: 2;
+}
+
+/* Professional Moving Gradient Animations (No Dots, Organic Fluid Floating) */
+@keyframes orbFloatA {
+    0% {
+        transform: translate(0px, 0px) scale(1);
+    }
+    33% {
+        transform: translate(90px, -60px) scale(1.15);
+    }
+    66% {
+        transform: translate(-60px, 70px) scale(0.92);
+    }
+    100% {
+        transform: translate(0px, 0px) scale(1);
+    }
+}
+
+@keyframes orbFloatB {
+    0% {
+        transform: translate(0px, 0px) scale(1);
+    }
+    33% {
+        transform: translate(-70px, 80px) scale(0.88);
+    }
+    66% {
+        transform: translate(70px, -50px) scale(1.18);
+    }
+    100% {
+        transform: translate(0px, 0px) scale(1);
+    }
+}
+
+@keyframes orbFloatC {
+    0% {
+        transform: translate(0px, 0px) scale(1) rotate(0deg);
+    }
+    50% {
+        transform: translate(50px, 40px) scale(1.12) rotate(180deg);
+    }
+    100% {
+        transform: translate(0px, 0px) scale(1) rotate(360deg);
+    }
+}
+
+@keyframes gradientShift {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.animate-orb-a {
+    animation: orbFloatA 18s ease-in-out infinite;
+    will-change: transform;
+}
+
+.animate-orb-b {
+    animation: orbFloatB 22s ease-in-out infinite;
+    will-change: transform;
+}
+
+.animate-orb-c {
+    animation: orbFloatC 26s ease-in-out infinite;
+    will-change: transform;
+}
+
+/* Apple-Grade Moving Aurora Gradient Mesh */
+.apple-aurora-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(140px);
+    mix-blend-mode: screen;
+    opacity: 0.7;
+    will-change: transform;
+    pointer-events: none;
+}
+
+.apple-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 50%, rgba(5, 5, 12, 0.0) 0%, rgba(5, 5, 12, 0.4) 60%, rgba(5, 5, 12, 0.88) 100%);
+    z-index: 5;
+}
+
+/* Authentic Cupertino Keynote Eyebrow Capsule */
+.apple-eyebrow-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 1rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+}
+
+.apple-eyebrow-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #22C55E;
+    box-shadow: 0 0 10px #22C55E, 0 0 4px #4ADE80;
+    animation: applePulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes applePulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+.apple-hero-headline {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro", "Plus Jakarta Sans", sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+    background: linear-gradient(180deg, #FFFFFF 25%, #E4E4E7 72%, #CBD5E1 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 25px rgba(0, 0, 0, 0.75));
+}
+
+.apple-hero-subtext {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", sans-serif;
+    color: #A1A1A6;
+    letter-spacing: -0.015em;
+    font-weight: 400;
+    line-height: 1.6;
+    max-width: 46rem;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
+}
+
+/* Authentic Apple Architectural Step Watermark in Background (ZERO Wireframe Stroke) */
+.step-background-watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", sans-serif;
+    font-weight: 900;
+    font-size: clamp(4.5rem, 15vw, 12rem);
+    line-height: 0.85;
+    letter-spacing: -0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    z-index: 1;
+    /* Clean solid architectural gradient fill - pure Cupertino elegance */
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.015) 85%, transparent 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 0px transparent !important;
+    filter: blur(0.5px);
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 35%, rgba(0, 0, 0, 0.2) 100%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 35%, rgba(0, 0, 0, 0.2) 100%);
+    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Apple 7-Scene Interactive Pill Selector */
+.apple-scene-pill {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.45);
+    background: transparent;
+    border: 1px solid transparent;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+}
+
+.apple-scene-pill:hover {
+    color: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.apple-scene-pill.active {
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.15);
+    transform: scale(1.1);
+}
+
+/* Spring Pop Animation for Active Step Cards */
+@keyframes springPopIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(24px);
+    }
+    60% {
+        opacity: 1;
+        transform: scale(1.025) translateY(-3px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.step-pop-card,
+.step-text-slide {
+    display: none !important;
+    opacity: 0;
+}
+
+.step-pop-card.active,
+.step-text-slide.active {
+    display: flex !important;
+    animation: springPopIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* 3-Second Animated Step Timer Bar */
+.step-timer-fill {
+    width: 0%;
+    transition: none;
+}
+
+.step-timer-fill.running {
+    width: 100%;
+    transition: width 3000ms linear;
+}
+
+/* Active Step Pill */
+.step-pill.active {
+    background: #FFFFFF;
+    color: #000000;
+    box-shadow: 0 4px 14px rgba(255, 255, 255, 0.25);
+    transform: scale(1.05);
+}
+
+/* Litmus Obsidian Cards - High Contrast Monochrome with Brand Accents */
+.litmus-reference-card {
+    background: linear-gradient(155deg, #111318 0%, #0A0C10 45%, #050608 100%);
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 520px;
+    transition: box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s;
+}
+
+.litmus-reference-card.litmus-card-compact {
+    background: radial-gradient(circle at 0% 50%, rgba(34, 197, 94, 0.18) 0%, transparent 48%),
+                radial-gradient(circle at 100% 50%, rgba(239, 68, 68, 0.16) 0%, transparent 48%),
+                linear-gradient(90deg, #0a130e 0%, #0B0D11 48%, #130a0c 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    min-height: 250px;
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.litmus-reference-card.litmus-card-compact:hover {
+    border-color: rgba(34, 197, 94, 0.35);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.75), 0 0 35px rgba(34, 197, 94, 0.15);
+}
+
+.litmus-reference-card:hover {
+    transform: none !important;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.75);
+    border-color: rgba(34, 197, 94, 0.35);
+}
+
+/* Ensure no cards, buttons, or interactive elements move up on hover */
+.litmus-reference-card:hover,
+button:hover,
+a:hover,
+[class*="card"]:hover {
+    transform: none !important;
+}
+
+/* ======================================================== */
+/* Professional Ambient Popping Background SVGs             */
+/* ======================================================== */
+@keyframes popFadeDriftA {
+    0% {
+        opacity: 0;
+        transform: scale(0.4) translateY(22px);
+    }
+    10% {
+        opacity: 0.95;
+        transform: scale(1.08) translateY(-5px);
+    }
+    16% {
+        opacity: 0.85;
+        transform: scale(1) translateY(0);
+    }
+    55% {
+        opacity: 0.85;
+        transform: scale(1.03) translateY(-14px) rotate(2.5deg);
+    }
+    82% {
+        opacity: 0.85;
+        transform: scale(1) translateY(0);
+    }
+    93% {
+        opacity: 0;
+        transform: scale(0.85) translateY(10px);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0.4) translateY(22px);
+    }
+}
+
+@keyframes popFadeDriftB {
+    0% {
+        opacity: 0;
+        transform: scale(0.4) translateY(22px);
+    }
+    10% {
+        opacity: 0.95;
+        transform: scale(1.08) translateY(-5px);
+    }
+    16% {
+        opacity: 0.85;
+        transform: scale(1) translateY(0);
+    }
+    55% {
+        opacity: 0.85;
+        transform: scale(1.03) translateY(14px) rotate(-3deg);
+    }
+    82% {
+        opacity: 0.85;
+        transform: scale(1) translateY(0);
+    }
+    93% {
+        opacity: 0;
+        transform: scale(0.85) translateY(-10px);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0.4) translateY(22px);
+    }
+}
+
+.bg-pop-svg-a {
+    animation: popFadeDriftA 9s cubic-bezier(0.16, 1, 0.3, 1) infinite both;
+    will-change: transform, opacity;
+}
+
+.bg-pop-svg-b {
+    animation: popFadeDriftB 10.5s cubic-bezier(0.16, 1, 0.3, 1) infinite both;
+    will-change: transform, opacity;
+}
+
+.step-pill.completed {
+    background: rgba(52, 199, 89, 0.12);
+    color: #16A34A;
+    border-color: rgba(52, 199, 89, 0.3);
+}
+
+/* Typing Cursor */
+@keyframes blinkCursor {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+.cursor-blink {
+    animation: blinkCursor 0.8s infinite;
+}
+
+/* Synapse Flow */
+@keyframes synapseFlow {
+    0% { stroke-dashoffset: 160; }
+    100% { stroke-dashoffset: 0; }
+}
+.synapse-flow {
+    stroke-dasharray: 6, 6;
+    animation: synapseFlow 2.5s linear infinite;
+}
+
+/* Live Floating PnL Glow */
+@keyframes pnlPulseGlow {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(52,199,89,0)); }
+    50% { transform: scale(1.04); filter: drop-shadow(0 0 12px rgba(52,199,89,0.35)); }
+}
+.animate-pnl-glow {
+    animation: pnlPulseGlow 1.2s ease-in-out infinite;
+}

@@ -1,0 +1,1924 @@
+
+// =============================================================
+// ANTIGRAVITY WORKSPACE & FLOATING CHAT PILL CONTROLLER
+// =============================================================
+let currentStudioView = 'tradingview';
+let isChatThreadVisible = false;
+
+function toggleStudioSidebar() {
+    const sidebar = document.getElementById('studio-sidebar');
+    const floatBtn = document.getElementById('btn-floating-sidebar-toggle');
+    if (!sidebar) return;
+    const isHidden = sidebar.classList.toggle('hidden');
+    if (floatBtn) {
+        if (isHidden) floatBtn.classList.remove('hidden');
+        else floatBtn.classList.add('hidden');
+    }
+}
+
+function toggleFloatingChatThread() {
+    isChatThreadVisible = !isChatThreadVisible;
+    const thread = document.getElementById('floating-chat-thread');
+    const blur = document.getElementById('chat-blur-overlay');
+    const text = document.getElementById('chat-thread-toggle-text');
+
+    if (!thread) return;
+
+    if (isChatThreadVisible) {
+        thread.classList.remove('hidden');
+        if (blur) blur.classList.remove('hidden');
+        if (text) text.textContent = 'Hide Chat';
+    } else {
+        thread.classList.add('hidden');
+        if (blur) blur.classList.add('hidden');
+        if (text) text.textContent = 'Discussion';
+    }
+    if (window.lucide) lucide.createIcons();
+}
+
+function hideChatForView() {
+    const blur = document.getElementById('chat-blur-overlay');
+    const thread = document.getElementById('floating-chat-thread');
+    const text = document.getElementById('chat-thread-toggle-text');
+    if (blur) blur.classList.add('hidden');
+    if (thread) thread.classList.add('hidden');
+    isChatThreadVisible = false;
+    if (text) text.textContent = 'Discussion';
+    if (window.lucide) lucide.createIcons();
+}
+
+function showChatFromInput() {
+    const msgContainer = document.getElementById('chat-messages-container');
+    if (!msgContainer || msgContainer.children.length === 0) return;
+    const blur = document.getElementById('chat-blur-overlay');
+    const thread = document.getElementById('floating-chat-thread');
+    const text = document.getElementById('chat-thread-toggle-text');
+    if (blur) blur.classList.remove('hidden');
+    if (thread) thread.classList.remove('hidden');
+    isChatThreadVisible = true;
+    if (text) text.textContent = 'Hide Chat';
+    if (window.lucide) lucide.createIcons();
+}
+
+function updatePillPairText() {
+    const pill = document.getElementById('pill-pair-indicator');
+    if (pill) {
+        pill.textContent = `${currentPair} ${currentTimeframe}m`;
+    }
+}
+
+function startNewStrategyConversation() {
+    const container = document.getElementById('chat-messages-container');
+    if (container) {
+        container.innerHTML = `
+            <div class="flex items-start space-x-2.5">
+                <div class="w-7 h-7 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </div>
+                <div class="bg-[#101420]/90 border border-white/[0.12] rounded-2xl p-3.5 text-slate-200 leading-relaxed max-w-[90%] text-xs shadow-2xl backdrop-blur-xl">
+                    New strategy session initialized. I am ready to codify your trading logic. Explain your strategy in plain words, draw on TradingView above, or drop chart screenshots!
+                </div>
+            </div>
+        `;
+    }
+    const input = document.getElementById('chat-user-input');
+    if (input) {
+        input.value = '';
+        input.focus();
+    }
+    const thread = document.getElementById('floating-chat-thread');
+    const blur = document.getElementById('chat-blur-overlay');
+    const toggleBtn = document.getElementById('btn-toggle-chat-thread');
+    const text = document.getElementById('chat-thread-toggle-text');
+    if (thread) thread.classList.remove('hidden');
+    if (blur) blur.classList.remove('hidden');
+    isChatThreadVisible = true;
+    if (text) text.textContent = 'Hide Chat';
+    if (toggleBtn) toggleBtn.classList.remove('hidden');
+
+    showToast('New Strategy Session ready!');
+    if (window.lucide) lucide.createIcons();
+}
+
+function loadProjectStrategy(strategyKey) {
+    document.querySelectorAll('.project-item').forEach(el => {
+        el.className = 'project-item p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.03] flex items-center justify-between cursor-pointer group transition-colors';
+    });
+
+    const activeEl = document.getElementById(`proj-${strategyKey}`);
+    if (activeEl) {
+        activeEl.className = 'project-item active p-2 rounded-lg bg-white/[0.06] border border-white/10 text-white flex items-center justify-between cursor-pointer group';
+    }
+
+    const stratNameMap = {
+        'london_sweep': { name: 'London Liquidity Sweep', pair: 'EURUSD', tf: '15' },
+        'asian_sweep': { name: 'Asian Range Breakout', pair: 'GBPUSD', tf: '5' },
+        'ema_scalp': { name: '50 EMA Trend Retest', pair: 'USDJPY', tf: '60' },
+        'gold_break': { name: 'Gold XAU/USD Breakout', pair: 'XAUUSD', tf: '15' }
+    };
+
+    const strat = stratNameMap[strategyKey] || stratNameMap['london_sweep'];
+    currentPair = strat.pair;
+    currentTimeframe = strat.tf;
+
+    const pillStrat = document.getElementById('pill-strategy-name');
+    if (pillStrat) pillStrat.textContent = strat.name;
+
+    updateTradingViewSymbol();
+    loadCandles();
+    appendChatMessage('ai', `Loaded project strategy: **${strat.name}** (${strat.pair} ${strat.tf}m). You can discuss this chart setup or edit parameters anytime.`);
+    showToast(`Loaded ${strat.name}`);
+}
+
+const TV_SYMBOL_MAP = {
+    // Forex Majors
+    'EURUSD': 'FX:EURUSD',
+    'GBPUSD': 'FX:GBPUSD',
+    'USDJPY': 'FX:USDJPY',
+    'USDCHF': 'FX:USDCHF',
+    'AUDUSD': 'FX:AUDUSD',
+    'USDCAD': 'FX:USDCAD',
+    'NZDUSD': 'FX:NZDUSD',
+
+    // Forex Crosses
+    'EURGBP': 'FX:EURGBP',
+    'EURJPY': 'FX:EURJPY',
+    'GBPJPY': 'FX:GBPJPY',
+    'AUDJPY': 'FX:AUDJPY',
+    'CADJPY': 'FX:CADJPY',
+    'EURAUD': 'FX:EURAUD',
+    'GBPAUD': 'FX:GBPAUD',
+
+    // Precious Metals
+    'XAUUSD': 'OANDA:XAUUSD',
+    'XAGUSD': 'OANDA:XAGUSD',
+    'XPTUSD': 'OANDA:XPTUSD',
+    'XPDUSD': 'OANDA:XPDUSD',
+
+    // Cryptocurrency
+    'BTCUSD': 'BINANCE:BTCUSDT',
+    'ETHUSD': 'BINANCE:ETHUSDT',
+    'SOLUSD': 'BINANCE:SOLUSDT',
+    'XRPUSD': 'BINANCE:XRPUSDT',
+    'BNBUSD': 'BINANCE:BNBUSDT',
+    'DOGEUSD': 'BINANCE:DOGEUSDT',
+    'ADAUSD': 'BINANCE:ADAUSDT',
+
+    // Indices
+    'US30': 'CAPITALCOM:US30',
+    'NAS100': 'FOREXCOM:NAS100USD',
+    'SPX500': 'FOREXCOM:SPXUSD',
+    'GER40': 'FOREXCOM:GER40EUR',
+    'UK100': 'FOREXCOM:UK100GBP',
+
+    // Commodities & Energies
+    'USOIL': 'TVC:USOIL',
+    'UKOIL': 'TVC:UKOIL',
+    'NGAS': 'TVC:NATURALGAS'
+};
+
+const TF_MAP_TV = {
+    '1': '1',
+    '3': '3',
+    '5': '5',
+    '15': '15',
+    '30': '30',
+    '60': '60',
+    '240': '240',
+    'D': 'D',
+    'W': 'W',
+    'M': 'M'
+};
+
+const TF_LABEL_MAP = {
+    '1': '1m',
+    '3': '3m',
+    '5': '5m',
+    '15': '15m',
+    '30': '30m',
+    '60': '1h',
+    '240': '4h',
+    'D': '1D',
+    'W': '1W',
+    'M': '1M'
+};
+
+function updateTradingViewSymbol() {
+    const iframe = document.getElementById('tradingview-iframe');
+    if (!iframe) return;
+
+    const cleanPair = (currentPair || 'EURUSD').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const tvSymbol = TV_SYMBOL_MAP[cleanPair] || `FX:${cleanPair}`;
+    
+    // Interval handling: 1, 3, 5, 15, 30, 60, 240, D, W
+    const interval = TF_MAP_TV[String(currentTimeframe)] || '15';
+    
+    const tvConfig = {
+        "autosize": true,
+        "symbol": tvSymbol,
+        "interval": interval,
+        "timezone": "Etc/UTC",
+        "theme": "dark",
+        "style": "1",
+        "locale": "en",
+        "enable_publishing": false,
+        "allow_symbol_change": true,
+        "hide_side_toolbar": false,
+        "hide_top_toolbar": false,
+        "save_image": true,
+        "withdateranges": true,
+        "show_popup_button": true,
+        "popup_width": "1000",
+        "popup_height": "650",
+        "support_host": "https://www.tradingview.com"
+    };
+
+    const encoded = encodeURIComponent(JSON.stringify(tvConfig));
+    iframe.src = `https://www.tradingview-widget.com/embed-widget/advanced-chart/?locale=en#${encoded}`;
+}
+
+function sendTradingViewStrategyToAI() {
+    const pairName = currentPair || 'EURUSD';
+    const tfLabel = TF_LABEL_MAP[String(currentTimeframe)] || `${currentTimeframe || 15}m`;
+    const promptMsg = `I have marked my trading setup and key levels on the live TradingView chart (${pairName} ${tfLabel}). Analyze my drawn levels, order blocks, and structure, and codify them into verified quantitative execution rules.`;
+    
+    const input = document.getElementById('chat-user-input');
+    if (input) {
+        input.value = promptMsg;
+        input.focus();
+    }
+    sendStrategyRefinement();
+}
+
+// ============================================================
+// VOICE CHAT INTERACTION ENGINE (Developer Interview Mode)
+// ============================================================
+let isVoiceListening = false;
+let voiceRecognition = null;
+let voiceSilenceTimer = null;
+
+function initVoiceRecognition() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        return null;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+
+    recognition.onstart = () => {
+        isVoiceListening = true;
+        updateVoiceButtonUI(true);
+        const input = document.getElementById('chat-user-input');
+        if (input) {
+            input.placeholder = "Listening... Speak your forex strategy in plain words (LTi will wait for you to finish)...";
+            input.focus();
+        }
+        showToast("LTi Developer Voice active • Speak your strategy naturally");
+    };
+
+    recognition.onresult = (event) => {
+        let interimTranscript = '';
+        let finalTranscript = '';
+
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+                finalTranscript += transcript;
+            } else {
+                interimTranscript += transcript;
+            }
+        }
+
+        const input = document.getElementById('chat-user-input');
+        if (input) {
+            const currentVal = finalTranscript || interimTranscript;
+            if (currentVal) input.value = currentVal;
+        }
+
+        // Smart Pause Protection: Wait 2.0s of silence before answering
+        if (voiceSilenceTimer) clearTimeout(voiceSilenceTimer);
+        voiceSilenceTimer = setTimeout(() => {
+            if (isVoiceListening && input && input.value.trim().length > 3) {
+                stopVoiceChat();
+                sendStrategyRefinement();
+            }
+        }, 2000);
+    };
+
+    recognition.onerror = (event) => {
+        console.warn("Speech recognition notice:", event.error);
+        if (event.error !== 'no-speech') {
+            stopVoiceChat();
+            if (event.error === 'not-allowed') {
+                showToast("Microphone access denied. Please allow microphone permissions.", "error");
+            }
+        }
+    };
+
+    recognition.onend = () => {
+        if (isVoiceListening) {
+            try { recognition.start(); } catch(e) { stopVoiceChat(); }
+        } else {
+            updateVoiceButtonUI(false);
+        }
+    };
+
+    return recognition;
+}
+
+function toggleVoiceChat() {
+    if (isVoiceListening) {
+        stopVoiceChat();
+        const input = document.getElementById('chat-user-input');
+        if (input && input.value.trim().length > 3) {
+            sendStrategyRefinement();
+        }
+    } else {
+        startVoiceChat();
+    }
+}
+
+function startVoiceChat() {
+    if (!voiceRecognition) {
+        voiceRecognition = initVoiceRecognition();
+    }
+
+    if (!voiceRecognition) {
+        showToast("Voice recognition not supported in this browser. Please use Chrome or Edge.", "error");
+        return;
+    }
+
+    try {
+        voiceRecognition.start();
+    } catch(e) {
+        console.log("Recognition start catch:", e);
+    }
+}
+
+function stopVoiceChat() {
+    isVoiceListening = false;
+    if (voiceSilenceTimer) clearTimeout(voiceSilenceTimer);
+    if (voiceRecognition) {
+        try { voiceRecognition.stop(); } catch(e) {}
+    }
+    updateVoiceButtonUI(false);
+    const input = document.getElementById('chat-user-input');
+    if (input) {
+        input.placeholder = "Ask anything about this chart, describe entry triggers, / for actions...";
+    }
+}
+
+function updateVoiceButtonUI(active) {
+    const btn = document.getElementById('btn-voice-chat');
+    const icon = document.getElementById('voice-chat-icon');
+    const ring = document.getElementById('voice-pulse-ring');
+
+    if (!btn) return;
+
+    if (active) {
+        btn.className = 'w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center transition-all cursor-pointer relative shadow-sm shadow-emerald-500/20';
+        if (icon) icon.className = 'w-3.5 h-3.5 text-emerald-400 animate-pulse';
+        if (ring) ring.classList.remove('hidden');
+    } else {
+        btn.className = 'w-7 h-7 rounded-full text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all cursor-pointer relative';
+        if (icon) icon.className = 'w-3.5 h-3.5 text-slate-300';
+        if (ring) ring.classList.add('hidden');
+    }
+}
+
+function speakLTiDeveloperResponse(text) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+
+    const cleanSpeech = text
+        .replace(/[*#`_]/g, '')
+        .replace(/https?:\/\/\S+/g, '')
+        .replace(/\n+/g, '. ')
+        .replace(/EURUSD/g, 'Euro Dollar')
+        .replace(/GBPUSD/g, 'Pound Dollar')
+        .replace(/USDJPY/g, 'Dollar Yen')
+        .replace(/XAUUSD/g, 'Gold')
+        .replace(/BTCUSD/g, 'Bitcoin');
+
+    const utterance = new SpeechSynthesisUtterance(cleanSpeech);
+    utterance.rate = 1.02;
+    utterance.pitch = 0.95;
+
+    const voices = window.speechSynthesis.getVoices();
+    const developerVoice = voices.find(v => v.lang.startsWith('en') && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('David') || v.name.includes('Male')));
+    if (developerVoice) utterance.voice = developerVoice;
+
+    window.speechSynthesis.speak(utterance);
+}
+
+
+/**
+ * AURA FX - Client Application Engine
+ * Conversational AI Strategy Refinement (Gemini) + MetaApi MT5 Execution + Visual Trade Plotting
+ */
+
+// Global State
+let currentTab = 'studio';
+let currentPair = 'EURUSD';
+let currentTimeframe = 15;
+let currentCandles = [];
+let tradeMarkers = [];
+let showVisualTrades = true; // TradingView / MT5 Trade Recording on Chart
+let showEMA = true;
+let currentTool = 'select';
+let isDrawing = false;
+let drawStart = { x: 0, y: 0 };
+let savedDrawings = [];
+let attachedScreenshot = null;
+let activeBacktestData = null;
+
+// User & API Keys
+let currentUser = {
+    name: 'Alex Trader',
+    email: 'demo@aurafx.com',
+    geminiKey: localStorage.getItem('aura_gemini_key') || '',
+    metaapiToken: localStorage.getItem('aura_metaapi_token') || ''
+};
+
+// Current Strategy Rules State (Conversational AST)
+let currentStrategy = {
+    title: 'Aura London Liquidity Sweep',
+    rules: [
+        {
+            id: 'rule-1',
+            category: 'Condition (Market Structure)',
+            icon: 'eye',
+            title: 'Asian Liquidity Sweep Filter',
+            logic: 'Price pierces Asian session high/low (00:00 - 07:00 GMT) and re-enters range during London Open (08:00 - 10:00 GMT).'
+        },
+        {
+            id: 'rule-2',
+            category: 'Trigger (Execution)',
+            icon: 'zap',
+            title: '50 EMA Confluence Retest',
+            logic: '15m candle closes with rejection wick touching 50 EMA in direction of sweep.'
+        },
+        {
+            id: 'rule-3',
+            category: 'Risk Control & Exits',
+            icon: 'shield-check',
+            title: 'Asymmetric Exit Bracket',
+            logic: 'Stop Loss: 15 pips | Take Profit: 2.5R ratio | Max 1.0% account risk.'
+        }
+    ]
+};
+
+// Initialize on Load
+document.addEventListener('DOMContentLoaded', () => {
+    initCanvas();
+    loadCandles();
+    loadMarketplace();
+    renderRules();
+    updateApiStatusPill();
+    executeBacktest();
+    fetchLiveTrades();
+
+    window.addEventListener('resize', () => {
+        resizeCanvas();
+        renderCandleChart();
+        if (activeBacktestData) renderEquityCurve(activeBacktestData.equity_curve);
+    });
+
+    // Simulated live tick updates for Live Trades tab
+    setInterval(simulateLiveTicks, 3500);
+
+    // Start 7-step homepage cinema carousel (3s per step)
+    startCinemaCarousel();
+});
+
+// -------------------------------------------------------------
+// 0. Homepage 7-Step Cinema Carousel
+// -------------------------------------------------------------
+let currentScene = 1;
+const TOTAL_SCENES = 7;
+let sceneAutoTimer = null;
+
+function jumpToScene(sceneNum) {
+    if (sceneNum < 1 || sceneNum > TOTAL_SCENES) sceneNum = 1;
+    currentScene = sceneNum;
+
+    // 1. Update background slides
+    document.querySelectorAll('.cinema-bg-slide').forEach(el => el.classList.remove('active'));
+    const activeBg = document.getElementById(`cinema-bg-slide-${sceneNum}`);
+    if (activeBg) activeBg.classList.add('active');
+
+    // 2. Update text slides
+    document.querySelectorAll('.step-text-slide').forEach(el => {
+        el.classList.remove('active');
+        el.classList.add('hidden');
+    });
+    const activeText = document.getElementById(`step-text-slide-${sceneNum}`);
+    if (activeText) {
+        activeText.classList.remove('hidden');
+        activeText.classList.add('active');
+    }
+
+    // 3. Update scene selector pills
+    document.querySelectorAll('.apple-scene-pill').forEach(el => el.classList.remove('active'));
+    const activePill = document.getElementById(`scene-pill-${sceneNum}`);
+    if (activePill) activePill.classList.add('active');
+
+    // 4. Restart 3-second progress bar animation
+    const timerBar = document.getElementById('step-timer-bar');
+    if (timerBar) {
+        timerBar.classList.remove('running');
+        void timerBar.offsetWidth; // trigger reflow
+        timerBar.classList.add('running');
+    }
+
+    // 5. Reset auto-advance timer so manual clicks get a full 3s
+    resetSceneTimer();
+}
+
+function resetSceneTimer() {
+    if (sceneAutoTimer) clearInterval(sceneAutoTimer);
+    sceneAutoTimer = setInterval(() => {
+        const nextScene = currentScene >= TOTAL_SCENES ? 1 : currentScene + 1;
+        jumpToScene(nextScene);
+    }, 3000);
+}
+
+function startCinemaCarousel() {
+    jumpToScene(1);
+}
+
+// -------------------------------------------------------------
+// 1. Navigation & Tabs
+// -------------------------------------------------------------
+function switchTab(tabId) {
+    if (tabId === 'journal') {
+        switchTab('creator');
+        switchCreatorTab('journal');
+        return;
+    }
+    currentTab = tabId;
+    document.querySelectorAll('.tab-section').forEach(sec => {
+        sec.classList.add('hidden');
+        sec.classList.remove('block', 'flex');
+    });
+
+    const target = document.getElementById(`section-${tabId}`);
+    if (target) {
+        target.classList.remove('hidden');
+        if (tabId === 'studio') {
+            target.classList.add('flex');
+        } else {
+            target.classList.add('block');
+        }
+    }
+
+    if (tabId === 'broker') {
+        fetchLiveTrades();
+    }
+    if (tabId === 'marketplace') {
+        loadMarketplace();
+    }
+
+    // Manage Header Visibility: No header on homepage (Overview)
+    const header = document.getElementById('main-header');
+    if (header) {
+        if (tabId === 'overview') {
+            header.classList.add('hidden');
+        } else {
+            header.classList.remove('hidden');
+        }
+    }
+
+    document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        btn.classList.remove('active', 'text-white', 'font-semibold');
+        btn.classList.add('text-slate-400');
+    });
+    const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+    if (activeBtn) {
+        activeBtn.classList.remove('text-slate-400');
+        activeBtn.classList.add('active', 'text-white', 'font-semibold');
+    }
+
+    if (tabId === 'studio') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(() => {
+            const chatInput = document.getElementById('chat-user-input');
+            if (chatInput) chatInput.focus();
+            if (typeof updateTradingViewSymbol === 'function') updateTradingViewSymbol();
+            if (typeof updatePillPairText === 'function') updatePillPairText();
+        }, 150);
+        setTimeout(() => {
+            if (typeof resizeCanvas === 'function') resizeCanvas();
+            if (typeof renderCandleChart === 'function') renderCandleChart();
+            if (typeof redrawCanvas === 'function') redrawCanvas();
+        }, 50);
+    } else if (tabId === 'backtest' && typeof activeBacktestData !== 'undefined' && activeBacktestData) {
+        setTimeout(() => {
+            if (typeof renderEquityCurve === 'function') renderEquityCurve(activeBacktestData.equity_curve);
+        }, 50);
+    }
+
+    if (window.lucide) lucide.createIcons();
+}
+
+// -------------------------------------------------------------
+// 2. Candlestick Chart & Visual Trade Recording (TradingView / MT5)
+// -------------------------------------------------------------
+async function loadCandles() {
+    const pairSelect = document.getElementById('studio-pair-select');
+    if (pairSelect) currentPair = pairSelect.value;
+
+    try {
+        const res = await fetch(`/api/candles?pair=${currentPair}&timeframe=${currentTimeframe}&count=50`);
+        const data = await res.json();
+        if (data.status === 'success') {
+            currentCandles = data.candles;
+            tradeMarkers = data.trade_markers || [];
+            renderCandleChart();
+            redrawCanvas();
+
+            const lastCandle = currentCandles[currentCandles.length - 1];
+            const pricePill = document.getElementById('live-price-pill');
+            if (pricePill && lastCandle) {
+                pricePill.textContent = `BID ${lastCandle.close}`;
+            }
+        }
+    } catch (err) {
+        console.error('Failed to load candles:', err);
+    }
+}
+
+function setTimeframe(tf) {
+    currentTimeframe = tf;
+    document.querySelectorAll('.tf-btn').forEach(b => {
+        b.classList.remove('active', 'bg-white/20', 'text-white', 'font-semibold');
+        b.classList.add('text-slate-400');
+        if (parseInt(b.getAttribute('data-tf')) === tf) {
+            b.classList.add('active', 'bg-white/20', 'text-white', 'font-semibold');
+            b.classList.remove('text-slate-400');
+        }
+    });
+    loadCandles();
+}
+
+function toggleVisualTradeMarkers() {
+    showVisualTrades = !showVisualTrades;
+    const btn = document.getElementById('btn-toggle-markers');
+    if (btn) {
+        btn.classList.toggle('bg-emerald-500/15', showVisualTrades);
+        btn.classList.toggle('text-emerald-400', showVisualTrades);
+        btn.classList.toggle('bg-white/5', !showVisualTrades);
+        btn.classList.toggle('text-slate-400', !showVisualTrades);
+    }
+    renderCandleChart();
+    showToast(showVisualTrades ? 'Visual trade recording markers enabled on chart' : 'Trade markers hidden');
+}
+
+function renderCandleChart() {
+    const svg = document.getElementById('chart-svg');
+    if (!svg || !currentCandles.length) return;
+
+    const width = svg.clientWidth || 600;
+    const height = svg.clientHeight || 400;
+    const padding = { top: 25, right: 65, bottom: 30, left: 20 };
+    const chartW = width - padding.left - padding.right;
+    const chartH = height - padding.top - padding.bottom;
+
+    let minPrice = Math.min(...currentCandles.map(c => c.low));
+    let maxPrice = Math.max(...currentCandles.map(c => c.high));
+    const priceRange = (maxPrice - minPrice) || 0.001;
+    minPrice -= priceRange * 0.08;
+    maxPrice += priceRange * 0.08;
+
+    function priceToY(p) {
+        return padding.top + chartH - ((p - minPrice) / (maxPrice - minPrice)) * chartH;
+    }
+
+    let svgHtml = '';
+
+    // Horizontal Grid Lines & Labels
+    const gridLines = 5;
+    for (let i = 0; i <= gridLines; i++) {
+        const p = minPrice + (i / gridLines) * (maxPrice - minPrice);
+        const y = priceToY(p);
+        svgHtml += `
+            <line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" class="chart-grid-line" />
+            <text x="${width - padding.right + 8}" y="${y + 3}" class="chart-axis-text font-mono">${p.toFixed(p > 100 ? 2 : 4)}</text>
+        `;
+    }
+
+    const candleCount = currentCandles.length;
+    const candleSlotW = chartW / candleCount;
+    const candleBodyW = Math.max(candleSlotW * 0.65, 4);
+
+    // Candlesticks
+    currentCandles.forEach((c, idx) => {
+        const xCenter = padding.left + idx * candleSlotW + candleSlotW / 2;
+        const isBullish = c.close >= c.open;
+        const color = isBullish ? '#30D158' : '#FF453A';
+        const yOpen = priceToY(c.open);
+        const yClose = priceToY(c.close);
+        const yHigh = priceToY(c.high);
+        const yLow = priceToY(c.low);
+
+        const bodyY = Math.min(yOpen, yClose);
+        const bodyH = Math.max(Math.abs(yClose - yOpen), 1.5);
+
+        // Wick
+        svgHtml += `<line x1="${xCenter}" y1="${yHigh}" x2="${xCenter}" y2="${yLow}" stroke="${color}" stroke-width="1.2" stroke-opacity="0.85" />`;
+        // Body
+        svgHtml += `<rect x="${xCenter - candleBodyW / 2}" y="${bodyY}" width="${candleBodyW}" height="${bodyH}" rx="1.5" fill="${color}" fill-opacity="0.9" class="candle-bar" />`;
+    });
+
+    // 50 EMA Line
+    if (showEMA && candleCount > 5) {
+        const emaPoints = [];
+        let k = 2 / (15 + 1);
+        let ema = currentCandles[0].close;
+
+        currentCandles.forEach((c, idx) => {
+            ema = c.close * k + ema * (1 - k);
+            const x = padding.left + idx * candleSlotW + candleSlotW / 2;
+            const y = priceToY(ema);
+            emaPoints.push(`${x},${y}`);
+        });
+
+        svgHtml += `
+            <polyline points="${emaPoints.join(' ')}" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-dasharray="3,2" stroke-opacity="0.9" />
+            <text x="${width - padding.right - 60}" y="${padding.top + 15}" fill="#38BDF8" font-size="10" font-family="JetBrains Mono" font-weight="600">50 EMA</text>
+        `;
+    }
+
+    // -------------------------------------------------------------
+    // Visual Trade Recording (TradingView / MT5 Trade Markers)
+    // -------------------------------------------------------------
+    if (showVisualTrades && tradeMarkers.length) {
+        tradeMarkers.forEach(t => {
+            const entryIdx = t.candle_index;
+            const exitIdx = t.exit_candle_index;
+            if (entryIdx >= candleCount) return;
+
+            const xEntry = padding.left + entryIdx * candleSlotW + candleSlotW / 2;
+            const yEntry = priceToY(t.entry_price);
+            const xExit = exitIdx < candleCount ? (padding.left + exitIdx * candleSlotW + candleSlotW / 2) : (padding.left + (candleCount - 1) * candleSlotW);
+            const yExit = priceToY(t.exit_price);
+            const ySL = priceToY(t.sl_price);
+            const yTP = priceToY(t.tp_price);
+
+            const isBuy = t.type === 'BUY';
+            const arrowColor = isBuy ? '#30D158' : '#FF453A';
+
+            // Dotted Stop Loss line (Red)
+            svgHtml += `<line x1="${xEntry}" y1="${ySL}" x2="${xExit}" y2="${ySL}" stroke="#FF453A" stroke-width="1.2" stroke-dasharray="3,3" stroke-opacity="0.75" />`;
+            // Dotted Take Profit line (Green)
+            svgHtml += `<line x1="${xEntry}" y1="${yTP}" x2="${xExit}" y2="${yTP}" stroke="#30D158" stroke-width="1.2" stroke-dasharray="3,3" stroke-opacity="0.75" />`;
+
+            // Trade Entry Marker Arrow
+            if (isBuy) {
+                // Upward triangle arrow below low
+                const arrowY = yEntry + 16;
+                svgHtml += `
+                    <polygon points="${xEntry},${yEntry + 6} ${xEntry - 5},${arrowY} ${xEntry + 5},${arrowY}" fill="#30D158" class="cursor-pointer" onclick="showTradeTooltip('${t.id}')" />
+                    <text x="${xEntry}" y="${arrowY + 11}" text-anchor="middle" fill="#30D158" font-size="9" font-family="JetBrains Mono" font-weight="bold">BUY</text>
+                `;
+            } else {
+                // Downward triangle arrow above high
+                const arrowY = yEntry - 16;
+                svgHtml += `
+                    <polygon points="${xEntry},${yEntry - 6} ${xEntry - 5},${arrowY} ${xEntry + 5},${arrowY}" fill="#FF453A" class="cursor-pointer" onclick="showTradeTooltip('${t.id}')" />
+                    <text x="${xEntry}" y="${arrowY - 4}" text-anchor="middle" fill="#FF453A" font-size="9" font-family="JetBrains Mono" font-weight="bold">SELL</text>
+                `;
+            }
+
+            // Trade Exit Flag / Badge
+            const isWin = t.outcome === 'WIN';
+            const badgeBg = isWin ? '#30D158' : '#FF453A';
+            svgHtml += `
+                <circle cx="${xExit}" cy="${yExit}" r="3.5" fill="${badgeBg}" stroke="#FFFFFF" stroke-width="1" />
+                <rect x="${xExit - 22}" y="${yExit - 20}" width="44" height="14" rx="3" fill="#0D111A" stroke="${badgeBg}" stroke-width="0.8" />
+                <text x="${xExit}" y="${yExit - 10}" text-anchor="middle" fill="${badgeBg}" font-size="8" font-family="JetBrains Mono" font-weight="bold">${t.pnl_ratio}</text>
+            `;
+        });
+    }
+
+    svg.innerHTML = svgHtml;
+}
+
+function showTradeTooltip(tradeId) {
+    const t = tradeMarkers.find(m => m.id === tradeId);
+    if (!t) return;
+
+    const tooltip = document.getElementById('chart-trade-tooltip');
+    if (!tooltip) return;
+
+    document.getElementById('tooltip-trade-type').textContent = `${t.type} ENTRY (${t.reason})`;
+    document.getElementById('tooltip-trade-type').className = `font-bold ${t.type === 'BUY' ? 'text-emerald-400' : 'text-rose-400'}`;
+    document.getElementById('tooltip-price').textContent = t.entry_price;
+    document.getElementById('tooltip-sl').textContent = t.sl_price;
+    document.getElementById('tooltip-tp').textContent = t.tp_price;
+    document.getElementById('tooltip-pnl').textContent = `Net PnL: ${t.pnl > 0 ? '+' : ''}$${t.pnl.toFixed(2)} (${t.pnl_ratio})`;
+    document.getElementById('tooltip-pnl').className = `text-[11px] font-bold mt-0.5 ${t.outcome === 'WIN' ? 'text-emerald-400' : 'text-rose-400'}`;
+
+    tooltip.style.left = '30px';
+    tooltip.style.top = '40px';
+    tooltip.classList.remove('hidden');
+
+    setTimeout(() => tooltip.classList.add('hidden'), 5000);
+}
+
+// -------------------------------------------------------------
+// 3. Conversational AI Strategy Refinement (Gemini API)
+// -------------------------------------------------------------
+async function sendStrategyRefinement() {
+    const input = document.getElementById('chat-user-input');
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    input.value = '';
+    appendChatMessage('user', msg);
+
+    const btn = document.getElementById('btn-send-chat');
+    btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin text-white"></i>`;
+    if (window.lucide) lucide.createIcons();
+
+    try {
+        const payload = {
+            message: msg,
+            pair: currentPair,
+            timeframe: `${currentTimeframe}m`,
+            drawings: savedDrawings,
+            current_rules: currentStrategy.rules,
+            gemini_api_key: currentUser.geminiKey
+        };
+
+        const res = await fetch('/api/ai/chat-refine', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data.status === 'success') {
+            appendChatMessage('ai', data.ai_reply);
+            currentStrategy.title = data.strategy_name;
+            currentStrategy.rules = data.rules;
+            renderRules();
+            document.getElementById('synthesized-strat-title').textContent = data.strategy_name;
+            showToast(data.gemini_live ? 'Gemini 1.5 Flash processed your strategy refinement' : 'Strategy updated & calibrated');
+        }
+    } catch (err) {
+        console.error('Chat error:', err);
+        appendChatMessage('ai', "I encountered an issue compiling that update. Could you rephrase your instruction?");
+    } finally {
+        btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i>`;
+        if (window.lucide) lucide.createIcons();
+    }
+}
+
+function appendChatMessage(sender, text) {
+    const container = document.getElementById('chat-messages-container');
+    if (!container) return;
+
+    const isUser = sender === 'user';
+    const msgHtml = isUser ? `
+        <div class="flex items-start justify-end space-x-2">
+            <div class="bg-neutral-800 border border-neutral-700/60 text-white rounded-xl p-2.5 leading-relaxed max-w-[85%] text-xs shadow-md">
+                ${text}
+            </div>
+            <div class="w-6 h-6 rounded-lg bg-white/10 text-white flex items-center justify-center shrink-0 mt-0.5 text-[10px] font-bold">
+                YOU
+            </div>
+        </div>
+    ` : `
+        <div class="flex items-start space-x-2.5">
+            <div class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            </div>
+            <div class="bg-white/[0.03] border border-white/[0.06] rounded-xl p-2.5 text-slate-200 leading-relaxed max-w-[88%] text-xs">
+                ${text}
+            </div>
+        </div>
+    `;
+
+    container.insertAdjacentHTML('beforeend', msgHtml);
+    container.scrollTop = container.scrollHeight;
+    
+    const thread = document.getElementById('floating-chat-thread');
+    const blur = document.getElementById('chat-blur-overlay');
+    const toggleBtn = document.getElementById('btn-toggle-chat-thread');
+    const toggleText = document.getElementById('chat-thread-toggle-text');
+    if (thread) {
+        thread.classList.remove('hidden');
+        isChatThreadVisible = true;
+    }
+    if (blur) {
+        blur.classList.remove('hidden');
+    }
+    if (toggleText) {
+        toggleText.textContent = 'Hide Chat';
+    }
+    if (toggleBtn) {
+        toggleBtn.classList.remove('hidden');
+    }
+    if (window.lucide) lucide.createIcons();
+}
+
+function renderRules() {
+    const container = document.getElementById('rules-container');
+    if (!container) return;
+
+    container.innerHTML = currentStrategy.rules.map((r, i) => `
+        <div class="p-2.5 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:border-emerald-500/30 transition-all group">
+            <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-bold text-slate-300">${r.title}</span>
+                <span class="text-[10px] text-emerald-400 font-mono">${r.category}</span>
+            </div>
+            <p contenteditable="true" onblur="updateRuleLogic(${i}, this.innerText)" class="text-xs text-slate-400 focus:outline-none focus:text-white focus:bg-white/[0.05] p-1 rounded transition-colors" title="Click to edit rule logic directly">
+                ${r.logic}
+            </p>
+        </div>
+    `).join('');
+}
+
+function updateRuleLogic(index, newLogic) {
+    if (currentStrategy.rules[index]) {
+        currentStrategy.rules[index].logic = newLogic.trim();
+        showToast('Rule updated directly');
+    }
+}
+
+// -------------------------------------------------------------
+// 4. Save Strategy & Deploy to MetaTrader 5 (MetaApi)
+// -------------------------------------------------------------
+async function saveStrategyToAccount() {
+    try {
+        const res = await fetch('/api/strategies/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                title: currentStrategy.title,
+                pair: currentPair,
+                timeframe: `${currentTimeframe}m`,
+                rules: currentStrategy.rules
+            })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+            showToast(data.message);
+        }
+    } catch (err) {
+        console.error('Save error:', err);
+    }
+}
+
+function openDeployModal() {
+    document.getElementById('deploy-strat-title-label').textContent = `Deploying: ${currentStrategy.title}`;
+    document.getElementById('modal-deploy').classList.remove('hidden');
+}
+
+function closeDeployModal() {
+    document.getElementById('modal-deploy').classList.add('hidden');
+}
+
+async function confirmDeployToBroker() {
+    const bridge = document.getElementById('deploy-bridge-select').value;
+    const accountId = document.getElementById('deploy-account-id').value;
+    const risk = document.getElementById('deploy-risk-select').value;
+
+    try {
+        const res = await fetch('/api/broker/deploy-strategy', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                strategy_title: currentStrategy.title,
+                broker_type: bridge,
+                account_id: accountId,
+                risk_pct: risk
+            })
+        });
+
+        const data = await res.json();
+        if (data.status === 'success') {
+            closeDeployModal();
+            showToast(data.message);
+            switchTab('broker');
+        }
+    } catch (err) {
+        console.error('Deploy error:', err);
+    }
+}
+
+// -------------------------------------------------------------
+// 5. API Keys Configuration (Gemini Free Key & MetaApi)
+// -------------------------------------------------------------
+function openApiKeysModal() {
+    document.getElementById('input-gemini-key').value = currentUser.geminiKey;
+    document.getElementById('input-metaapi-token').value = currentUser.metaapiToken;
+    document.getElementById('modal-api-keys').classList.remove('hidden');
+}
+
+function closeApiKeysModal() {
+    document.getElementById('modal-api-keys').classList.add('hidden');
+}
+
+async function saveApiKeys() {
+    const geminiKey = document.getElementById('input-gemini-key').value.trim();
+    const metaapiToken = document.getElementById('input-metaapi-token').value.trim();
+
+    currentUser.geminiKey = geminiKey;
+    currentUser.metaapiToken = metaapiToken;
+
+    localStorage.setItem('aura_gemini_key', geminiKey);
+    localStorage.setItem('aura_metaapi_token', metaapiToken);
+
+    try {
+        await fetch('/api/settings/keys', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                gemini_api_key: geminiKey,
+                metaapi_token: metaapiToken
+            })
+        });
+    } catch (e) {
+        console.warn(e);
+    }
+
+    closeApiKeysModal();
+    updateApiStatusPill();
+    showToast('API Credentials saved! Strategy Copilot armed with Gemini AI.');
+}
+
+function updateApiStatusPill() {
+    const dot = document.getElementById('gemini-status-dot');
+    if (dot) {
+        dot.className = currentUser.geminiKey
+            ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
+            : 'w-2 h-2 rounded-full bg-white/40';
+    }
+}
+
+// -------------------------------------------------------------
+// 6. User Account Auth & Profile Dropdown
+// -------------------------------------------------------------
+function toggleUserDropdown(event) {
+    if (event) event.stopPropagation();
+    const dropdown = document.getElementById('user-profile-dropdown');
+    if (!dropdown) return;
+    dropdown.classList.toggle('hidden');
+    if (window.lucide) lucide.createIcons();
+}
+
+function closeUserDropdown() {
+    const dropdown = document.getElementById('user-profile-dropdown');
+    if (dropdown) dropdown.classList.add('hidden');
+}
+
+document.addEventListener('click', (e) => {
+    const wrapper = document.getElementById('user-dropdown-wrapper');
+    if (wrapper && !wrapper.contains(e.target)) {
+        closeUserDropdown();
+    }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeUserDropdown();
+});
+
+function handleUserMenuAction(action) {
+    closeUserDropdown();
+    switch (action) {
+        case 'profile':
+            openAuthModal();
+            break;
+        case 'accounts':
+            openAccountsModal();
+            break;
+        case 'journal':
+            switchTab('journal');
+            break;
+        case 'shelf':
+            openShelfModal();
+            break;
+        case 'logout':
+            logoutUser();
+            break;
+    }
+}
+
+function openAccountsModal() {
+    const modal = document.getElementById('modal-accounts');
+    if (modal) modal.classList.remove('hidden');
+    if (window.lucide) lucide.createIcons();
+}
+
+function closeAccountsModal() {
+    const modal = document.getElementById('modal-accounts');
+    if (modal) modal.classList.add('hidden');
+}
+
+function openShelfModal() {
+    const modal = document.getElementById('modal-shelf');
+    if (modal) modal.classList.remove('hidden');
+    if (window.lucide) lucide.createIcons();
+}
+
+function closeShelfModal() {
+    const modal = document.getElementById('modal-shelf');
+    if (modal) modal.classList.add('hidden');
+}
+
+function logoutUser() {
+    currentUser.name = 'Sign In';
+    currentUser.email = '';
+    const navName = document.getElementById('nav-user-name');
+    if (navName) navName.textContent = 'Sign In';
+    showToast('Signed out of LitmusTrend');
+    switchTab('overview');
+}
+
+function openAuthModal() {
+    document.getElementById('modal-auth').classList.remove('hidden');
+}
+
+function closeAuthModal() {
+    document.getElementById('modal-auth').classList.add('hidden');
+}
+
+async function loginUser() {
+    const name = document.getElementById('auth-name').value.trim();
+    const email = document.getElementById('auth-email').value.trim();
+
+    currentUser.name = name || 'Alex Trader';
+    currentUser.email = email || 'alex@trader.com';
+
+    document.getElementById('nav-user-name').textContent = currentUser.name;
+    closeAuthModal();
+    showToast(`Logged in as ${currentUser.name}`);
+}
+
+// -------------------------------------------------------------
+// 7. Interactive Canvas Drawing
+// -------------------------------------------------------------
+let canvas, ctx;
+
+function initCanvas() {
+    canvas = document.getElementById('drawing-canvas');
+    if (!canvas) return;
+    ctx = canvas.getContext('2d');
+    resizeCanvas();
+
+    canvas.addEventListener('mousedown', onMouseDown);
+    canvas.addEventListener('mousemove', onMouseMove);
+    canvas.addEventListener('mouseup', onMouseUp);
+}
+
+function resizeCanvas() {
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+}
+
+function setDrawTool(tool) {
+    currentTool = tool;
+    document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+    const target = document.getElementById(`tool-${tool}`);
+    if (target) target.classList.add('active');
+    canvas.style.cursor = tool === 'select' ? 'default' : 'crosshair';
+}
+
+function onMouseDown(e) {
+    if (currentTool === 'select') return;
+    const rect = canvas.getBoundingClientRect();
+    drawStart = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    isDrawing = true;
+
+    if (currentTool === 'level') {
+        savedDrawings.push({
+            type: 'level',
+            y: drawStart.y,
+            price: 1.0850,
+            color: '#0A84FF'
+        });
+        isDrawing = false;
+        redrawCanvas();
+        showToast('Support/Resistance Level placed on chart');
+    }
+}
+
+function onMouseMove(e) {
+    if (!isDrawing) return;
+    const rect = canvas.getBoundingClientRect();
+    const currentPos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+
+    redrawCanvas();
+    if (currentTool === 'box') {
+        ctx.fillStyle = 'rgba(99, 102, 241, 0.2)';
+        ctx.strokeStyle = '#6366F1';
+        ctx.lineWidth = 1.5;
+        const w = currentPos.x - drawStart.x;
+        const h = currentPos.y - drawStart.y;
+        ctx.fillRect(drawStart.x, drawStart.y, w, h);
+        ctx.strokeRect(drawStart.x, drawStart.y, w, h);
+    }
+}
+
+function onMouseUp(e) {
+    if (!isDrawing) return;
+    const rect = canvas.getBoundingClientRect();
+    const endPos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    isDrawing = false;
+
+    if (currentTool === 'box') {
+        savedDrawings.push({
+            type: 'box',
+            x: Math.min(drawStart.x, endPos.x),
+            y: Math.min(drawStart.y, endPos.y),
+            w: Math.abs(endPos.x - drawStart.x),
+            h: Math.abs(endPos.y - drawStart.y),
+            color: '#6366F1'
+        });
+        showToast('Order Block zone captured');
+    }
+    redrawCanvas();
+}
+
+function redrawCanvas() {
+    if (!ctx || !canvas) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    savedDrawings.forEach(d => {
+        ctx.save();
+        if (d.type === 'level') {
+            ctx.strokeStyle = d.color || '#0A84FF';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(0, d.y);
+            ctx.lineTo(canvas.width, d.y);
+            ctx.stroke();
+        } else if (d.type === 'box') {
+            ctx.fillStyle = 'rgba(99, 102, 241, 0.22)';
+            ctx.strokeStyle = '#6366F1';
+            ctx.lineWidth = 1.5;
+            ctx.fillRect(d.x, d.y, d.w, d.h);
+            ctx.strokeRect(d.x, d.y, d.w, d.h);
+        }
+        ctx.restore();
+    });
+}
+
+function clearDrawings() {
+    savedDrawings = [];
+    redrawCanvas();
+    showToast('Drawings cleared');
+}
+
+function toggleIndicator(type) {
+    if (type === 'ema') {
+        showEMA = !showEMA;
+        renderCandleChart();
+    }
+}
+
+function handleFileSelect(e) {
+    const file = e.target.files[0];
+    if (file) {
+        document.getElementById('screenshot-status-pill').textContent = file.name;
+        showToast('Chart screenshot attached for Gemini Vision');
+    }
+}
+
+// -------------------------------------------------------------
+// 8. Backtester Execution & Equity Curve
+// -------------------------------------------------------------
+function onBacktestStrategyChange() {
+    const stratSelect = document.getElementById('bt-strategy');
+    const pairSelect = document.getElementById('bt-pair');
+    if (stratSelect && pairSelect) {
+        const opt = stratSelect.options[stratSelect.selectedIndex];
+        const defaultPair = opt.getAttribute('data-pair');
+        if (defaultPair) {
+            pairSelect.value = defaultPair;
+        }
+    }
+    executeBacktest();
+}
+
+async function executeBacktest() {
+    const pair = document.getElementById('bt-pair') ? document.getElementById('bt-pair').value : 'EURUSD';
+    const stratSelect = document.getElementById('bt-strategy');
+    const strategy = stratSelect ? stratSelect.value : 'london_sweep';
+    const strategyTitle = stratSelect ? stratSelect.options[stratSelect.selectedIndex].text : 'London Liquidity Sweep';
+    
+    const accountInput = document.getElementById('bt-account-size');
+    const rawAccount = accountInput ? parseFloat(accountInput.value) : 10000;
+    const accountSize = isNaN(rawAccount) || rawAccount <= 0 ? 10000 : rawAccount;
+
+    const riskInput = document.getElementById('bt-risk-pct');
+    const rawRisk = riskInput ? parseFloat(riskInput.value) : 1.0;
+    const riskPct = isNaN(rawRisk) || rawRisk <= 0 ? 1.0 : rawRisk;
+
+    const spinner = document.getElementById('bt-spinner');
+    const playIcon = document.getElementById('bt-play-icon');
+    if (spinner) spinner.classList.remove('hidden');
+    if (playIcon) playIcon.classList.add('hidden');
+
+    try {
+        const res = await fetch('/api/backtest/run', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                pair, 
+                strategy,
+                strategy_title: strategyTitle,
+                period_months: 12, 
+                initial_balance: accountSize,
+                risk_per_trade: riskPct 
+            })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+            activeBacktestData = data;
+            const m = data.metrics;
+            document.getElementById('m-net-roi').textContent = m.net_profit_pct;
+            document.getElementById('m-win-rate').textContent = m.win_rate;
+            document.getElementById('m-profit-factor').textContent = m.profit_factor;
+            document.getElementById('m-drawdown').textContent = m.max_drawdown_pct;
+            document.getElementById('m-sharpe').textContent = m.sharpe_ratio;
+            document.getElementById('m-trades-count').textContent = m.total_trades;
+            
+            const startLabel = document.getElementById('starting-equity-label');
+            if (startLabel) startLabel.textContent = `$${accountSize.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+            const finalLabel = document.getElementById('final-equity-label');
+            if (finalLabel) finalLabel.textContent = `$${m.final_balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+
+            renderEquityCurve(data.equity_curve);
+            renderTradeLog(data.recent_trades);
+        }
+    } catch (err) {
+        console.error('Backtest error:', err);
+    } finally {
+        if (spinner) spinner.classList.add('hidden');
+        if (playIcon) playIcon.classList.remove('hidden');
+    }
+}
+
+function renderEquityCurve(curveData) {
+    const svg = document.getElementById('equity-svg');
+    if (!svg || !curveData || !curveData.length) return;
+
+    const width = svg.clientWidth || 800;
+    const height = svg.clientHeight || 280;
+    const padding = { top: 20, right: 65, bottom: 30, left: 20 };
+    const chartW = width - padding.left - padding.right;
+    const chartH = height - padding.top - padding.bottom;
+
+    const equities = curveData.map(d => d.equity);
+    let minE = Math.min(...equities) * 0.98;
+    let maxE = Math.max(...equities) * 1.02;
+
+    function toY(val) {
+        return padding.top + chartH - ((val - minE) / (maxE - minE)) * chartH;
+    }
+
+    const n = curveData.length;
+    const points = curveData.map((d, i) => {
+        const x = padding.left + (i / (n - 1)) * chartW;
+        const y = toY(d.equity);
+        return `${x},${y}`;
+    });
+
+    const firstX = padding.left;
+    const lastX = padding.left + chartW;
+    const baselineY = padding.top + chartH;
+
+    let svgHtml = `
+        <defs>
+            <linearGradient id="equityGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#22C55E" stop-opacity="0.30"/>
+                <stop offset="100%" stop-color="#22C55E" stop-opacity="0.0"/>
+            </linearGradient>
+        </defs>
+    `;
+
+    for (let i = 0; i <= 4; i++) {
+        const val = minE + (i / 4) * (maxE - minE);
+        const y = toY(val);
+        svgHtml += `
+            <line x1="${padding.left}" y1="${y}" x2="${lastX}" y2="${y}" class="chart-grid-line"/>
+            <text x="${lastX + 8}" y="${y + 3}" class="chart-axis-text font-mono">$${Math.round(val).toLocaleString()}</text>
+        `;
+    }
+
+    svgHtml += `<polygon points="${firstX},${baselineY} ${points.join(' ')} ${lastX},${baselineY}" fill="url(#equityGrad)"/>`;
+    svgHtml += `<polyline points="${points.join(' ')}" fill="none" stroke="#22C55E" stroke-width="2.5" stroke-linecap="round"/>`;
+
+    svg.innerHTML = svgHtml;
+}
+
+function renderTradeLog(trades) {
+    const tbody = document.getElementById('trade-log-body');
+    if (!tbody || !trades) return;
+
+    tbody.innerHTML = trades.map(t => `
+        <tr class="hover:bg-white/[0.02]">
+            <td class="py-2.5 text-slate-400">${t.id}</td>
+            <td class="py-2.5 text-slate-300">${t.date}</td>
+            <td class="py-2.5 text-white font-bold">${t.symbol}</td>
+            <td class="py-2.5 font-bold ${t.type === 'BUY' ? 'text-emerald-400' : 'text-rose-400'}">${t.type}</td>
+            <td class="py-2.5 text-slate-300">${t.lot}</td>
+            <td class="py-2.5 text-slate-300">${t.entry}</td>
+            <td class="py-2.5 font-bold ${t.pnl > 0 ? 'text-emerald-400' : 'text-rose-400'}">${t.pnl > 0 ? '+' : ''}$${t.pnl.toFixed(2)}</td>
+            <td class="py-2.5"><span class="px-2 py-0.5 rounded-full ${t.outcome === 'WIN' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'} text-[10px] font-bold">${t.outcome}</span></td>
+        </tr>
+    `).join('');
+}
+
+// -------------------------------------------------------------
+// 9. Live Trades & Real-Time Portfolio Management
+// -------------------------------------------------------------
+let liveTradesData = [];
+
+async function fetchLiveTrades() {
+    const refreshIcon = document.getElementById('live-refresh-icon');
+    if (refreshIcon) refreshIcon.classList.add('animate-spin');
+
+    try {
+        const res = await fetch('/api/broker/trades');
+        const data = await res.json();
+        if (data.status === 'success') {
+            liveTradesData = data.trades || [];
+            renderLiveTrades(data);
+        }
+    } catch (err) {
+        console.error('Fetch live trades error:', err);
+    } finally {
+        if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+    }
+}
+
+function renderLiveTrades(data) {
+    const trades = data.trades || liveTradesData || [];
+    const summary = data.summary || {};
+    
+    // Total Floating P&L
+    const totalPnlEl = document.getElementById('live-total-pnl');
+    const totalRoiEl = document.getElementById('live-total-roi');
+    const winLossSplitEl = document.getElementById('live-win-loss-split');
+    const positionCountEl = document.getElementById('live-position-count');
+    
+    const totalPnl = summary.total_pnl !== undefined ? summary.total_pnl : trades.reduce((acc, t) => acc + (t.pnl || 0), 0);
+    const isProfitable = totalPnl >= 0;
+
+    if (totalPnlEl) {
+        totalPnlEl.textContent = `${isProfitable ? '+' : ''}$${totalPnl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        totalPnlEl.className = `text-3xl sm:text-4xl font-extrabold font-mono tracking-tight ${isProfitable ? 'text-emerald-600' : 'text-rose-600'}`;
+    }
+
+    if (totalRoiEl) {
+        totalRoiEl.textContent = summary.roi_pct || `${isProfitable ? '+' : ''}${((totalPnl / 25420.50) * 100).toFixed(2)}%`;
+        totalRoiEl.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold font-mono ${isProfitable ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}`;
+    }
+
+    const winning = trades.filter(t => (t.pnl || 0) >= 0).length;
+    const losing = trades.filter(t => (t.pnl || 0) < 0).length;
+
+    if (winLossSplitEl) {
+        winLossSplitEl.textContent = `${winning} Winning • ${losing} Losing`;
+    }
+
+    if (positionCountEl) {
+        positionCountEl.textContent = `${trades.length} Open`;
+    }
+
+    // Capital metrics
+    const balEl = document.getElementById('live-balance');
+    const eqEl = document.getElementById('live-equity');
+    const lotsEl = document.getElementById('live-total-lots');
+    if (balEl && summary.balance) balEl.textContent = `$${summary.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+    if (eqEl && summary.equity) eqEl.textContent = `$${summary.equity.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+    if (lotsEl) {
+        const totalLots = trades.reduce((acc, t) => acc + (t.lots || 0), 0);
+        lotsEl.textContent = `${totalLots.toFixed(2)} Lots`;
+    }
+
+    filterLiveTradesTable();
+}
+
+function filterLiveTradesTable() {
+    const filterSelect = document.getElementById('filter-strategy');
+    const selectedStrat = filterSelect ? filterSelect.value : 'ALL';
+    const openBody = document.getElementById('open-positions-body');
+    if (!openBody) return;
+
+    const filtered = (selectedStrat === 'ALL')
+        ? liveTradesData
+        : liveTradesData.filter(t => t.strategy === selectedStrat);
+
+    if (filtered.length === 0) {
+        openBody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-400 font-sans">No live active trades for strategy "${selectedStrat}".</td></tr>`;
+        return;
+    }
+
+    openBody.innerHTML = filtered.map(t => {
+        const isWin = (t.pnl || 0) >= 0;
+        const pnlFormatted = `${isWin ? '+' : ''}$${t.pnl.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+        const pipsFormatted = t.pips ? `${t.pips > 0 ? '+' : ''}${t.pips.toFixed(1)} pips` : '';
+        const isBuy = t.type === 'BUY';
+
+        return `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+                <td class="py-3.5 text-slate-500 font-semibold">#${t.ticket}</td>
+                <td class="py-3.5">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md font-bold text-xs bg-slate-100 text-slate-900 border border-slate-200">${t.symbol}</span>
+                </td>
+                <td class="py-3.5 font-sans">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-800 border border-slate-200">
+                        ${t.strategy}
+                    </span>
+                </td>
+                <td class="py-3.5">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${isBuy ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
+                        ${t.type}
+                    </span>
+                </td>
+                <td class="py-3.5 font-bold text-slate-800">${(t.lots || 0).toFixed(2)}</td>
+                <td class="py-3.5 text-slate-600">${t.open_price}</td>
+                <td class="py-3.5 font-bold text-slate-900">
+                    <span class="inline-flex items-center space-x-1">
+                        <span class="w-1.5 h-1.5 rounded-full ${isWin ? 'bg-emerald-500' : 'bg-rose-500'} animate-pulse"></span>
+                        <span>${t.current_price}</span>
+                    </span>
+                </td>
+                <td class="py-3.5 text-rose-600">${t.sl || '-'}</td>
+                <td class="py-3.5 text-emerald-600">${t.tp || '-'}</td>
+                <td class="py-3.5">
+                    <div class="flex flex-col">
+                        <span class="font-bold text-xs ${isWin ? 'text-emerald-600' : 'text-rose-600'}">${pnlFormatted}</span>
+                        ${pipsFormatted ? `<span class="text-[10px] text-slate-400 font-mono">${pipsFormatted}</span>` : ''}
+                    </div>
+                </td>
+                <td class="py-3.5 text-right">
+                    <button onclick="closeLiveTrade(${t.ticket})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-bold transition-all cursor-pointer shadow-2xs active:scale-95" title="Close position immediately at market">
+                        Close
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+
+    if (window.lucide) lucide.createIcons();
+}
+
+async function closeLiveTrade(ticket) {
+    try {
+        const res = await fetch('/api/broker/close-trade', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ticket })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+            showToast(data.message, 'success');
+            await fetchLiveTrades();
+        } else {
+            showToast(data.message || 'Error closing trade', 'error');
+        }
+    } catch (err) {
+        console.error('Close trade error:', err);
+    }
+}
+
+function simulateLiveTicks() {
+    if (currentTab !== 'broker' || !liveTradesData || liveTradesData.length === 0) return;
+    
+    // Gently nudge 1-2 open trades by micro ticks
+    const idx = Math.floor(Math.random() * liveTradesData.length);
+    const trade = liveTradesData[idx];
+    if (!trade) return;
+
+    const deltaPips = (Math.random() * 0.6 - 0.28);
+    const pnlDelta = deltaPips * (trade.lots * 10);
+    trade.pnl = Math.round((trade.pnl + pnlDelta) * 100) / 100;
+    if (trade.pips !== undefined) {
+        trade.pips = Math.round((trade.pips + deltaPips) * 10) / 10;
+    }
+    
+    const summary = {
+        total_pnl: Math.round(liveTradesData.reduce((acc, t) => acc + (t.pnl || 0), 0) * 100) / 100,
+        balance: 25420.50,
+        equity: Math.round((25420.50 + liveTradesData.reduce((acc, t) => acc + (t.pnl || 0), 0)) * 100) / 100
+    };
+    renderLiveTrades({ trades: liveTradesData, summary });
+}
+
+// -------------------------------------------------------------
+// 10. Emergency Kill Switch & Marketplace
+// -------------------------------------------------------------
+async function triggerEmergencyKill() {
+    try {
+        const res = await fetch('/api/broker/kill-switch', { method: 'POST' });
+        const data = await res.json();
+        if (data.status === 'success') {
+            const isKillActive = data.kill_active;
+            const killBtn = document.getElementById('big-kill-btn');
+            const killBtnText = document.getElementById('kill-btn-text');
+
+            if (isKillActive) {
+                if (killBtnText) killBtnText.textContent = 'CIRCUIT BREAKER ENGAGED (CLICK TO RE-ARM)';
+                if (killBtn) killBtn.className = 'w-full bg-rose-700 hover:bg-rose-800 text-white font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center space-x-2 transition-all';
+                const openBody = document.getElementById('open-positions-body');
+                if (openBody) openBody.innerHTML = `<tr><td colspan="11" class="py-6 text-center text-rose-500 font-sans font-medium">All live positions liquidated via Emergency Circuit Breaker.</td></tr>`;
+                showToast(data.message, 'warning');
+            } else {
+                if (killBtnText) killBtnText.textContent = 'Close All Positions';
+                if (killBtn) killBtn.className = 'bg-rose-600 hover:bg-rose-500 text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1.5 shadow-sm transition-all cursor-pointer active:scale-95';
+                showToast(data.message);
+                await fetchLiveTrades();
+            }
+        }
+    } catch (err) {
+        console.error('Kill switch error:', err);
+    }
+}
+
+let allMarketplaceStrategies = [];
+
+async function loadMarketplace() {
+    try {
+        const res = await fetch('/api/marketplace/strategies');
+        const data = await res.json();
+        if (data.status === 'success') {
+            allMarketplaceStrategies = data.strategies || [];
+            renderMarketplaceGrid(allMarketplaceStrategies);
+        }
+    } catch (err) {
+        console.error('Marketplace error:', err);
+    }
+}
+
+function renderMarketplaceGrid(strategies) {
+    const grid = document.getElementById('marketplace-grid');
+    if (!grid) return;
+
+    if (!strategies || strategies.length === 0) {
+        grid.innerHTML = `
+            <div class="col-span-full py-12 text-center text-slate-400 text-xs">
+                No quantitative strategies match the selected category.
+            </div>
+        `;
+        return;
+    }
+
+    grid.innerHTML = strategies.map(s => {
+        return `
+            <div class="litmus-reference-card litmus-card-compact group flex flex-col justify-between p-5 sm:p-6 transition-all">
+                <!-- Balanced Litmus Glows: Green on Left, Refined Red on Right -->
+                <div class="absolute -left-10 top-1/2 -translate-y-1/2 w-44 h-44 bg-emerald-500/18 rounded-full blur-[55px] pointer-events-none"></div>
+                <div class="absolute -right-10 top-1/2 -translate-y-1/2 w-40 h-40 bg-rose-500/16 rounded-full blur-[55px] pointer-events-none"></div>
+
+                <!-- Top Header & Meta -->
+                <div class="relative z-10">
+                    <div class="text-xs text-slate-400 font-medium mb-1">
+                        ${s.creator}
+                    </div>
+
+                    <h3 class="text-lg sm:text-xl font-bold text-white tracking-tight mb-1 group-hover:text-emerald-400 transition-colors">
+                        ${s.title}
+                    </h3>
+                    <p class="text-xs text-slate-400 leading-relaxed line-clamp-2">
+                        ${s.description}
+                    </p>
+                </div>
+
+                <!-- Middle Stats: Clean Text Columns (Zero Inner Boxes) -->
+                <div class="relative z-10 py-2.5 my-2 border-y border-white/[0.08]">
+                    <div class="grid grid-cols-3 gap-2 text-left">
+                        <div>
+                            <span class="text-[9px] font-mono text-slate-400 block uppercase tracking-wider mb-0.5">1Y ROI</span>
+                            <span class="text-base sm:text-lg font-extrabold text-emerald-400 font-mono">${s.roi_1y}</span>
+                        </div>
+                        <div>
+                            <span class="text-[9px] font-mono text-slate-400 block uppercase tracking-wider mb-0.5">WIN RATE</span>
+                            <span class="text-base sm:text-lg font-extrabold text-white font-mono">${s.win_rate}</span>
+                        </div>
+                        <div>
+                            <span class="text-[9px] font-mono text-slate-400 block uppercase tracking-wider mb-0.5">MAX DD</span>
+                            <span class="text-base sm:text-lg font-extrabold text-rose-400 font-mono">${s.drawdown}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Pricing & Action Row -->
+                <div class="relative z-10 flex items-center justify-between pt-1">
+                    <div>
+                        <span class="text-lg sm:text-xl font-extrabold text-white font-mono">$${s.monthly_price}<span class="text-xs text-slate-400 font-normal"> / mo</span></span>
+                    </div>
+                    <button onclick="subscribeMarketplace('${s.id}')" class="bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all shadow-md shadow-emerald-950/40 flex items-center space-x-1.5 cursor-pointer active:scale-95">
+                        <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                        <span>Mirror to MT5</span>
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    if (window.lucide) lucide.createIcons();
+}
+
+function filterMarketplace(category) {
+    document.querySelectorAll('.market-filter-btn').forEach(btn => {
+        btn.classList.remove('active', 'bg-[#16A34A]', 'text-white', 'shadow-xs');
+        btn.classList.add('bg-white', 'border', 'border-slate-200', 'text-slate-600');
+    });
+    const activeBtn = document.getElementById(`filter-btn-${category.toLowerCase()}`);
+    if (activeBtn) {
+        activeBtn.classList.remove('bg-white', 'border', 'border-slate-200', 'text-slate-600');
+        activeBtn.classList.add('active', 'bg-[#16A34A]', 'text-white', 'shadow-xs');
+    }
+
+    if (category === 'ALL') {
+        renderMarketplaceGrid(allMarketplaceStrategies);
+    } else {
+        const filtered = allMarketplaceStrategies.filter(s => (s.category || '').toLowerCase() === category.toLowerCase());
+        renderMarketplaceGrid(filtered);
+    }
+}
+
+function sortMarketplace(criteria) {
+    let sorted = [...allMarketplaceStrategies];
+    if (criteria === 'roi') {
+        sorted.sort((a, b) => parseFloat(b.roi_1y.replace(/[^0-9.-]/g, '')) - parseFloat(a.roi_1y.replace(/[^0-9.-]/g, '')));
+    } else if (criteria === 'winrate') {
+        sorted.sort((a, b) => parseFloat(b.win_rate.replace(/[^0-9.-]/g, '')) - parseFloat(a.win_rate.replace(/[^0-9.-]/g, '')));
+    } else if (criteria === 'drawdown') {
+        sorted.sort((a, b) => parseFloat(a.drawdown.replace(/[^0-9.-]/g, '')) - parseFloat(b.drawdown.replace(/[^0-9.-]/g, '')));
+    }
+    renderMarketplaceGrid(sorted);
+}
+
+async function subscribeMarketplace(stratId) {
+    try {
+        const res = await fetch('/api/marketplace/subscribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ strategy_id: stratId })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+            showToast(data.message);
+            switchTab('broker');
+        }
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+// -------------------------------------------------------------
+// 10. Toast System
+// -------------------------------------------------------------
+let toastTimer = null;
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    const msg = document.getElementById('toast-message');
+    const icon = document.getElementById('toast-icon');
+    if (!toast || !msg) return;
+
+    if (toastTimer) clearTimeout(toastTimer);
+    msg.textContent = message;
+
+    if (type === 'warning' || type === 'error') {
+        icon.className = 'w-4 h-4 text-rose-500 shrink-0';
+    } else {
+        icon.className = 'w-4 h-4 text-emerald-500 shrink-0';
+    }
+
+    toast.classList.remove('hidden');
+    toast.style.opacity = '1';
+    toast.style.transform = 'translateY(0)';
+
+    toastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.classList.add('hidden'), 250);
+    }, 4500);
+}
+
+// -------------------------------------------------------------
+// 11. Creator Studio & Trading Journal (Strategy & Account)
+// -------------------------------------------------------------
+function switchCreatorTab(tab) {
+    const journalView = document.getElementById('creator-view-journal');
+    const revenueView = document.getElementById('creator-view-revenue');
+    const tabJournalBtn = document.getElementById('creator-tab-journal');
+    const tabRevenueBtn = document.getElementById('creator-tab-revenue');
+
+    if (!journalView || !revenueView) return;
+
+    if (tab === 'journal') {
+        journalView.classList.remove('hidden');
+        revenueView.classList.add('hidden');
+        
+        if (tabJournalBtn) {
+            tabJournalBtn.classList.add('active', 'bg-white', 'text-slate-900', 'shadow-xs');
+            tabJournalBtn.classList.remove('text-slate-500');
+        }
+        if (tabRevenueBtn) {
+            tabRevenueBtn.classList.remove('active', 'bg-white', 'text-slate-900', 'shadow-xs');
+            tabRevenueBtn.classList.add('text-slate-500');
+        }
+    } else {
+        journalView.classList.add('hidden');
+        revenueView.classList.remove('hidden');
+        
+        if (tabRevenueBtn) {
+            tabRevenueBtn.classList.add('active', 'bg-white', 'text-slate-900', 'shadow-xs');
+            tabRevenueBtn.classList.remove('text-slate-500');
+        }
+        if (tabJournalBtn) {
+            tabJournalBtn.classList.remove('active', 'bg-white', 'text-slate-900', 'shadow-xs');
+            tabJournalBtn.classList.add('text-slate-500');
+        }
+    }
+    if (window.lucide) lucide.createIcons();
+}
+
+function switchJournalSubTab(subTab) {
+    const strategyView = document.getElementById('journal-subview-strategy');
+    const accountView = document.getElementById('journal-subview-account');
+    const btnStrategy = document.getElementById('subtab-btn-strategy');
+    const btnAccount = document.getElementById('subtab-btn-account');
+
+    if (!strategyView || !accountView) return;
+
+    if (subTab === 'strategy') {
+        strategyView.classList.remove('hidden');
+        accountView.classList.add('hidden');
+
+        if (btnStrategy) {
+            btnStrategy.classList.add('active', 'bg-white', 'text-emerald-700', 'shadow-2xs');
+            btnStrategy.classList.remove('text-slate-500');
+        }
+        if (btnAccount) {
+            btnAccount.classList.remove('active', 'bg-white', 'text-emerald-700', 'shadow-2xs');
+            btnAccount.classList.add('text-slate-500');
+        }
+    } else {
+        strategyView.classList.add('hidden');
+        accountView.classList.remove('hidden');
+
+        if (btnAccount) {
+            btnAccount.classList.add('active', 'bg-white', 'text-emerald-700', 'shadow-2xs');
+            btnAccount.classList.remove('text-slate-500');
+        }
+        if (btnStrategy) {
+            btnStrategy.classList.remove('active', 'bg-white', 'text-emerald-700', 'shadow-2xs');
+            btnStrategy.classList.add('text-slate-500');
+        }
+    }
+    if (window.lucide) lucide.createIcons();
+}
+
+function filterStrategyJournal() {
+    const filterVal = document.getElementById('filter-strategy-journal')?.value || 'ALL';
+    const cards = document.querySelectorAll('.strategy-journal-card');
+    cards.forEach(card => {
+        const strat = card.getAttribute('data-strat');
+        if (filterVal === 'ALL' || strat === filterVal) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+function openNewJournalModal() {
+    const modal = document.getElementById('modal-new-journal-entry');
+    if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+    if (window.lucide) lucide.createIcons();
+}
+
+function closeNewJournalModal() {
+    const modal = document.getElementById('modal-new-journal-entry');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+}
+
+function submitJournalEntry(event) {
+    if (event) event.preventDefault();
+    const stratName = document.getElementById('nje-strategy')?.value || 'London Liquidity Sweep';
+    const instrument = document.getElementById('nje-instrument')?.value || 'EURUSD';
+    const pnl = document.getElementById('nje-pnl')?.value || '+$420.00';
+    showToast(`Journal entry logged: ${stratName} (${instrument}) ${pnl}`, 'success');
+    closeNewJournalModal();
+}
+
