@@ -1,4 +1,4 @@
 Flask>=3.0.0
 numpy>=1.26.0
 requests>=2.31.0
-metatrader5>=5.0.0
+metatrader5>=5.0.0; sys_platform == 'win32'
