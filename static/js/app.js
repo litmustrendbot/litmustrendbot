@@ -276,7 +276,7 @@ function initVoiceRecognition() {
             input.placeholder = "Listening... Speak your forex strategy in plain words (LTi will wait for you to finish)...";
             input.focus();
         }
-        showToast("LTi Developer Voice active | Speak your strategy naturally");
+        showToast("LTi Developer Voice active   Speak your strategy naturally");
     };
 
     recognition.onresult = (event) => {
@@ -466,7 +466,7 @@ let currentStrategy = {
             category: 'Risk Control & Exits',
             icon: 'shield-check',
             title: 'Asymmetric Exit Bracket',
-            logic: 'Stop Loss: 15 pips | Take Profit: 2.5R ratio | Max 1.0% account risk.'
+            logic: 'Stop Loss: 15 pips   Take Profit: 2.5R ratio   Max 1.0% account risk.'
         }
     ]
 };
