@@ -276,7 +276,7 @@ function initVoiceRecognition() {
             input.placeholder = "Listening... Speak your forex strategy in plain words (LTi will wait for you to finish)...";
             input.focus();
         }
-        showToast("LTi Developer Voice active • Speak your strategy naturally");
+        showToast("LTi Developer Voice active | Speak your strategy naturally");
     };
 
     recognition.onresult = (event) => {
@@ -1488,7 +1488,7 @@ function renderLiveTrades(data) {
     const losing = trades.filter(t => (t.pnl || 0) < 0).length;
 
     if (winLossSplitEl) {
-        winLossSplitEl.textContent = `${winning} Winning • ${losing} Losing`;
+        winLossSplitEl.textContent = `${winning} Winning, ${losing} Losing`;
     }
 
     if (positionCountEl) {
