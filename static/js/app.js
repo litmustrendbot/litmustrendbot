@@ -631,6 +631,12 @@ function switchTab(tabId) {
     if (tabId === 'marketplace') {
         loadMarketplace();
     }
+    if (tabId === 'profile') {
+        const nameInput = document.getElementById('profile-name-input');
+        const emailInput = document.getElementById('profile-email-input');
+        if (nameInput) nameInput.value = currentUser.name || 'Alex Trader';
+        if (emailInput) emailInput.value = currentUser.email || 'alex@trader.com';
+    }
 
     // Manage Header Visibility: No header on homepage (Overview)
     const header = document.getElementById('main-header');
@@ -1174,21 +1180,35 @@ function handleUserMenuAction(action) {
     closeUserDropdown();
     switch (action) {
         case 'profile':
-            openAuthModal();
+            switchTab('profile');
             break;
         case 'accounts':
-            openAccountsModal();
+            switchTab('accounts');
             break;
         case 'journal':
             switchTab('journal');
             break;
         case 'shelf':
-            openShelfModal();
+            switchTab('library');
             break;
         case 'logout':
             logoutUser();
             break;
     }
+}
+
+function saveProfilePage() {
+    const nameInput = document.getElementById('profile-name-input');
+    const emailInput = document.getElementById('profile-email-input');
+    const name = nameInput ? nameInput.value.trim() : '';
+    const email = emailInput ? emailInput.value.trim() : '';
+
+    currentUser.name = name || 'Alex Trader';
+    currentUser.email = email || 'alex@trader.com';
+
+    const navName = document.getElementById('nav-user-name');
+    if (navName) navName.textContent = currentUser.name;
+    showToast(`Profile updated for ${currentUser.name}`);
 }
 
 function openAccountsModal() {

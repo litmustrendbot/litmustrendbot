@@ -2262,6 +2262,190 @@
 
         </section>
 
+        <!-- ======================================================== -->
+        <!-- FULL PAGE: PROFILE                                       -->
+        <!-- ======================================================== -->
+        <section id="section-profile" class="tab-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold tracking-tight text-[#1D1D1F]">Profile</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white border border-black/[0.06] rounded-[22px] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+                    <h3 class="text-sm font-bold text-[#1D1D1F] mb-4">Trader Details</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        <div>
+                            <label class="block text-[#86868B] font-medium mb-1.5">Display Name</label>
+                            <input type="text" id="profile-name-input" value="Alex Trader" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-[#1D1D1F] font-semibold focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[#86868B] font-medium mb-1.5">Email Address</label>
+                            <input type="email" id="profile-email-input" value="alex@trader.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-[#1D1D1F] font-mono focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+                    <div class="mt-5 flex justify-end">
+                        <button onclick="saveProfilePage()" class="bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold px-5 py-2.5 rounded-xl text-xs transition-all cursor-pointer">
+                            Save Profile
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-black/[0.06] rounded-[22px] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-sm font-bold text-[#1D1D1F] mb-2">AI &amp; Broker Credentials</h3>
+                        <p class="text-xs text-[#6E6E73] leading-relaxed">Manage your API keys for Gemini, Claude, ChatGPT, Grok, DeepSeek, Mistral, Groq, OpenRouter, and MetaApi.</p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-black/[0.06] flex flex-col gap-2">
+                        <button onclick="openApiKeysModal()" class="w-full bg-black hover:bg-neutral-800 text-white font-semibold py-2.5 rounded-xl text-xs transition-all cursor-pointer">
+                            Manage API Keys
+                        </button>
+                        <button onclick="logoutUser()" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold py-2.5 rounded-xl text-xs transition-all cursor-pointer">
+                            Log Out
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- FULL PAGE: ACCOUNTS                                      -->
+        <!-- ======================================================== -->
+        <section id="section-accounts" class="tab-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold tracking-tight text-[#1D1D1F]">Connected Accounts</h2>
+                <button onclick="openDeployModal()" class="bg-[#16A34A] hover:bg-[#15803D] text-white px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer">
+                    + Connect Account
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+                <div class="bg-white border border-black/[0.06] rounded-[22px] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+                    <span class="text-xs font-medium text-[#86868B] block mb-1">Total Connected Capital</span>
+                    <span class="text-3xl font-bold font-mono text-[#1D1D1F]">$130,220</span>
+                </div>
+                <div class="bg-white border border-black/[0.06] rounded-[22px] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+                    <span class="text-xs font-medium text-[#86868B] block mb-1">Active Execution Bridges</span>
+                    <span class="text-3xl font-bold font-mono text-emerald-600">2</span>
+                </div>
+                <div class="bg-white border border-black/[0.06] rounded-[22px] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+                    <span class="text-xs font-medium text-[#86868B] block mb-1">Primary Broker</span>
+                    <span class="text-xl font-bold text-[#1D1D1F] block mt-1">FTMO-Server3</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="bg-white border border-black/[0.06] rounded-[22px] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+                    <div class="flex items-start justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-[#1D1D1F]">FTMO-Server3 #849201</h3>
+                            <span class="text-xs text-[#86868B] font-mono">MetaTrader 5   Leverage 1:100</span>
+                        </div>
+                        <span class="text-xs font-semibold text-emerald-600">Connected</span>
+                    </div>
+                    <div class="flex items-baseline justify-between pt-4 border-t border-black/[0.06]">
+                        <div>
+                            <span class="text-[11px] text-[#86868B] block">Balance</span>
+                            <span class="text-xl font-bold font-mono text-[#1D1D1F]">$104,820.00</span>
+                        </div>
+                        <div class="flex items-center space-x-3 text-xs">
+                            <button onclick="switchTab('broker')" class="text-[#1D1D1F] hover:text-emerald-600 font-semibold cursor-pointer">Live Trades &rarr;</button>
+                            <button onclick="openDeployModal()" class="text-[#86868B] hover:text-[#1D1D1F] font-semibold cursor-pointer">Manage</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-black/[0.06] rounded-[22px] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+                    <div class="flex items-start justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-[#1D1D1F]">ICMarketsSC-Live04 #510442</h3>
+                            <span class="text-xs text-[#86868B] font-mono">Raw Spread ECN   Leverage 1:500</span>
+                        </div>
+                        <span class="text-xs font-semibold text-emerald-600">Connected</span>
+                    </div>
+                    <div class="flex items-baseline justify-between pt-4 border-t border-black/[0.06]">
+                        <div>
+                            <span class="text-[11px] text-[#86868B] block">Balance</span>
+                            <span class="text-xl font-bold font-mono text-[#1D1D1F]">$25,400.00</span>
+                        </div>
+                        <div class="flex items-center space-x-3 text-xs">
+                            <button onclick="switchTab('broker')" class="text-[#1D1D1F] hover:text-emerald-600 font-semibold cursor-pointer">Live Trades &rarr;</button>
+                            <button onclick="openDeployModal()" class="text-[#86868B] hover:text-[#1D1D1F] font-semibold cursor-pointer">Manage</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- FULL PAGE: LIBRARY                                       -->
+        <!-- ======================================================== -->
+        <section id="section-library" class="tab-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold tracking-tight text-[#1D1D1F]">Strategy Library</h2>
+                <div class="flex items-center space-x-2.5">
+                    <button onclick="switchTab('marketplace')" class="bg-white hover:bg-slate-50 border border-slate-200 text-[#1D1D1F] px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer">
+                        Browse The Market
+                    </button>
+                    <button onclick="switchTab('studio')" class="bg-[#16A34A] hover:bg-[#15803D] text-white px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer">
+                        + New Strategy
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div class="litmus-reference-card litmus-card-compact group flex flex-col justify-between p-5 sm:p-6">
+                    <div class="relative z-10">
+                        <div class="text-xs text-slate-400 font-medium mb-1">EURUSD   15m</div>
+                        <h3 class="text-lg sm:text-xl font-bold text-white tracking-tight mb-1">London Liquidity Sweep</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">Systematic sweep of Asian range liquidity during London open with 50 EMA trend confirmation.</p>
+                    </div>
+                    <div class="relative z-10 py-2.5 my-2 border-y border-white/[0.08] grid grid-cols-3 gap-2">
+                        <div><span class="text-[9px] font-mono text-slate-400 block uppercase">1Y ROI</span><span class="text-base font-extrabold text-emerald-400 font-mono">+142.8%</span></div>
+                        <div><span class="text-[9px] font-mono text-slate-400 block uppercase">WIN RATE</span><span class="text-base font-extrabold text-white font-mono">68.4%</span></div>
+                        <div><span class="text-[9px] font-mono text-slate-400 block uppercase">MAX DD</span><span class="text-base font-extrabold text-rose-400 font-mono">7.2%</span></div>
+                    </div>
+                    <div class="relative z-10 flex items-center justify-between pt-1">
+                        <button onclick="switchTab('backtest')" class="text-xs font-semibold text-slate-300 hover:text-white cursor-pointer">Backtest</button>
+                        <button onclick="switchTab('studio')" class="bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all cursor-pointer">Open in Studio</button>
+                    </div>
+                </div>
+
+                <div class="litmus-reference-card litmus-card-compact group flex flex-col justify-between p-5 sm:p-6">
+                    <div class="relative z-10">
+                        <div class="text-xs text-slate-400 font-medium mb-1">GBPUSD   5m</div>
+                        <h3 class="text-lg sm:text-xl font-bold text-white tracking-tight mb-1">Asian Range Breakout</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">High-probability compression expansion capturing Frankfurt pre-market directional breaks.</p>
+                    </div>
+                    <div class="relative z-10 py-2.5 my-2 border-y border-white/[0.08] grid grid-cols-3 gap-2">
+                        <div><span class="text-[9px] font-mono text-slate-400 block uppercase">1Y ROI</span><span class="text-base font-extrabold text-emerald-400 font-mono">+112.5%</span></div>
+                        <div><span class="text-[9px] font-mono text-slate-400 block uppercase">WIN RATE</span><span class="text-base font-extrabold text-white font-mono">71.0%</span></div>
+                        <div><span class="text-[9px] font-mono text-slate-400 block uppercase">MAX DD</span><span class="text-base font-extrabold text-rose-400 font-mono">5.8%</span></div>
+                    </div>
+                    <div class="relative z-10 flex items-center justify-between pt-1">
+                        <button onclick="switchTab('backtest')" class="text-xs font-semibold text-slate-300 hover:text-white cursor-pointer">Backtest</button>
+                        <button onclick="switchTab('studio')" class="bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all cursor-pointer">Open in Studio</button>
+                    </div>
+                </div>
+
+                <div class="litmus-reference-card litmus-card-compact group flex flex-col justify-between p-5 sm:p-6">
+                    <div class="relative z-10">
+                        <div class="text-xs text-slate-400 font-medium mb-1">XAUUSD   15m</div>
+                        <h3 class="text-lg sm:text-xl font-bold text-white tracking-tight mb-1">Gold XAU/USD Breakout</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">Machine-detected institutional order block retests and fair value gap fills on spot gold.</p>
+                    </div>
+                    <div class="relative z-10 py-2.5 my-2 border-y border-white/[0.08] grid grid-cols-3 gap-2">
+                        <div><span class="text-[9px] font-mono text-slate-400 block uppercase">1Y ROI</span><span class="text-base font-extrabold text-emerald-400 font-mono">+218.4%</span></div>
+                        <div><span class="text-[9px] font-mono text-slate-400 block uppercase">WIN RATE</span><span class="text-base font-extrabold text-white font-mono">62.1%</span></div>
+                        <div><span class="text-[9px] font-mono text-slate-400 block uppercase">MAX DD</span><span class="text-base font-extrabold text-rose-400 font-mono">9.6%</span></div>
+                    </div>
+                    <div class="relative z-10 flex items-center justify-between pt-1">
+                        <button onclick="switchTab('backtest')" class="text-xs font-semibold text-slate-300 hover:text-white cursor-pointer">Backtest</button>
+                        <button onclick="switchTab('studio')" class="bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all cursor-pointer">Open in Studio</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <!-- ======================================================== -->
@@ -2608,7 +2792,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/static/js/app.js?v=3.2"></script>
+    <script src="/static/js/app.js?v=3.3"></script>
     <script>
         lucide.createIcons();
     </script>
