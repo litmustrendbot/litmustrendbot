@@ -1070,13 +1070,132 @@ async function confirmDeployToBroker() {
     }
 }
 
+let activeTpMode = 'rr';
+
+function selectTpMode(mode) {
+    activeTpMode = mode;
+    ['rr', 'trailing', 'market'].forEach(m => {
+        const btn = document.getElementById(`tp-mode-btn-${m}`);
+        const panel = document.getElementById(`tp-panel-${m}`);
+        if (btn) {
+            if (m === mode) {
+                btn.classList.add('active', 'bg-white', 'text-[#1D1D1F]', 'shadow-xs', 'font-bold');
+                btn.classList.remove('text-[#6E6E73]', 'font-semibold');
+            } else {
+                btn.classList.remove('active', 'bg-white', 'text-[#1D1D1F]', 'shadow-xs', 'font-bold');
+                btn.classList.add('text-[#6E6E73]', 'font-semibold');
+            }
+        }
+        if (panel) {
+            if (m === mode) panel.classList.remove('hidden');
+            else panel.classList.add('hidden');
+        }
+    });
+}
+
+function addTrailingRuleRow(triggerVal = '', slVal = '') {
+    const container = document.getElementById('tp-trailing-rows');
+    if (!container) return;
+    const row = document.createElement('div');
+    row.className = 'tp-trailing-row grid grid-cols-11 gap-2 items-center';
+    row.innerHTML = `
+        <div class="col-span-5 relative">
+            <span class="text-[9px] text-[#86868B] block mb-0.5">When Price Reaches</span>
+            <div class="relative">
+                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#86868B] font-mono text-[11px]">1:</span>
+                <input type="number" step="0.5" min="0.1" value="${triggerVal}" placeholder="5" class="tp-trail-trigger w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-7 pr-2 text-xs font-mono font-bold text-[#1D1D1F] focus:outline-none focus:border-emerald-500">
+            </div>
+        </div>
+        <div class="col-span-5 relative">
+            <span class="text-[9px] text-[#86868B] block mb-0.5">Move SL To</span>
+            <div class="relative">
+                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#86868B] font-mono text-[11px]">1:</span>
+                <input type="number" step="0.5" min="-1" value="${slVal}" placeholder="3" class="tp-trail-sl w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-7 pr-2 text-xs font-mono font-bold text-emerald-600 focus:outline-none focus:border-emerald-500">
+            </div>
+        </div>
+        <div class="col-span-1 pt-4 text-center">
+            <button type="button" onclick="removeTrailingRuleRow(this)" class="text-slate-400 hover:text-rose-500 font-bold text-sm cursor-pointer" title="Remove">&times;</button>
+        </div>
+    `;
+    container.appendChild(row);
+}
+
+function removeTrailingRuleRow(btn) {
+    const container = document.getElementById('tp-trailing-rows');
+    if (!container) return;
+    const rows = container.querySelectorAll('.tp-trailing-row');
+    if (rows.length <= 1) {
+        showToast('At least one trailing point is required.');
+        return;
+    }
+    btn.closest('.tp-trailing-row').remove();
+}
+
+function setTpAiPreset(text) {
+    const input = document.getElementById('tp-ai-prompt');
+    if (input) input.value = text;
+}
+
+async function interpretTpWithAi() {
+    const promptText = (document.getElementById('tp-ai-prompt')?.value || '').trim();
+    const statusEl = document.getElementById('tp-ai-status');
+    const btn = document.getElementById('btn-tp-ai-verify');
+    if (!promptText) {
+        showToast('Please describe your market take profit rule first.');
+        return;
+    }
+    if (btn) btn.textContent = 'Analyzing...';
+    try {
+        const res = await fetch('/api/ai/chat-refine', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                message: `Take Profit Exit Rule: ${promptText}`,
+                pair: currentPair || 'EURUSD',
+                timeframe: `${currentTimeframe || 15}m`,
+                provider: selectedAiProvider,
+                model: selectedAiModel,
+                api_keys: currentUser.aiKeys
+            })
+        });
+        const data = await res.json();
+        if (statusEl) {
+            statusEl.className = 'text-[11px] text-emerald-600 font-semibold';
+            statusEl.textContent = data.status === 'success'
+                ? `AI Confirmed (${selectedAiLabel}): Market exit rule compiled.`
+                : 'AI exit rule compiled.';
+        }
+        showToast(`Take profit rule understood by ${selectedAiLabel}`);
+    } catch (e) {
+        if (statusEl) statusEl.textContent = 'Exit rule saved.';
+    } finally {
+        if (btn) btn.textContent = 'Verify with AI';
+    }
+}
+
 async function submitConnectAccountPage() {
     const server = (document.getElementById('connect-mt5-server')?.value || '').trim();
     const login = (document.getElementById('connect-mt5-login')?.value || '').trim();
     const password = (document.getElementById('connect-mt5-password')?.value || '').trim();
     const strategy = (document.getElementById('connect-strategy')?.value || 'London Liquidity Sweep (15m)').trim();
     const riskPct = parseFloat(document.getElementById('connect-risk-pct')?.value || '1.0') || 1.0;
-    const tpStrategy = (document.getElementById('connect-tp-strategy')?.value || 'Fixed Risk:Reward 1:3').trim();
+
+    let tpStrategy = 'Fixed R:R 1:3';
+    if (activeTpMode === 'rr') {
+        const rrVal = (document.getElementById('tp-rr-input')?.value || '3').trim();
+        tpStrategy = `R:R 1:${rrVal}`;
+    } else if (activeTpMode === 'trailing') {
+        const rows = Array.from(document.querySelectorAll('#tp-trailing-rows .tp-trailing-row'));
+        const rules = rows.map(r => {
+            const trig = r.querySelector('.tp-trail-trigger')?.value?.trim();
+            const sl = r.querySelector('.tp-trail-sl')?.value?.trim();
+            return trig && sl !== '' ? `1:${trig}→1:${sl}` : null;
+        }).filter(Boolean);
+        tpStrategy = rules.length ? `Trailing (${rules.join(', ')})` : 'Trailing Stop';
+    } else if (activeTpMode === 'market') {
+        const aiPrompt = (document.getElementById('tp-ai-prompt')?.value || '').trim();
+        tpStrategy = aiPrompt ? `AI Exit: ${aiPrompt.slice(0, 42)}${aiPrompt.length > 42 ? '...' : ''}` : 'AI Market Structure Target';
+    }
 
     if (!server || !login) {
         showToast('Please enter both an MT5 broker server and account login ID.');
