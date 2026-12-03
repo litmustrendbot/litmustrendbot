@@ -1079,11 +1079,11 @@ function selectTpMode(mode) {
         const panel = document.getElementById(`tp-panel-${m}`);
         if (btn) {
             if (m === mode) {
-                btn.classList.add('active', 'bg-white', 'text-[#1D1D1F]', 'shadow-xs', 'font-bold');
-                btn.classList.remove('text-[#6E6E73]', 'font-semibold');
+                btn.classList.add('active', 'border-[#1D1D1F]', 'text-[#1D1D1F]', 'font-semibold');
+                btn.classList.remove('border-transparent', 'text-[#86868B]');
             } else {
-                btn.classList.remove('active', 'bg-white', 'text-[#1D1D1F]', 'shadow-xs', 'font-bold');
-                btn.classList.add('text-[#6E6E73]', 'font-semibold');
+                btn.classList.remove('active', 'border-[#1D1D1F]', 'text-[#1D1D1F]', 'font-semibold');
+                btn.classList.add('border-transparent', 'text-[#86868B]');
             }
         }
         if (panel) {
@@ -1097,24 +1097,24 @@ function addTrailingRuleRow(triggerVal = '', slVal = '') {
     const container = document.getElementById('tp-trailing-rows');
     if (!container) return;
     const row = document.createElement('div');
-    row.className = 'tp-trailing-row grid grid-cols-11 gap-2 items-center';
+    row.className = 'tp-trailing-row grid grid-cols-11 gap-3 items-end';
     row.innerHTML = `
-        <div class="col-span-5 relative">
-            <span class="text-[9px] text-[#86868B] block mb-0.5">When Price Reaches</span>
+        <div class="col-span-5">
+            <span class="text-[10px] text-[#86868B] block">When Price Reaches</span>
             <div class="relative">
-                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#86868B] font-mono text-[11px]">1:</span>
-                <input type="number" step="0.5" min="0.1" value="${triggerVal}" placeholder="5" class="tp-trail-trigger w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-7 pr-2 text-xs font-mono font-bold text-[#1D1D1F] focus:outline-none focus:border-emerald-500">
+                <span class="absolute left-0 top-1/2 -translate-y-1/2 text-[#86868B] font-mono text-xs">1:</span>
+                <input type="number" step="0.5" min="0.1" value="${triggerVal}" placeholder="5" class="tp-trail-trigger w-full bg-transparent border-b border-black/[0.12] py-1.5 pl-5 text-xs font-mono font-bold text-[#1D1D1F] focus:outline-none focus:border-emerald-600">
             </div>
         </div>
-        <div class="col-span-5 relative">
-            <span class="text-[9px] text-[#86868B] block mb-0.5">Move SL To</span>
+        <div class="col-span-5">
+            <span class="text-[10px] text-[#86868B] block">Move SL To</span>
             <div class="relative">
-                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#86868B] font-mono text-[11px]">1:</span>
-                <input type="number" step="0.5" min="-1" value="${slVal}" placeholder="3" class="tp-trail-sl w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-7 pr-2 text-xs font-mono font-bold text-emerald-600 focus:outline-none focus:border-emerald-500">
+                <span class="absolute left-0 top-1/2 -translate-y-1/2 text-[#86868B] font-mono text-xs">1:</span>
+                <input type="number" step="0.5" min="-1" value="${slVal}" placeholder="3" class="tp-trail-sl w-full bg-transparent border-b border-black/[0.12] py-1.5 pl-5 text-xs font-mono font-bold text-emerald-600 focus:outline-none focus:border-emerald-600">
             </div>
         </div>
-        <div class="col-span-1 pt-4 text-center">
-            <button type="button" onclick="removeTrailingRuleRow(this)" class="text-slate-400 hover:text-rose-500 font-bold text-sm cursor-pointer" title="Remove">&times;</button>
+        <div class="col-span-1 text-right pb-1">
+            <button type="button" onclick="removeTrailingRuleRow(this)" class="text-[#86868B] hover:text-rose-500 text-sm cursor-pointer" title="Remove">&times;</button>
         </div>
     `;
     container.appendChild(row);
