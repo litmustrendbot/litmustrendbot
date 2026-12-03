@@ -1070,6 +1070,83 @@ async function confirmDeployToBroker() {
     }
 }
 
+async function submitConnectAccountPage() {
+    const server = (document.getElementById('connect-mt5-server')?.value || '').trim();
+    const login = (document.getElementById('connect-mt5-login')?.value || '').trim();
+    const password = (document.getElementById('connect-mt5-password')?.value || '').trim();
+    const strategy = (document.getElementById('connect-strategy')?.value || 'London Liquidity Sweep (15m)').trim();
+    const riskPct = parseFloat(document.getElementById('connect-risk-pct')?.value || '1.0') || 1.0;
+    const tpStrategy = (document.getElementById('connect-tp-strategy')?.value || 'Fixed Risk:Reward 1:3').trim();
+
+    if (!server || !login) {
+        showToast('Please enter both an MT5 broker server and account login ID.');
+        return;
+    }
+
+    const btn = document.getElementById('btn-connect-mt5-submit');
+    const origText = btn ? btn.textContent : 'Connect & Activate';
+    if (btn) btn.textContent = 'Connecting...';
+
+    try {
+        const res = await fetch('/api/broker/deploy-strategy', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                server,
+                account_id: login,
+                password,
+                strategy_title: strategy,
+                risk_pct: riskPct,
+                tp_strategy: tpStrategy
+            })
+        });
+        const data = await res.json();
+
+        const grid = document.getElementById('accounts-cards-grid');
+        if (grid) {
+            const card = document.createElement('div');
+            card.className = 'bg-white border border-black/[0.06] rounded-[22px] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between';
+            card.innerHTML = `
+                <div class="flex items-start justify-between mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-[#1D1D1F]">${server} #${login}</h3>
+                        <span class="text-xs text-[#86868B] font-mono">${strategy}   Risk ${riskPct}%   ${tpStrategy}</span>
+                    </div>
+                    <span class="text-xs font-semibold text-emerald-600">Connected</span>
+                </div>
+                <div class="flex items-baseline justify-between pt-4 border-t border-black/[0.06]">
+                    <div>
+                        <span class="text-[11px] text-[#86868B] block">Status</span>
+                        <span class="text-base font-bold font-mono text-[#1D1D1F]">Active MT5 Bridge</span>
+                    </div>
+                    <div class="flex items-center space-x-3 text-xs">
+                        <button onclick="switchTab('broker')" class="text-[#1D1D1F] hover:text-emerald-600 font-semibold cursor-pointer">Live Trades &rarr;</button>
+                        <button onclick="switchTab('connect-account')" class="text-[#86868B] hover:text-[#1D1D1F] font-semibold cursor-pointer">Manage</button>
+                    </div>
+                </div>
+            `;
+            grid.prepend(card);
+        }
+
+        const countEl = document.getElementById('accounts-bridge-count');
+        if (countEl) {
+            countEl.textContent = String((parseInt(countEl.textContent, 10) || 2) + 1);
+        }
+        const primaryEl = document.getElementById('accounts-primary-broker');
+        if (primaryEl) {
+            primaryEl.textContent = server;
+        }
+
+        showToast(data.message || `Connected ${server} #${login} with ${strategy} (${riskPct}% risk)`);
+        switchTab('accounts');
+    } catch (err) {
+        console.error('Connect account error:', err);
+        showToast('Failed to connect MT5 account. Please try again.');
+    } finally {
+        if (btn) btn.textContent = origText;
+    }
+}
+
 // -------------------------------------------------------------
 // 5. API Keys Configuration (Gemini Free Key & MetaApi)
 // -------------------------------------------------------------
