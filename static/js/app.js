@@ -111,24 +111,86 @@ function loadProjectStrategy(strategyKey) {
     }
 
     const stratNameMap = {
-        'london_sweep': { name: 'London Liquidity Sweep', pair: 'EURUSD', tf: '15' },
-        'asian_sweep': { name: 'Asian Range Breakout', pair: 'GBPUSD', tf: '5' },
-        'ema_scalp': { name: '50 EMA Trend Retest', pair: 'USDJPY', tf: '60' },
-        'gold_break': { name: 'Gold XAU/USD Breakout', pair: 'XAUUSD', tf: '15' }
+        'london_sweep': { name: 'London Liquidity Sweep', avatar: 'Marcus Vance', initials: 'MV', role: 'London Session Specialist', pair: 'EURUSD', tf: '15' },
+        'asian_sweep': { name: 'Asian Range Breakout', avatar: 'Kenji Sato', initials: 'KS', role: 'Tokyo Volatility Trader', pair: 'GBPUSD', tf: '5' },
+        'ema_scalp': { name: '50 EMA Trend Retest', avatar: 'Elena Rostova', initials: 'ER', role: 'Trend Continuation Quant', pair: 'USDJPY', tf: '60' },
+        'gold_break': { name: 'Gold XAU/USD Breakout', avatar: 'Viktor Kael', initials: 'VK', role: 'Precious Metals Specialist', pair: 'XAUUSD', tf: '15' }
     };
 
     const strat = stratNameMap[strategyKey] || stratNameMap['london_sweep'];
+    window.activeTraderAvatar = strat;
     currentPair = strat.pair;
     currentTimeframe = strat.tf;
 
     const pillStrat = document.getElementById('pill-strategy-name');
-    if (pillStrat) pillStrat.textContent = strat.name;
+    if (pillStrat) pillStrat.textContent = `${strat.avatar} (${strat.name})`;
+
+    const chatInput = document.getElementById('chat-user-input');
+    if (chatInput) {
+        chatInput.placeholder = `Message ${strat.avatar} about ${strat.pair}, entry rules, or risk...`;
+    }
 
     updateTradingViewSymbol();
     loadCandles();
-    appendChatMessage('ai', `Loaded project strategy: **${strat.name}** (${strat.pair} ${strat.tf}m). You can discuss this chart setup or edit parameters anytime.`);
-    showToast(`Loaded ${strat.name}`);
+    appendChatMessage('ai', `Hey — I'm **${strat.avatar}** (*${strat.role}*), trading **${strat.name}** (${strat.pair} ${strat.tf}m) for you. What would you like me to adjust?`);
+    showToast(`Chatting with ${strat.avatar}`);
 }
+
+function chatWithTrader(strategyKey) {
+    closeTraderNotifications();
+    switchTab('studio');
+    loadProjectStrategy(strategyKey);
+    if (typeof showChatFromInput === 'function') showChatFromInput();
+}
+
+function toggleTraderNotifications(event) {
+    if (event) event.stopPropagation();
+    closeUserDropdown();
+    const dd = document.getElementById('trader-notifications-dropdown');
+    if (dd) dd.classList.toggle('hidden');
+    if (window.lucide) lucide.createIcons();
+}
+
+function closeTraderNotifications() {
+    const dd = document.getElementById('trader-notifications-dropdown');
+    if (dd) dd.classList.add('hidden');
+}
+
+function markAllNotificationsRead() {
+    const dot = document.getElementById('notif-unread-dot');
+    if (dot) dot.classList.add('hidden');
+    showToast('All trader alerts marked read');
+}
+
+function pushTraderNotification(avatarName, initials, message, strategyKey = 'london_sweep') {
+    const list = document.getElementById('trader-notifications-list');
+    const dot = document.getElementById('notif-unread-dot');
+    if (dot) dot.classList.remove('hidden');
+    if (list) {
+        const item = document.createElement('div');
+        item.onclick = () => chatWithTrader(strategyKey);
+        item.className = 'p-3 hover:bg-white/[0.05] cursor-pointer transition-colors';
+        item.innerHTML = `
+            <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center space-x-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-[9px] font-bold">${initials}</span>
+                    <span class="font-semibold text-white">${avatarName}</span>
+                </div>
+                <span class="text-[10px] text-emerald-400 font-mono">Just now</span>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-snug">${message}</p>
+        `;
+        list.prepend(item);
+    }
+    showToast(`${avatarName}: ${message}`);
+}
+
+document.addEventListener('click', (e) => {
+    const notifWrapper = document.getElementById('trader-notif-wrapper');
+    if (notifWrapper && !notifWrapper.contains(e.target)) {
+        closeTraderNotifications();
+    }
+});
 
 const TV_SYMBOL_MAP = {
     // Forex Majors
@@ -907,6 +969,7 @@ async function sendStrategyRefinement() {
             timeframe: `${currentTimeframe}m`,
             drawings: savedDrawings,
             current_rules: currentStrategy.rules,
+            trader_name: (window.activeTraderAvatar && window.activeTraderAvatar.avatar) || 'Marcus Vance',
             provider: selectedAiProvider,
             model: selectedAiModel,
             gemini_api_key: currentUser.aiKeys.gemini || currentUser.geminiKey,

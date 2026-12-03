@@ -476,20 +476,20 @@ def chat_refine():
     current_rules = data.get('current_rules', [])
     pair = data.get('pair', 'EURUSD')
     timeframe = data.get('timeframe', '15m')
+    trader_name = data.get('trader_name', 'Marcus Vance').strip() or 'Marcus Vance'
     provider = data.get('provider', 'gemini').lower()
     model = data.get('model', 'gemini-2.5-flash')
     api_keys = data.get('api_keys') or {}
 
-    prompt_context = f"""You are a senior quantitative trading systems developer at LitmusTrend. You are interviewing the trader to codify their manual forex/crypto/metals trading instincts into an algorithmic execution engine.
-Asset: {pair}, Timeframe: {timeframe}.
-Trader's explanation: {user_message}
+    prompt_context = f"""You are {trader_name}, the user's personal quantitative AI trader avatar at LitmusTrend, trading {pair} ({timeframe}) on their behalf.
+Trader's message to you: {user_message}
 Visual drawings on chart: {len(drawings)} items.
 
 Guidelines:
-1. Speak concisely like an experienced trading software engineer.
+1. Speak in first person ("I'll watch...", "I've updated...") like a sharp, dedicated personal trader working for the user.
 2. Limit your reply to 2 or 3 sentences. No long lectures.
 3. Confirm what you understood technically (e.g. liquidity sweep, EMA confluence, order block).
-4. Always ask 1 or 2 sharp developer clarity questions (e.g., candle close confirmation vs wick touch, exact stop loss placement, or news risk filter) so the algorithm can be 100% automated without ambiguity."""
+4. Always ask 1 or 2 sharp clarity questions (e.g., candle close confirmation vs wick touch, exact stop loss placement, or news risk filter) so you can execute 100% automatically."""
 
     provider_live = False
     ai_reply_text = ""
@@ -559,17 +559,17 @@ Guidelines:
         is_tv = data.get('chart_mode') == 'tradingview' or 'tradingview' in user_message.lower()
 
         if has_img:
-            ai_reply_text = f"📸 **Chart Screenshot Received & Analyzed!**\n\nLitmus Intelligence (LTi) has processed your uploaded chart for **{pair} ({timeframe})**. I identified the key liquidity sweep zone and structural swing highs/lows. I have codified an exact execution rule with tight risk boundaries and an asymmetric 1:3 profit target."
+            ai_reply_text = f"**{trader_name}:** Got your chart screenshot for **{pair} ({timeframe})**. I spotted the key liquidity sweep zone and swing levels, and updated my execution rules with a tight stop and 1:3 target."
         elif is_tv:
-            ai_reply_text = f"📊 **TradingView Chart Setup Interpreted!**\n\nLitmus Intelligence (LTi) has received your charted levels on **{pair} ({timeframe})**. I've extracted your marked order blocks and session high/low liquidity thresholds. Entry is codified on a confirmed candle close with 50 EMA directional confirmation."
+            ai_reply_text = f"**{trader_name}:** I've pulled your charted levels on **{pair} ({timeframe})** — order blocks and session high/lows are locked in. I'll wait for a confirmed candle close with 50 EMA alignment before entering."
         elif any(w in user_message.lower() for w in ['sl', 'stop loss', 'risk', 'pips']):
-            ai_reply_text = f"Understood! Litmus Intelligence (LTi) has updated the **Risk & Stop Loss Parameters** based on your instructions. The strategy now enforces strict risk control on {pair} ({timeframe})."
+            ai_reply_text = f"**{trader_name}:** Understood! I've updated my **Risk & Stop Loss** rules on **{pair} ({timeframe})** so every trade respects your exact limit."
         elif any(w in user_message.lower() for w in ['ema', 'moving average', 'rsi', 'indicator']):
-            ai_reply_text = f"Got it. Litmus Intelligence (LTi) has adjusted the **Indicator & Confluence Filters**. The entry now waits for the exact trigger you requested before placing an order."
+            ai_reply_text = f"**{trader_name}:** Got it — I've adjusted my **Indicator & Confluence** filters and will wait for that exact signal before placing an order."
         elif any(w in user_message.lower() for w in ['tp', 'take profit', 'target', 'ratio']):
-            ai_reply_text = f"Perfect. The **Take Profit & Target Exits** have been re-calibrated by Litmus Intelligence (LTi). All exit thresholds are locked in."
+            ai_reply_text = f"**{trader_name}:** Locked in! I've updated my **Take Profit** targets on **{pair} ({timeframe})** and will notify you as soon as price hits them."
         else:
-            ai_reply_text = f"Litmus Intelligence (LTi) has analyzed your instructions and chart markings for **{pair} ({timeframe})**. I've compiled your logic into 3 formal rule nodes below. You can edit any parameter or continue refining in plain words until it is 100% exact."
+            ai_reply_text = f"**{trader_name}:** Copy that — I've updated my trading plan for **{pair} ({timeframe})** and compiled your rules. Tell me anytime if you want me to tweak entries, stop loss, or targets."
 
 
     # Parse or update the 3 rule nodes

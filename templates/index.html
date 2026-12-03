@@ -89,8 +89,56 @@
                 </button>
             </nav>
 
-            <!-- User Account & Platform Telemetry Status Bar -->
-            <div class="flex items-center space-x-2.5">
+            <!-- User Account & Trader Notifications Bar -->
+            <div class="flex items-center space-x-4">
+                <!-- Trader Notifications Bell -->
+                <div class="relative" id="trader-notif-wrapper">
+                    <button onclick="toggleTraderNotifications(event)" id="btn-trader-notifications" class="relative p-1.5 text-slate-400 hover:text-white transition-colors cursor-pointer" title="Trader Avatar Notifications">
+                        <i data-lucide="bell" class="w-4 h-4"></i>
+                        <span id="notif-unread-dot" class="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-400"></span>
+                    </button>
+
+                    <!-- Notifications Dropdown -->
+                    <div id="trader-notifications-dropdown" style="background-color: rgba(9, 11, 16, 0.92); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);" class="hidden absolute right-0 mt-2 w-80 border border-white/15 shadow-[0_16px_45px_rgba(0,0,0,0.85)] z-50 text-xs text-slate-200">
+                        <div class="px-3.5 py-2.5 border-b border-white/[0.08] flex items-center justify-between">
+                            <span class="font-semibold text-white">Trader Alerts</span>
+                            <button onclick="markAllNotificationsRead()" class="text-[10px] text-emerald-400 hover:text-emerald-300 cursor-pointer">Mark read</button>
+                        </div>
+                        <div id="trader-notifications-list" class="max-h-72 overflow-y-auto divide-y divide-white/[0.06]">
+                            <div onclick="chatWithTrader('london_sweep')" class="p-3 hover:bg-white/[0.05] cursor-pointer transition-colors">
+                                <div class="flex items-center justify-between mb-1">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-[9px] font-bold">MV</span>
+                                        <span class="font-semibold text-white">Marcus Vance</span>
+                                    </div>
+                                    <span class="text-[10px] text-slate-500 font-mono">2m ago</span>
+                                </div>
+                                <p class="text-[11px] text-slate-300 leading-snug">Entered BUY 1.50 EURUSD @ 1.08420 after Asian high sweep. SL locked at 1.08250.</p>
+                            </div>
+                            <div onclick="chatWithTrader('gold_break')" class="p-3 hover:bg-white/[0.05] cursor-pointer transition-colors">
+                                <div class="flex items-center justify-between mb-1">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-[9px] font-bold">VK</span>
+                                        <span class="font-semibold text-white">Viktor Kael</span>
+                                    </div>
+                                    <span class="text-[10px] text-slate-500 font-mono">9m ago</span>
+                                </div>
+                                <p class="text-[11px] text-slate-300 leading-snug">Gold XAU/USD hit +$984.00 (+123 pips). Moving SL to protect profits.</p>
+                            </div>
+                            <div onclick="chatWithTrader('asian_sweep')" class="p-3 hover:bg-white/[0.05] cursor-pointer transition-colors">
+                                <div class="flex items-center justify-between mb-1">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-5 h-5 rounded-full bg-white/10 text-slate-200 border border-white/15 flex items-center justify-center text-[9px] font-bold">KS</span>
+                                        <span class="font-semibold text-white">Kenji Sato</span>
+                                    </div>
+                                    <span class="text-[10px] text-slate-500 font-mono">24m ago</span>
+                                </div>
+                                <p class="text-[11px] text-slate-300 leading-snug">Monitoring GBPUSD compression for Frankfurt open breakout.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="relative" id="user-dropdown-wrapper">
                     <button onclick="toggleUserDropdown(event)" id="btn-auth-user" class="flex items-center space-x-2 px-2 py-1.5 text-xs font-semibold text-slate-200 hover:text-white transition-colors cursor-pointer">
                         <i data-lucide="user" class="w-3.5 h-3.5 text-slate-300"></i>
@@ -1224,42 +1272,66 @@
                         <span>New Strategy</span>
                     </button>
 
-                    <!-- Projects & Strategies List -->
+                    <!-- Personal Trader Avatars List -->
                     <div class="pt-2 space-y-1">
                         <div class="flex items-center justify-between px-2 py-1 text-[10px] font-mono text-slate-500 uppercase tracking-widest">
-                            <span>Active Strategies</span>
+                            <span>Your Traders</span>
                             <span class="text-emerald-400">4</span>
                         </div>
 
-                        <div class="space-y-0.5 font-sans text-xs">
+                        <div class="space-y-1 font-sans text-xs">
                             <div onclick="loadProjectStrategy('london_sweep')" id="proj-london_sweep" class="project-item active p-2 rounded-lg bg-white/[0.08] text-white border border-white/10 flex items-center justify-between cursor-pointer transition-colors">
-                                <div class="flex items-center space-x-2 truncate">
-                                    <i data-lucide="folder" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
-                                    <span class="truncate font-medium">London Liquidity Sweep</span>
+                                <div class="flex items-center space-x-2.5 truncate">
+                                    <div class="relative shrink-0">
+                                        <span class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-[10px] font-bold">MV</span>
+                                        <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 border border-[#0B0D13]"></span>
+                                    </div>
+                                    <div class="truncate">
+                                        <span class="block truncate font-semibold text-white leading-tight">Marcus Vance</span>
+                                        <span class="block truncate text-[10px] text-slate-400">London Liquidity Sweep</span>
+                                    </div>
                                 </div>
                                 <span class="text-[10px] font-mono text-emerald-400 shrink-0">15m</span>
                             </div>
 
                             <div onclick="loadProjectStrategy('asian_sweep')" id="proj-asian_sweep" class="project-item p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.03] flex items-center justify-between cursor-pointer transition-colors">
-                                <div class="flex items-center space-x-2 truncate">
-                                    <i data-lucide="folder" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
-                                    <span class="truncate">Asian Range Breakout</span>
+                                <div class="flex items-center space-x-2.5 truncate">
+                                    <div class="relative shrink-0">
+                                        <span class="w-7 h-7 rounded-full bg-white/[0.08] text-slate-200 border border-white/15 flex items-center justify-center text-[10px] font-bold">KS</span>
+                                        <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 border border-[#0B0D13]"></span>
+                                    </div>
+                                    <div class="truncate">
+                                        <span class="block truncate font-semibold text-slate-200 leading-tight">Kenji Sato</span>
+                                        <span class="block truncate text-[10px] text-slate-500">Asian Range Breakout</span>
+                                    </div>
                                 </div>
                                 <span class="text-[10px] font-mono text-slate-500 shrink-0">5m</span>
                             </div>
 
                             <div onclick="loadProjectStrategy('ema_scalp')" id="proj-ema_scalp" class="project-item p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.03] flex items-center justify-between cursor-pointer transition-colors">
-                                <div class="flex items-center space-x-2 truncate">
-                                    <i data-lucide="folder" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
-                                    <span class="truncate">50 EMA Trend Retest</span>
+                                <div class="flex items-center space-x-2.5 truncate">
+                                    <div class="relative shrink-0">
+                                        <span class="w-7 h-7 rounded-full bg-white/[0.08] text-slate-200 border border-white/15 flex items-center justify-center text-[10px] font-bold">ER</span>
+                                        <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 border border-[#0B0D13]"></span>
+                                    </div>
+                                    <div class="truncate">
+                                        <span class="block truncate font-semibold text-slate-200 leading-tight">Elena Rostova</span>
+                                        <span class="block truncate text-[10px] text-slate-500">50 EMA Trend Retest</span>
+                                    </div>
                                 </div>
                                 <span class="text-[10px] font-mono text-slate-500 shrink-0">1h</span>
                             </div>
 
                             <div onclick="loadProjectStrategy('gold_break')" id="proj-gold_break" class="project-item p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.03] flex items-center justify-between cursor-pointer transition-colors">
-                                <div class="flex items-center space-x-2 truncate">
-                                    <i data-lucide="folder" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
-                                    <span class="truncate">Gold XAU/USD Breakout</span>
+                                <div class="flex items-center space-x-2.5 truncate">
+                                    <div class="relative shrink-0">
+                                        <span class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-[10px] font-bold">VK</span>
+                                        <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 border border-[#0B0D13]"></span>
+                                    </div>
+                                    <div class="truncate">
+                                        <span class="block truncate font-semibold text-slate-200 leading-tight">Viktor Kael</span>
+                                        <span class="block truncate text-[10px] text-slate-500">Gold XAU/USD Breakout</span>
+                                    </div>
                                 </div>
                                 <span class="text-[10px] font-mono text-slate-500 shrink-0">15m</span>
                             </div>
@@ -2560,7 +2632,11 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 <div class="litmus-reference-card litmus-card-compact group flex flex-col justify-between p-5 sm:p-6">
                     <div class="relative z-10">
-                        <div class="text-xs text-slate-400 font-medium mb-1">EURUSD   15m</div>
+                        <div class="flex items-center space-x-2 mb-2">
+                            <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-[9px] font-bold">MV</span>
+                            <span class="text-xs font-semibold text-white">Marcus Vance</span>
+                            <span class="text-[11px] text-slate-400 font-mono">EURUSD 15m</span>
+                        </div>
                         <h3 class="text-lg sm:text-xl font-bold text-white tracking-tight mb-1">London Liquidity Sweep</h3>
                         <p class="text-xs text-slate-400 leading-relaxed">Systematic sweep of Asian range liquidity during London open with 50 EMA trend confirmation.</p>
                     </div>
@@ -2571,13 +2647,17 @@
                     </div>
                     <div class="relative z-10 flex items-center justify-between pt-1">
                         <button onclick="switchTab('backtest')" class="text-xs font-semibold text-slate-300 hover:text-white cursor-pointer">Backtest</button>
-                        <button onclick="switchTab('studio')" class="bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all cursor-pointer">Open in Studio</button>
+                        <button onclick="chatWithTrader('london_sweep')" class="bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all cursor-pointer">Chat with Marcus</button>
                     </div>
                 </div>
 
                 <div class="litmus-reference-card litmus-card-compact group flex flex-col justify-between p-5 sm:p-6">
                     <div class="relative z-10">
-                        <div class="text-xs text-slate-400 font-medium mb-1">GBPUSD   5m</div>
+                        <div class="flex items-center space-x-2 mb-2">
+                            <span class="w-6 h-6 rounded-full bg-white/10 text-slate-200 border border-white/15 flex items-center justify-center text-[9px] font-bold">KS</span>
+                            <span class="text-xs font-semibold text-white">Kenji Sato</span>
+                            <span class="text-[11px] text-slate-400 font-mono">GBPUSD 5m</span>
+                        </div>
                         <h3 class="text-lg sm:text-xl font-bold text-white tracking-tight mb-1">Asian Range Breakout</h3>
                         <p class="text-xs text-slate-400 leading-relaxed">High-probability compression expansion capturing Frankfurt pre-market directional breaks.</p>
                     </div>
@@ -2588,13 +2668,17 @@
                     </div>
                     <div class="relative z-10 flex items-center justify-between pt-1">
                         <button onclick="switchTab('backtest')" class="text-xs font-semibold text-slate-300 hover:text-white cursor-pointer">Backtest</button>
-                        <button onclick="switchTab('studio')" class="bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all cursor-pointer">Open in Studio</button>
+                        <button onclick="chatWithTrader('asian_sweep')" class="bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all cursor-pointer">Chat with Kenji</button>
                     </div>
                 </div>
 
                 <div class="litmus-reference-card litmus-card-compact group flex flex-col justify-between p-5 sm:p-6">
                     <div class="relative z-10">
-                        <div class="text-xs text-slate-400 font-medium mb-1">XAUUSD   15m</div>
+                        <div class="flex items-center space-x-2 mb-2">
+                            <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-[9px] font-bold">VK</span>
+                            <span class="text-xs font-semibold text-white">Viktor Kael</span>
+                            <span class="text-[11px] text-slate-400 font-mono">XAUUSD 15m</span>
+                        </div>
                         <h3 class="text-lg sm:text-xl font-bold text-white tracking-tight mb-1">Gold XAU/USD Breakout</h3>
                         <p class="text-xs text-slate-400 leading-relaxed">Machine-detected institutional order block retests and fair value gap fills on spot gold.</p>
                     </div>
@@ -2605,7 +2689,7 @@
                     </div>
                     <div class="relative z-10 flex items-center justify-between pt-1">
                         <button onclick="switchTab('backtest')" class="text-xs font-semibold text-slate-300 hover:text-white cursor-pointer">Backtest</button>
-                        <button onclick="switchTab('studio')" class="bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all cursor-pointer">Open in Studio</button>
+                        <button onclick="chatWithTrader('gold_break')" class="bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all cursor-pointer">Chat with Viktor</button>
                     </div>
                 </div>
             </div>
@@ -2957,7 +3041,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/static/js/app.js?v=3.6"></script>
+    <script src="/static/js/app.js?v=3.7"></script>
     <script>
         lucide.createIcons();
     </script>
