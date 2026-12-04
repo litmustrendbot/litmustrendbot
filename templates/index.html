@@ -1925,10 +1925,6 @@
 
                     <!-- Action buttons -->
                     <div class="flex items-center space-x-2.5">
-                        <button onclick="openNewJournalModal()" class="px-4 py-2 bg-[#16A34A] hover:bg-[#15803D] text-white rounded-xl text-xs font-semibold shadow-sm transition-all flex items-center space-x-1.5 cursor-pointer active:scale-95">
-                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                            <span>New Journal Entry</span>
-                        </button>
                         <button onclick="exportJournalCSV()" class="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-xl text-xs font-semibold shadow-2xs transition-all flex items-center space-x-1.5 cursor-pointer">
                             <i data-lucide="download" class="w-3.5 h-3.5 text-slate-500"></i>
                             <span>Export CSV</span>
@@ -2050,6 +2046,11 @@
                                 <option value="London">London</option>
                                 <option value="New York">New York</option>
                                 <option value="Asian">Asian</option>
+                            </select>
+                            <select id="filter-journal-exec" onchange="renderJournalTable()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 font-semibold text-[#1D1D1F] focus:outline-none cursor-pointer">
+                                <option value="ALL">All Executions</option>
+                                <option value="BOT">Bot / Avatar</option>
+                                <option value="MANUAL">Manual Trades</option>
                             </select>
                         </div>
                         <input type="text" id="filter-journal-search" oninput="renderJournalTable()" placeholder="Search ticket, setup, or notes..." class="w-full sm:w-56 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-emerald-500">
@@ -3053,7 +3054,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/static/js/app.js?v=3.8"></script>
+    <script src="/static/js/app.js?v=3.9"></script>
     <script>
         lucide.createIcons();
     </script>

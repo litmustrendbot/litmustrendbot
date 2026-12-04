@@ -2252,14 +2252,15 @@ let journalBreakdownMode = 'session';
 let inspectedJournalTicket = null;
 
 const journalTrades = [
-    { ticket: '984210', date: '2026-12-03', day: 3, time: '08:15 UTC', pair: 'EURUSD', strategy: 'London Liquidity Sweep', trader: 'Marcus Vance', side: 'BUY', lots: 1.50, entry: '1.08420', exit: '1.08870', sl: '1.08250', tp: '1.08950', mae: '-4.2p', mfe: '+49.5p', rMult: '+2.50R', pnl: 675.00, duration: '1h 18m', session: 'London', setupTag: 'A+ Liquidity Sweep', rules: ['Asian High Swept', '15m Rejection Close', '1:2.5 Target Hit'], notes: 'Clean sweep of Asian session high during Frankfurt pre-market. 100% rule adherence.' },
-    { ticket: '984209', date: '2026-12-03', day: 3, time: '14:10 UTC', pair: 'XAUUSD', strategy: 'Gold XAU/USD Breakout', trader: 'Viktor Kael', side: 'BUY', lots: 0.80, entry: '2684.20', exit: '2698.20', sl: '2676.00', tp: '2700.00', mae: '-12.0p', mfe: '+148.0p', rMult: '+2.80R', pnl: 1120.00, duration: '2h 05m', session: 'New York', setupTag: 'A+ Order Block', rules: ['H4 Order Block Pierced', 'Volume > 1.8x', 'Target Liquidity Hit'], notes: 'Strong institutional displacement at NY open.' },
-    { ticket: '984195', date: '2026-12-02', day: 2, time: '07:15 UTC', pair: 'GBPUSD', strategy: 'Asian Range Breakout', trader: 'Kenji Sato', side: 'SELL', lots: 1.00, entry: '1.26500', exit: '1.26090', sl: '1.26650', tp: '1.26050', mae: '-3.1p', mfe: '+43.0p', rMult: '+2.73R', pnl: 410.00, duration: '54m', session: 'London', setupTag: 'Asian Box Break', rules: ['30-Pip Box Defined', '5m Impulsive Break', 'BE at 1:1'], notes: 'Textbook Asian compression break with trailing stop.' },
-    { ticket: '984181', date: '2026-12-02', day: 2, time: '15:30 UTC', pair: 'USDJPY', strategy: '50 EMA Trend Retest', trader: 'Elena Rostova', side: 'SELL', lots: 1.20, entry: '150.450', exit: '150.620', sl: '150.620', tp: '150.050', mae: '-17.0p', mfe: '+6.0p', rMult: '-1.00R', pnl: -204.00, duration: '38m', session: 'New York', setupTag: 'News Volatility', rules: ['50 EMA Aligned', 'FOMC Spike Stop Out'], notes: 'Stopped out cleanly at hard SL during unexpected USD spike.' },
-    { ticket: '984162', date: '2026-12-01', day: 1, time: '09:05 UTC', pair: 'EURUSD', strategy: 'London Liquidity Sweep', trader: 'Marcus Vance', side: 'BUY', lots: 1.50, entry: '1.08110', exit: '1.08460', sl: '1.07960', tp: '1.08500', mae: '-2.8p', mfe: '+38.0p', rMult: '+2.33R', pnl: 525.00, duration: '1h 42m', session: 'London', setupTag: 'A+ Liquidity Sweep', rules: ['London Open Sweep', 'FVG Entry', 'Strict Risk 1%'], notes: 'Entered on 15m FVG retest right after London open.' },
-    { ticket: '984140', date: '2026-11-28', day: 28, time: '02:40 UTC', pair: 'GBPUSD', strategy: 'Asian Range Breakout', trader: 'Kenji Sato', side: 'BUY', lots: 1.00, entry: '1.25800', exit: '1.25680', sl: '1.25680', tp: '1.26100', mae: '-12.0p', mfe: '+8.5p', rMult: '-1.00R', pnl: -120.00, duration: '1h 12m', session: 'Asian', setupTag: 'False Breakout', rules: ['Early Entry', 'Low Asian Volume'], notes: 'Lesson: wait for full 5m candle close outside box before entry.' },
-    { ticket: '984122', date: '2026-11-27', day: 27, time: '13:45 UTC', pair: 'XAUUSD', strategy: 'Gold XAU/USD Breakout', trader: 'Viktor Kael', side: 'SELL', lots: 0.60, entry: '2672.50', exit: '2658.00', sl: '2679.00', tp: '2655.00', mae: '-5.5p', mfe: '+152.0p', rMult: '+2.23R', pnl: 870.00, duration: '2h 30m', session: 'New York', setupTag: 'A+ Order Block', rules: ['Supply Zone Rejection', '1:2+ R:R', 'Trailing Locked'], notes: 'Clean rejection off daily supply zone.' },
-    { ticket: '984105', date: '2026-11-26', day: 26, time: '10:20 UTC', pair: 'USDJPY', strategy: '50 EMA Trend Retest', trader: 'Elena Rostova', side: 'BUY', lots: 1.25, entry: '149.820', exit: '150.240', sl: '149.650', tp: '150.300', mae: '-3.0p', mfe: '+44.0p', rMult: '+2.47R', pnl: 350.00, duration: '3h 10m', session: 'London', setupTag: 'EMA Confluence', rules: ['H1 50 EMA Bounce', 'Wick Rejection', '100% Rules'], notes: 'Patient hold through mid-session consolidation.' }
+    { ticket: '984210', date: '2026-12-03', day: 3, time: '08:15 UTC', pair: 'EURUSD', strategy: 'London Liquidity Sweep', trader: 'Marcus Vance', isManual: false, side: 'BUY', lots: 1.50, entry: '1.08420', exit: '1.08870', sl: '1.08250', tp: '1.08950', mae: '-4.2p', mfe: '+49.5p', rMult: '+2.50R', pnl: 675.00, duration: '1h 18m', session: 'London', setupTag: 'A+ Liquidity Sweep', rules: ['Asian High Swept', '15m Rejection Close', '1:2.5 Target Hit'], notes: 'Clean sweep of Asian session high during Frankfurt pre-market. 100% rule adherence.' },
+    { ticket: '984209', date: '2026-12-03', day: 3, time: '14:10 UTC', pair: 'XAUUSD', strategy: 'Gold XAU/USD Breakout', trader: 'Viktor Kael', isManual: false, side: 'BUY', lots: 0.80, entry: '2684.20', exit: '2698.20', sl: '2676.00', tp: '2700.00', mae: '-12.0p', mfe: '+148.0p', rMult: '+2.80R', pnl: 1120.00, duration: '2h 05m', session: 'New York', setupTag: 'A+ Order Block', rules: ['H4 Order Block Pierced', 'Volume > 1.8x', 'Target Liquidity Hit'], notes: 'Strong institutional displacement at NY open.' },
+    { ticket: '984201', date: '2026-12-03', day: 3, time: '16:45 UTC', pair: 'EURUSD', strategy: 'Manual MT5 Execution', trader: 'Manual Trade', isManual: true, side: 'SELL', lots: 1.00, entry: '1.08910', exit: '1.08730', sl: '1.09060', tp: '1.08700', mae: '-6.5p', mfe: '+19.0p', rMult: '+1.20R', pnl: 180.00, duration: '32m', session: 'New York', setupTag: 'Manual Scalp', rules: ['Placed Directly on MT5', 'Hard SL Respected'], notes: 'Manual NY afternoon scalp placed outside automated bot schedule.' },
+    { ticket: '984195', date: '2026-12-02', day: 2, time: '07:15 UTC', pair: 'GBPUSD', strategy: 'Asian Range Breakout', trader: 'Kenji Sato', isManual: false, side: 'SELL', lots: 1.00, entry: '1.26500', exit: '1.26090', sl: '1.26650', tp: '1.26050', mae: '-3.1p', mfe: '+43.0p', rMult: '+2.73R', pnl: 410.00, duration: '54m', session: 'London', setupTag: 'Asian Box Break', rules: ['30-Pip Box Defined', '5m Impulsive Break', 'BE at 1:1'], notes: 'Textbook Asian compression break with trailing stop.' },
+    { ticket: '984181', date: '2026-12-02', day: 2, time: '15:30 UTC', pair: 'USDJPY', strategy: '50 EMA Trend Retest', trader: 'Elena Rostova', isManual: false, side: 'SELL', lots: 1.20, entry: '150.450', exit: '150.620', sl: '150.620', tp: '150.050', mae: '-17.0p', mfe: '+6.0p', rMult: '-1.00R', pnl: -204.00, duration: '38m', session: 'New York', setupTag: 'News Volatility', rules: ['50 EMA Aligned', 'FOMC Spike Stop Out'], notes: 'Stopped out cleanly at hard SL during unexpected USD spike.' },
+    { ticket: '984162', date: '2026-12-01', day: 1, time: '09:05 UTC', pair: 'EURUSD', strategy: 'London Liquidity Sweep', trader: 'Marcus Vance', isManual: false, side: 'BUY', lots: 1.50, entry: '1.08110', exit: '1.08460', sl: '1.07960', tp: '1.08500', mae: '-2.8p', mfe: '+38.0p', rMult: '+2.33R', pnl: 525.00, duration: '1h 42m', session: 'London', setupTag: 'A+ Liquidity Sweep', rules: ['London Open Sweep', 'FVG Entry', 'Strict Risk 1%'], notes: 'Entered on 15m FVG retest right after London open.' },
+    { ticket: '984140', date: '2026-11-28', day: 28, time: '02:40 UTC', pair: 'GBPUSD', strategy: 'Manual MT5 Execution', trader: 'Manual Trade', isManual: true, side: 'BUY', lots: 1.00, entry: '1.25800', exit: '1.25680', sl: '1.25680', tp: '1.26100', mae: '-12.0p', mfe: '+8.5p', rMult: '-1.00R', pnl: -120.00, duration: '1h 12m', session: 'Asian', setupTag: 'Manual / Early Entry', rules: ['Placed Directly on MT5', 'Outside Bot Rules'], notes: 'Manual impulse entry before Asian box confirmation.' },
+    { ticket: '984122', date: '2026-11-27', day: 27, time: '13:45 UTC', pair: 'XAUUSD', strategy: 'Gold XAU/USD Breakout', trader: 'Viktor Kael', isManual: false, side: 'SELL', lots: 0.60, entry: '2672.50', exit: '2658.00', sl: '2679.00', tp: '2655.00', mae: '-5.5p', mfe: '+152.0p', rMult: '+2.23R', pnl: 870.00, duration: '2h 30m', session: 'New York', setupTag: 'A+ Order Block', rules: ['Supply Zone Rejection', '1:2+ R:R', 'Trailing Locked'], notes: 'Clean rejection off daily supply zone.' },
+    { ticket: '984105', date: '2026-11-26', day: 26, time: '10:20 UTC', pair: 'USDJPY', strategy: '50 EMA Trend Retest', trader: 'Elena Rostova', isManual: false, side: 'BUY', lots: 1.25, entry: '149.820', exit: '150.240', sl: '149.650', tp: '150.300', mae: '-3.0p', mfe: '+44.0p', rMult: '+2.47R', pnl: 350.00, duration: '3h 10m', session: 'London', setupTag: 'EMA Confluence', rules: ['H1 50 EMA Bounce', 'Wick Rejection', '100% Rules'], notes: 'Patient hold through mid-session consolidation.' }
 ];
 
 function initJournalAnalytics() {
@@ -2390,6 +2391,7 @@ function renderJournalTable() {
     const pairFilter = document.getElementById('filter-journal-pair')?.value || 'ALL';
     const outcomeFilter = document.getElementById('filter-journal-outcome')?.value || 'ALL';
     const sessionFilter = document.getElementById('filter-journal-session')?.value || 'ALL';
+    const execFilter = document.getElementById('filter-journal-exec')?.value || 'ALL';
     const searchVal = (document.getElementById('filter-journal-search')?.value || '').trim().toLowerCase();
 
     const filtered = journalTrades.filter(t => {
@@ -2398,6 +2400,8 @@ function renderJournalTable() {
         if (outcomeFilter === 'WIN' && t.pnl < 0) return false;
         if (outcomeFilter === 'LOSS' && t.pnl >= 0) return false;
         if (sessionFilter !== 'ALL' && t.session !== sessionFilter) return false;
+        if (execFilter === 'BOT' && t.isManual) return false;
+        if (execFilter === 'MANUAL' && !t.isManual) return false;
         if (journalSelectedDay !== null && t.day !== journalSelectedDay) return false;
         if (searchVal) {
             const hay = `${t.ticket} ${t.pair} ${t.strategy} ${t.trader} ${t.setupTag} ${t.notes}`.toLowerCase();
@@ -2417,14 +2421,17 @@ function renderJournalTable() {
     tbody.innerHTML = filtered.map(t => {
         const isWin = t.pnl >= 0;
         const pnlStr = isWin ? `+$${t.pnl.toFixed(2)}` : `-$${Math.abs(t.pnl).toFixed(2)}`;
+        const rowStyle = t.isManual
+            ? 'bg-slate-100/80 hover:bg-slate-200/60 border-l-4 border-l-[#1D1D1F]'
+            : 'hover:bg-slate-50/90 border-l-4 border-l-emerald-500';
+        const traderBadge = t.isManual
+            ? `<span class="inline-block px-2 py-0.5 rounded bg-[#1D1D1F] text-white text-[10px] font-bold">Manual Trade</span><span class="block text-[10px] text-[#6E6E73] mt-0.5">Self-Executed on MT5</span>`
+            : `<span class="font-semibold text-[#1D1D1F] block">${t.trader}</span><span class="text-[10px] text-[#86868B]">${t.strategy}</span>`;
         return `
-            <tr onclick="inspectJournalTrade('${t.ticket}')" class="hover:bg-slate-50/90 cursor-pointer transition-colors">
+            <tr onclick="inspectJournalTrade('${t.ticket}')" class="${rowStyle} cursor-pointer transition-colors">
                 <td class="py-3 px-4 font-mono text-[11px] text-[#6E6E73] whitespace-nowrap">${t.date} <span class="text-[#86868B]">${t.time}</span></td>
                 <td class="py-3 px-3 font-mono font-bold text-[#1D1D1F]">${t.pair}</td>
-                <td class="py-3 px-3">
-                    <span class="font-semibold text-[#1D1D1F] block">${t.trader}</span>
-                    <span class="text-[10px] text-[#86868B]">${t.strategy}</span>
-                </td>
+                <td class="py-3 px-3">${traderBadge}</td>
                 <td class="py-3 px-3 font-mono font-bold ${t.side === 'BUY' ? 'text-emerald-600' : 'text-rose-600'}">${t.side}</td>
                 <td class="py-3 px-3 font-mono text-[#1D1D1F]">${t.lots.toFixed(2)}</td>
                 <td class="py-3 px-3 font-mono text-[11px] text-[#6E6E73] whitespace-nowrap">${t.entry} &rarr; ${t.exit}</td>
