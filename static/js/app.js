@@ -2224,24 +2224,24 @@ function switchJournalSubTab(subTab) {
         accountView.classList.add('hidden');
 
         if (btnStrategy) {
-            btnStrategy.classList.add('active', 'bg-white', 'text-emerald-700', 'shadow-2xs');
-            btnStrategy.classList.remove('text-slate-500');
+            btnStrategy.classList.add('active', 'border-[#1D1D1F]', 'text-[#1D1D1F]', 'font-bold');
+            btnStrategy.classList.remove('border-transparent', 'text-[#86868B]', 'font-semibold');
         }
         if (btnAccount) {
-            btnAccount.classList.remove('active', 'bg-white', 'text-emerald-700', 'shadow-2xs');
-            btnAccount.classList.add('text-slate-500');
+            btnAccount.classList.remove('active', 'border-[#1D1D1F]', 'text-[#1D1D1F]', 'font-bold');
+            btnAccount.classList.add('border-transparent', 'text-[#86868B]', 'font-semibold');
         }
     } else {
         strategyView.classList.add('hidden');
         accountView.classList.remove('hidden');
 
         if (btnAccount) {
-            btnAccount.classList.add('active', 'bg-white', 'text-emerald-700', 'shadow-2xs');
-            btnAccount.classList.remove('text-slate-500');
+            btnAccount.classList.add('active', 'border-[#1D1D1F]', 'text-[#1D1D1F]', 'font-bold');
+            btnAccount.classList.remove('border-transparent', 'text-[#86868B]', 'font-semibold');
         }
         if (btnStrategy) {
-            btnStrategy.classList.remove('active', 'bg-white', 'text-emerald-700', 'shadow-2xs');
-            btnStrategy.classList.add('text-slate-500');
+            btnStrategy.classList.remove('active', 'border-[#1D1D1F]', 'text-[#1D1D1F]', 'font-bold');
+            btnStrategy.classList.add('border-transparent', 'text-[#86868B]', 'font-semibold');
         }
     }
     if (window.lucide) lucide.createIcons();
