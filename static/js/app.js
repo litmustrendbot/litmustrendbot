@@ -2263,7 +2263,68 @@ const journalTrades = [
     { ticket: '984105', date: '2026-11-26', day: 26, time: '10:20 UTC', pair: 'USDJPY', strategy: '50 EMA Trend Retest', trader: 'Elena Rostova', isManual: false, side: 'BUY', lots: 1.25, entry: '149.820', exit: '150.240', sl: '149.650', tp: '150.300', mae: '-3.0p', mfe: '+44.0p', rMult: '+2.47R', pnl: 350.00, duration: '3h 10m', session: 'London', setupTag: 'EMA Confluence', rules: ['H1 50 EMA Bounce', 'Wick Rejection', '100% Rules'], notes: 'Patient hold through mid-session consolidation.' }
 ];
 
+const defaultStrategyPlaybooks = {
+    london_sweep: {
+        meta: 'EURUSD   15m   London Open',
+        context: 'During the Asian session (00:00 - 07:00 GMT), liquidity builds up neatly above the Asian High (buy stops) and below the Asian Low (sell stops). As Frankfurt and London open, institutional order flow frequently engineers a false breakout past one side of that range to absorb resting liquidity before reversing into the true London session direction.',
+        entry: '1. Mark the exact Asian Session High and Low prior to 07:00 GMT.\n2. Wait for price to pierce above the Asian High (for shorts) or below the Asian Low (for longs) between 07:00 and 09:30 GMT.\n3. Confirm a 15-minute rejection candle that closes decisively back inside the Asian range, leaving a clear liquidity sweep wick.\n4. Confirm alignment with the 50 EMA slope or an unmitigated 15m Fair Value Gap (FVG) before triggering market execution.',
+        management: 'Once price is in the trade, monitor structural swing highs and lows on the 15-minute chart. If price creates a strong displacement candle in our favor and leaves behind an opposing order block, shift the protective stop behind the newly formed swing point to eliminate exposure. Never widen the initial stop loss after entry, and close or pause new entries 15 minutes prior to high-impact USD/EUR red-folder news.',
+        invalidation: 'Do not trade if the Asian range exceeds 45 pips (already expanded), if price chops sideways through the 50 EMA with no clear sweep wick, or if spreads exceed 1.8 pips during bank holidays.'
+    },
+    asian_sweep: {
+        meta: 'GBPUSD   5m   Frankfurt & London Open',
+        context: 'GBPUSD often compresses into a tight 20-35 pip equilibrium box during late Tokyo hours. When European liquidity enters at 07:00 GMT, pent-up order flow breaks out of the compression box with strong directional momentum.',
+        entry: '1. Box out the Tokyo consolidation high and low from 01:00 to 06:45 GMT.\n2. Wait for a full 5-minute candle body close cleanly outside the box boundary (no wicks-only fakeouts).\n3. Confirm momentum expansion (candle body at least 1.5x the average of the prior 5 bars) and enter on the immediate retest of the broken box edge.',
+        management: 'Trail the protective stop behind each newly confirmed 5-minute higher-low (for longs) or lower-high (for shorts). If price stalls inside a mid-session consolidation for more than 45 minutes without making a new structural high/low, tighten the stop behind the most recent 5m pivot.',
+        invalidation: 'Skip the setup if the Tokyo range is wider than 45 pips, if GBP news (BOE / CPI / GDP) is scheduled within 20 minutes, or if the first breakout bar leaves a wick larger than 50% of its total range.'
+    },
+    ema_scalp: {
+        meta: 'USDJPY   1h   London & NY Overlap',
+        context: 'USDJPY respects dynamic institutional trend flow along the 1-hour 50 EMA when US yields and Bank of Japan policy expectations create sustained directional trends.',
+        entry: '1. Confirm higher-timeframe market structure is making clear Higher Highs / Higher Lows (uptrend) or Lower Highs / Lower Lows (downtrend) on the H4 chart.\n2. Wait for price to pull back into the 1-hour 50 EMA zone.\n3. Enter on a clean 1-hour rejection pinbar or engulfing candle closing in the direction of the primary trend.',
+        management: 'Hold the position as long as 1-hour candle bodies remain on the trending side of the 50 EMA. Move the stop behind the prior H1 swing point once a fresh structural break occurs. Close immediately if an H1 candle body closes decisively against the 50 EMA.',
+        invalidation: 'Avoid trading when the 50 EMA is completely flat (sideways chop), or immediately ahead of US Non-Farm Payrolls or FOMC rate announcements.'
+    },
+    gold_break: {
+        meta: 'XAUUSD   15m   London Fix & NY Open',
+        context: 'Spot Gold (XAUUSD) exhibits sharp institutional displacement around the London AM fix and New York COMEX open (13:30 GMT), frequently targeting resting liquidity pools and filling Fair Value Gaps left behind by central bank order flow.',
+        entry: '1. Identify the nearest unmitigated H4/H1 Order Block or consolidation band.\n2. Wait for a 15-minute displacement candle with volume > 1.8x the 20-bar average to pierce and close beyond the boundary.\n3. Enter on the pullback into the 15-minute Fair Value Gap created by the displacement candle.',
+        management: 'Keep the stop anchored behind the origin of the displacement leg. As soon as Gold prints a second impulse leg in the trade direction, trail the stop beneath the mid-point of the new Fair Value Gap. Never hold unhedged through CPI or FOMC releases.',
+        invalidation: 'No trade if Gold has already moved more than 1.5x its Average Daily Range (ADR) before NY open, or if price immediately wicks back inside the broken consolidation on the very next 15m bar.'
+    }
+};
+
+let strategyPlaybooks = JSON.parse(localStorage.getItem('lt_strategy_playbooks') || 'null') || defaultStrategyPlaybooks;
+
+function loadStrategyPlaybook(key) {
+    const pb = strategyPlaybooks[key] || defaultStrategyPlaybooks.london_sweep;
+    const sel = document.getElementById('sj-strategy-select');
+    if (sel && sel.value !== key) sel.value = key;
+    const meta = document.getElementById('sj-meta-label');
+    if (meta) meta.textContent = pb.meta;
+    const ctx = document.getElementById('sj-context');
+    if (ctx) ctx.value = pb.context;
+    const ent = document.getElementById('sj-entry');
+    if (ent) ent.value = pb.entry;
+    const mgmt = document.getElementById('sj-management');
+    if (mgmt) mgmt.value = pb.management;
+    const inv = document.getElementById('sj-invalidation');
+    if (inv) inv.value = pb.invalidation;
+}
+
+function saveStrategyPlaybook() {
+    const key = document.getElementById('sj-strategy-select')?.value || 'london_sweep';
+    if (!strategyPlaybooks[key]) strategyPlaybooks[key] = { ...defaultStrategyPlaybooks.london_sweep };
+    strategyPlaybooks[key].context = document.getElementById('sj-context')?.value || '';
+    strategyPlaybooks[key].entry = document.getElementById('sj-entry')?.value || '';
+    strategyPlaybooks[key].management = document.getElementById('sj-management')?.value || '';
+    strategyPlaybooks[key].invalidation = document.getElementById('sj-invalidation')?.value || '';
+    localStorage.setItem('lt_strategy_playbooks', JSON.stringify(strategyPlaybooks));
+    showToast('Strategy Journal playbook saved!');
+}
+
 function initJournalAnalytics() {
+    loadStrategyPlaybook(document.getElementById('sj-strategy-select')?.value || 'london_sweep');
     renderJournalCalendar();
     switchJournalBreakdown(journalBreakdownMode);
     renderJournalTable();
