@@ -1929,7 +1929,7 @@
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                             <span>New Journal Entry</span>
                         </button>
-                        <button onclick="alert('Exporting verified journal as CSV...')" class="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-xl text-xs font-semibold shadow-2xs transition-all flex items-center space-x-1.5 cursor-pointer">
+                        <button onclick="exportJournalCSV()" class="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-xl text-xs font-semibold shadow-2xs transition-all flex items-center space-x-1.5 cursor-pointer">
                             <i data-lucide="download" class="w-3.5 h-3.5 text-slate-500"></i>
                             <span>Export CSV</span>
                         </button>
@@ -1937,173 +1937,185 @@
                 </div>
 
                 <!-- ------------------------------------------------ -->
-                <!-- SUB-VIEW A: STRATEGY JOURNAL                     -->
+                <!-- SUB-VIEW A: TRADEZELLA-GRADE ANALYTICS & LOG     -->
                 <!-- ------------------------------------------------ -->
-                <div id="journal-subview-strategy">
+                <div id="journal-subview-strategy" class="space-y-6">
                     
-                    <!-- Strategy Journal Stats Banner -->
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm">
-                            <span class="text-[11px] font-semibold text-slate-400 block mb-1 uppercase tracking-wider">Strategy Win Rate</span>
-                            <span class="text-2xl font-extrabold text-emerald-600 font-mono">76.2%</span>
-                            <span class="text-[10px] text-slate-500 block mt-1">120 Wins / 38 Losses</span>
+                    <!-- 8-Metric Institutional Analytics Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div class="bg-white border border-black/[0.06] rounded-2xl p-4 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+                            <span class="text-[10px] font-semibold text-[#86868B] block mb-1 uppercase tracking-wider">Net P&amp;L</span>
+                            <span id="j-kpi-pnl" class="text-2xl font-bold text-emerald-600 font-mono">+$32,840.00</span>
+                            <span class="text-[11px] text-[#6E6E73] block mt-1">+328.4% Return</span>
                         </div>
-                        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm">
-                            <span class="text-[11px] font-semibold text-slate-400 block mb-1 uppercase tracking-wider">Strategy Profit Factor</span>
-                            <span class="text-2xl font-extrabold text-slate-900 font-mono">3.12</span>
-                            <span class="text-[10px] text-slate-500 block mt-1">Avg 1:2.4 R:R Target</span>
+                        <div class="bg-white border border-black/[0.06] rounded-2xl p-4 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+                            <span class="text-[10px] font-semibold text-[#86868B] block mb-1 uppercase tracking-wider">Win Rate</span>
+                            <span id="j-kpi-winrate" class="text-2xl font-bold text-[#1D1D1F] font-mono">76.2%</span>
+                            <span id="j-kpi-wl" class="text-[11px] text-[#6E6E73] block mt-1">120 Wins / 38 Losses</span>
                         </div>
-                        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm">
-                            <span class="text-[11px] font-semibold text-slate-400 block mb-1 uppercase tracking-wider">Rule Compliance Rate</span>
-                            <span class="text-2xl font-extrabold text-emerald-600 font-mono">94.5%</span>
-                            <span class="text-[10px] text-emerald-600 block mt-1 font-semibold">Institutional Grade Discipline</span>
+                        <div class="bg-white border border-black/[0.06] rounded-2xl p-4 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+                            <span class="text-[10px] font-semibold text-[#86868B] block mb-1 uppercase tracking-wider">Profit Factor</span>
+                            <span id="j-kpi-pf" class="text-2xl font-bold text-[#1D1D1F] font-mono">3.12</span>
+                            <span class="text-[11px] text-[#6E6E73] block mt-1">Gross +$48.3k / -$15.5k</span>
                         </div>
-                        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm">
-                            <span class="text-[11px] font-semibold text-slate-400 block mb-1 uppercase tracking-wider">Total Strategy P&amp;L</span>
-                            <span class="text-2xl font-extrabold text-[#1D1D1F] font-mono">+$32,840.00</span>
-                            <span class="text-[10px] text-emerald-600 block mt-1 font-semibold">+328.4% Return</span>
+                        <div class="bg-white border border-black/[0.06] rounded-2xl p-4 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+                            <span class="text-[10px] font-semibold text-[#86868B] block mb-1 uppercase tracking-wider">Expectancy / Trade</span>
+                            <span id="j-kpi-exp" class="text-2xl font-bold text-emerald-600 font-mono">+$207.85</span>
+                            <span class="text-[11px] text-[#6E6E73] block mt-1">Avg +1.84R Multiple</span>
+                        </div>
+                        <div class="bg-white border border-black/[0.06] rounded-2xl p-4 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+                            <span class="text-[10px] font-semibold text-[#86868B] block mb-1 uppercase tracking-wider">Avg Win / Avg Loss</span>
+                            <span class="text-lg sm:text-xl font-bold text-[#1D1D1F] font-mono">$402 / $142</span>
+                            <span class="text-[11px] text-emerald-600 block mt-1 font-medium">2.83:1 Payoff Ratio</span>
+                        </div>
+                        <div class="bg-white border border-black/[0.06] rounded-2xl p-4 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+                            <span class="text-[10px] font-semibold text-[#86868B] block mb-1 uppercase tracking-wider">Discipline Score</span>
+                            <span class="text-2xl font-bold text-emerald-600 font-mono">94.5%</span>
+                            <span class="text-[11px] text-[#6E6E73] block mt-1">Rule Compliance</span>
+                        </div>
+                        <div class="bg-white border border-black/[0.06] rounded-2xl p-4 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+                            <span class="text-[10px] font-semibold text-[#86868B] block mb-1 uppercase tracking-wider">Max Drawdown</span>
+                            <span class="text-2xl font-bold text-rose-600 font-mono">-4.2%</span>
+                            <span class="text-[11px] text-[#6E6E73] block mt-1">Recovery Factor 7.82</span>
+                        </div>
+                        <div class="bg-white border border-black/[0.06] rounded-2xl p-4 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+                            <span class="text-[10px] font-semibold text-[#86868B] block mb-1 uppercase tracking-wider">Avg Hold &amp; Volume</span>
+                            <span class="text-xl font-bold text-[#1D1D1F] font-mono">1h 42m</span>
+                            <span class="text-[11px] text-[#6E6E73] block mt-1">142.50 Lots Traded</span>
                         </div>
                     </div>
 
-                    <!-- Strategy Filter & Search -->
-                    <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="flex items-center space-x-2">
-                            <span class="text-xs text-slate-400 font-medium">Filter by Strategy:</span>
-                            <select id="filter-strategy-journal" onchange="filterStrategyJournal()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 focus:outline-none cursor-pointer">
-                                <option value="ALL" selected>All Strategies (158 Trades)</option>
-                                <option value="London Liquidity Sweep">London Liquidity Sweep</option>
-                                <option value="Gold XAU/USD Breakout">Gold XAU/USD Breakout</option>
-                                <option value="Asian Range Breakout">Asian Range Breakout</option>
-                                <option value="50 EMA Trend Retest">50 EMA Trend Retest</option>
-                                <option value="Active LTi Strategy">Active LTi Strategy</option>
+                    <!-- Row 2: P&L Calendar Heatmap + Performance Breakdown -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <!-- Daily P&L Calendar (lg:col-span-7) -->
+                        <div class="lg:col-span-7 bg-white border border-black/[0.06] rounded-2xl p-5 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-sm font-bold text-[#1D1D1F]">Daily P&amp;L Calendar</h3>
+                                    <span class="text-[11px] text-[#86868B]">December 2026   Click any day to filter trades</span>
+                                </div>
+                                <button onclick="filterJournalByDay(null)" id="btn-clear-day-filter" class="hidden text-[11px] font-semibold text-emerald-600 hover:underline cursor-pointer">Show All Days</button>
+                            </div>
+                            <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-semibold text-[#86868B] mb-1.5">
+                                <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+                            </div>
+                            <div id="journal-pnl-calendar" class="grid grid-cols-7 gap-1.5 text-xs"></div>
+                        </div>
+
+                        <!-- Performance Breakdowns (lg:col-span-5) -->
+                        <div class="lg:col-span-5 bg-white border border-black/[0.06] rounded-2xl p-5 shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between border-b border-black/[0.06] pb-2.5 mb-4">
+                                    <h3 class="text-sm font-bold text-[#1D1D1F]">Edge Breakdown</h3>
+                                    <div class="flex items-center space-x-3 text-[11px]">
+                                        <button onclick="switchJournalBreakdown('session')" id="jb-tab-session" class="font-semibold text-[#1D1D1F] border-b-2 border-[#1D1D1F] pb-0.5 cursor-pointer">Session</button>
+                                        <button onclick="switchJournalBreakdown('pair')" id="jb-tab-pair" class="text-[#86868B] hover:text-[#1D1D1F] pb-0.5 cursor-pointer">Pair</button>
+                                        <button onclick="switchJournalBreakdown('day')" id="jb-tab-day" class="text-[#86868B] hover:text-[#1D1D1F] pb-0.5 cursor-pointer">Weekday</button>
+                                        <button onclick="switchJournalBreakdown('setup')" id="jb-tab-setup" class="text-[#86868B] hover:text-[#1D1D1F] pb-0.5 cursor-pointer">Setup</button>
+                                    </div>
+                                </div>
+                                <div id="journal-breakdown-content" class="space-y-3 text-xs"></div>
+                            </div>
+                            <div class="pt-4 mt-4 border-t border-black/[0.06] flex items-center justify-between text-[11px] text-[#86868B]">
+                                <span>Best Session: <strong class="text-[#1D1D1F]">London (79% WR)</strong></span>
+                                <span>Best Pair: <strong class="text-emerald-600">XAUUSD (+$14,920)</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Multi-Filter Toolbar -->
+                    <div class="bg-white border border-black/[0.06] rounded-2xl p-3.5 shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2.5 text-xs">
+                            <select id="filter-strategy-journal" onchange="renderJournalTable()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 font-semibold text-[#1D1D1F] focus:outline-none cursor-pointer">
+                                <option value="ALL">All Traders / Strategies</option>
+                                <option value="London Liquidity Sweep">Marcus Vance (London Sweep)</option>
+                                <option value="Gold XAU/USD Breakout">Viktor Kael (Gold Breakout)</option>
+                                <option value="Asian Range Breakout">Kenji Sato (Asian Breakout)</option>
+                                <option value="50 EMA Trend Retest">Elena Rostova (50 EMA)</option>
+                            </select>
+                            <select id="filter-journal-pair" onchange="renderJournalTable()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 font-semibold text-[#1D1D1F] focus:outline-none cursor-pointer">
+                                <option value="ALL">All Pairs</option>
+                                <option value="EURUSD">EURUSD</option>
+                                <option value="XAUUSD">XAUUSD</option>
+                                <option value="GBPUSD">GBPUSD</option>
+                                <option value="USDJPY">USDJPY</option>
+                            </select>
+                            <select id="filter-journal-outcome" onchange="renderJournalTable()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 font-semibold text-[#1D1D1F] focus:outline-none cursor-pointer">
+                                <option value="ALL">All Outcomes</option>
+                                <option value="WIN">Winners Only</option>
+                                <option value="LOSS">Losers Only</option>
+                            </select>
+                            <select id="filter-journal-session" onchange="renderJournalTable()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 font-semibold text-[#1D1D1F] focus:outline-none cursor-pointer">
+                                <option value="ALL">All Sessions</option>
+                                <option value="London">London</option>
+                                <option value="New York">New York</option>
+                                <option value="Asian">Asian</option>
                             </select>
                         </div>
-                        <span class="text-xs font-mono text-slate-500">Showing verified rule-checked entries</span>
+                        <input type="text" id="filter-journal-search" oninput="renderJournalTable()" placeholder="Search ticket, setup, or notes..." class="w-full sm:w-56 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-emerald-500">
                     </div>
 
-                    <!-- Strategy Journal Cards List -->
-                    <div id="strategy-journal-list" class="space-y-4">
-                        
-                        <!-- Entry 1 -->
-                        <div class="strategy-journal-card bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm hover:border-slate-300 transition-all" data-strat="London Liquidity Sweep">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                                <div class="flex items-center space-x-2.5">
-                                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-sans font-bold text-xs border border-slate-200">
-                                        London Liquidity Sweep
-                                    </span>
-                                    <span class="font-bold text-xs text-slate-900 font-mono">EURUSD (15m)</span>
-                                    <span class="text-[11px] text-slate-400 font-mono">Ticket #984210</span>
-                                </div>
-                                <div class="flex items-center space-x-2">
-                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                        WIN +$675.00 (+45.0 pips)
-                                    </span>
-                                </div>
-                            </div>
-                            
-                            <!-- Rule Compliance Checklist -->
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 my-3 text-xs">
-                                <div class="flex items-center space-x-1.5 text-emerald-700 bg-emerald-50/60 px-2.5 py-1 rounded-lg border border-emerald-100">
-                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
-                                    <span>Asian Session High Swept</span>
-                                </div>
-                                <div class="flex items-center space-x-1.5 text-emerald-700 bg-emerald-50/60 px-2.5 py-1 rounded-lg border border-emerald-100">
-                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
-                                    <span>15m Rejection Candle Confirmed</span>
-                                </div>
-                                <div class="flex items-center space-x-1.5 text-emerald-700 bg-emerald-50/60 px-2.5 py-1 rounded-lg border border-emerald-100">
-                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
-                                    <span>1:2.5 Target Ratio Hit</span>
-                                </div>
-                            </div>
+                    <!-- Full Execution Ledger Table -->
+                    <div class="bg-white border border-black/[0.06] rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] overflow-hidden">
+                        <div class="px-5 py-3.5 border-b border-black/[0.06] flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-[#1D1D1F]">Trade Execution Ledger</h3>
+                            <span id="journal-row-count" class="text-[11px] font-mono text-[#86868B]">Showing 8 trades   Click a row to inspect</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-black/[0.06] text-[10px] font-mono uppercase tracking-wider text-[#86868B] bg-slate-50/60">
+                                        <th class="py-3 px-4">Date / Time</th>
+                                        <th class="py-3 px-3">Pair</th>
+                                        <th class="py-3 px-3">Trader / Strategy</th>
+                                        <th class="py-3 px-3">Side</th>
+                                        <th class="py-3 px-3">Lots</th>
+                                        <th class="py-3 px-3">Entry &rarr; Exit</th>
+                                        <th class="py-3 px-3">MAE / MFE</th>
+                                        <th class="py-3 px-3">R-Mult</th>
+                                        <th class="py-3 px-3">Net P&amp;L</th>
+                                        <th class="py-3 px-4">Setup / Tag</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="journal-trades-tbody" class="divide-y divide-black/[0.05]"></tbody>
+                            </table>
+                        </div>
+                    </div>
 
-                            <!-- Trader's Notes -->
-                            <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-700 leading-relaxed font-sans">
-                                <span class="font-bold text-slate-900 block mb-0.5">Strategy Thesis &amp; Reflection:</span>
-                                Clean sweep of Asian session high during Frankfurt pre-market. Waited patiently for 15m candle close back within the range before entry. Trailed stop loss behind market structure and exited cleanly right before London lunch consolidation. 100% adherence to codification rules.
+                    <!-- Trade Review & Replay Inspector Panel (Shown when clicking a trade) -->
+                    <div id="journal-trade-inspector" class="hidden bg-white border border-black/[0.08] rounded-2xl p-6 shadow-sm space-y-4">
+                        <div class="flex items-start justify-between border-b border-black/[0.06] pb-4">
+                            <div>
+                                <div class="flex items-center space-x-2.5">
+                                    <h4 id="ji-title" class="text-base font-bold text-[#1D1D1F]">EURUSD BUY — Ticket #984210</h4>
+                                    <span id="ji-pnl" class="text-sm font-bold font-mono text-emerald-600">+$675.00 (+2.50R)</span>
+                                </div>
+                                <span id="ji-meta" class="text-xs text-[#86868B] font-mono block mt-1">Marcus Vance   London Liquidity Sweep   2026-12-03 08:15 UTC</span>
                             </div>
+                            <button onclick="document.getElementById('journal-trade-inspector').classList.add('hidden')" class="text-[#86868B] hover:text-[#1D1D1F] text-lg font-bold cursor-pointer">&times;</button>
                         </div>
 
-                        <!-- Entry 2 -->
-                        <div class="strategy-journal-card bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm hover:border-slate-300 transition-all" data-strat="Gold XAU/USD Breakout">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                                <div class="flex items-center space-x-2.5">
-                                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-sans font-bold text-xs border border-slate-200">
-                                        Gold XAU/USD Breakout
-                                    </span>
-                                    <span class="font-bold text-xs text-slate-900 font-mono">XAUUSD (15m)</span>
-                                    <span class="text-[11px] text-slate-400 font-mono">Ticket #984092</span>
-                                </div>
-                                <div class="flex items-center space-x-2">
-                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                        WIN +$1,120.00 (+140.0 pips)
-                                    </span>
-                                </div>
-                            </div>
-
-                            <!-- Rule Compliance Checklist -->
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 my-3 text-xs">
-                                <div class="flex items-center space-x-1.5 text-emerald-700 bg-emerald-50/60 px-2.5 py-1 rounded-lg border border-emerald-100">
-                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
-                                    <span>H4 Order Block Pierced</span>
-                                </div>
-                                <div class="flex items-center space-x-1.5 text-emerald-700 bg-emerald-50/60 px-2.5 py-1 rounded-lg border border-emerald-100">
-                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
-                                    <span>Volume Expansion &gt; 1.8x</span>
-                                </div>
-                                <div class="flex items-center space-x-1.5 text-emerald-700 bg-emerald-50/60 px-2.5 py-1 rounded-lg border border-emerald-100">
-                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
-                                    <span>Target Resistance Achieved</span>
-                                </div>
-                            </div>
-
-                            <!-- Trader's Notes -->
-                            <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-700 leading-relaxed font-sans">
-                                <span class="font-bold text-slate-900 block mb-0.5">Strategy Thesis &amp; Reflection:</span>
-                                Institutional volume influx at London fix. Gold broke through key daily consolidation band with strong displacement. Risk managed at 1.0% account size. Exited at predetermined liquidity pool.
-                            </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 text-xs">
+                            <div><span class="text-[10px] text-[#86868B] block">Entry Price</span><span id="ji-entry" class="font-mono font-bold text-[#1D1D1F]">1.08420</span></div>
+                            <div><span class="text-[10px] text-[#86868B] block">Exit Price</span><span id="ji-exit" class="font-mono font-bold text-[#1D1D1F]">1.08870</span></div>
+                            <div><span class="text-[10px] text-[#86868B] block">Stop Loss / Target</span><span id="ji-sltp" class="font-mono font-bold text-[#1D1D1F]">1.08250 / 1.08950</span></div>
+                            <div><span class="text-[10px] text-[#86868B] block">MAE / MFE</span><span id="ji-maemfe" class="font-mono font-bold text-[#1D1D1F]">-4.2p / +49.5p</span></div>
+                            <div><span class="text-[10px] text-[#86868B] block">Hold Duration</span><span id="ji-duration" class="font-mono font-bold text-[#1D1D1F]">1h 18m</span></div>
                         </div>
 
-                        <!-- Entry 3 -->
-                        <div class="strategy-journal-card bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm hover:border-slate-300 transition-all" data-strat="Asian Range Breakout">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                                <div class="flex items-center space-x-2.5">
-                                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-sans font-bold text-xs border border-slate-200">
-                                        Asian Range Breakout
-                                    </span>
-                                    <span class="font-bold text-xs text-slate-900 font-mono">GBPUSD (5m)</span>
-                                    <span class="text-[11px] text-slate-400 font-mono">Ticket #984189</span>
-                                </div>
-                                <div class="flex items-center space-x-2">
-                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                        WIN +$410.00 (+41.0 pips)
-                                    </span>
-                                </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                            <div>
+                                <span class="text-[11px] font-semibold text-[#86868B] block mb-1.5">Rule Compliance &amp; Mistake Tag</span>
+                                <div id="ji-rules" class="flex flex-wrap gap-2 text-xs"></div>
                             </div>
-
-                            <!-- Rule Compliance Checklist -->
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 my-3 text-xs">
-                                <div class="flex items-center space-x-1.5 text-emerald-700 bg-emerald-50/60 px-2.5 py-1 rounded-lg border border-emerald-100">
-                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
-                                    <span>Asian 30-Pip Box Defined</span>
+                            <div>
+                                <label class="text-[11px] font-semibold text-[#86868B] block mb-1.5">Post-Trade Notes &amp; Psychology</label>
+                                <div class="flex space-x-2">
+                                    <input type="text" id="ji-notes-input" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-emerald-500">
+                                    <button onclick="saveJournalTradeNote()" class="px-4 py-2 bg-[#16A34A] hover:bg-[#15803D] text-white rounded-xl text-xs font-semibold cursor-pointer">Save</button>
                                 </div>
-                                <div class="flex items-center space-x-1.5 text-emerald-700 bg-emerald-50/60 px-2.5 py-1 rounded-lg border border-emerald-100">
-                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
-                                    <span>Clean 5m Breakout Bar</span>
-                                </div>
-                                <div class="flex items-center space-x-1.5 text-emerald-700 bg-emerald-50/60 px-2.5 py-1 rounded-lg border border-emerald-100">
-                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
-                                    <span>Trailing Stop Engaged</span>
-                                </div>
-                            </div>
-
-                            <!-- Trader's Notes -->
-                            <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-700 leading-relaxed font-sans">
-                                <span class="font-bold text-slate-900 block mb-0.5">Strategy Thesis &amp; Reflection:</span>
-                                Textbook Asian consolidation box. Price broke out at 07:15 GMT with impulsive momentum. Followed rules to move stop loss to breakeven at 1:1 RR, capturing full 41 pips profit.
                             </div>
                         </div>
-
                     </div>
 
                 </div>
@@ -3041,7 +3053,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/static/js/app.js?v=3.7"></script>
+    <script src="/static/js/app.js?v=3.8"></script>
     <script>
         lucide.createIcons();
     </script>

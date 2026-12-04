@@ -604,6 +604,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Restore persisted AI model label in floating chat pill
     const modelLbl = document.getElementById('active-ai-model-label');
     if (modelLbl && selectedAiLabel) modelLbl.textContent = selectedAiLabel;
+
+    // Initialize TradeZella-grade Journal analytics
+    if (typeof initJournalAnalytics === 'function') initJournalAnalytics();
 });
 
 // -------------------------------------------------------------
@@ -2244,17 +2247,248 @@ function switchJournalSubTab(subTab) {
     if (window.lucide) lucide.createIcons();
 }
 
-function filterStrategyJournal() {
-    const filterVal = document.getElementById('filter-strategy-journal')?.value || 'ALL';
-    const cards = document.querySelectorAll('.strategy-journal-card');
-    cards.forEach(card => {
-        const strat = card.getAttribute('data-strat');
-        if (filterVal === 'ALL' || strat === filterVal) {
-            card.style.display = 'block';
-        } else {
-            card.style.display = 'none';
+let journalSelectedDay = null;
+let journalBreakdownMode = 'session';
+let inspectedJournalTicket = null;
+
+const journalTrades = [
+    { ticket: '984210', date: '2026-12-03', day: 3, time: '08:15 UTC', pair: 'EURUSD', strategy: 'London Liquidity Sweep', trader: 'Marcus Vance', side: 'BUY', lots: 1.50, entry: '1.08420', exit: '1.08870', sl: '1.08250', tp: '1.08950', mae: '-4.2p', mfe: '+49.5p', rMult: '+2.50R', pnl: 675.00, duration: '1h 18m', session: 'London', setupTag: 'A+ Liquidity Sweep', rules: ['Asian High Swept', '15m Rejection Close', '1:2.5 Target Hit'], notes: 'Clean sweep of Asian session high during Frankfurt pre-market. 100% rule adherence.' },
+    { ticket: '984209', date: '2026-12-03', day: 3, time: '14:10 UTC', pair: 'XAUUSD', strategy: 'Gold XAU/USD Breakout', trader: 'Viktor Kael', side: 'BUY', lots: 0.80, entry: '2684.20', exit: '2698.20', sl: '2676.00', tp: '2700.00', mae: '-12.0p', mfe: '+148.0p', rMult: '+2.80R', pnl: 1120.00, duration: '2h 05m', session: 'New York', setupTag: 'A+ Order Block', rules: ['H4 Order Block Pierced', 'Volume > 1.8x', 'Target Liquidity Hit'], notes: 'Strong institutional displacement at NY open.' },
+    { ticket: '984195', date: '2026-12-02', day: 2, time: '07:15 UTC', pair: 'GBPUSD', strategy: 'Asian Range Breakout', trader: 'Kenji Sato', side: 'SELL', lots: 1.00, entry: '1.26500', exit: '1.26090', sl: '1.26650', tp: '1.26050', mae: '-3.1p', mfe: '+43.0p', rMult: '+2.73R', pnl: 410.00, duration: '54m', session: 'London', setupTag: 'Asian Box Break', rules: ['30-Pip Box Defined', '5m Impulsive Break', 'BE at 1:1'], notes: 'Textbook Asian compression break with trailing stop.' },
+    { ticket: '984181', date: '2026-12-02', day: 2, time: '15:30 UTC', pair: 'USDJPY', strategy: '50 EMA Trend Retest', trader: 'Elena Rostova', side: 'SELL', lots: 1.20, entry: '150.450', exit: '150.620', sl: '150.620', tp: '150.050', mae: '-17.0p', mfe: '+6.0p', rMult: '-1.00R', pnl: -204.00, duration: '38m', session: 'New York', setupTag: 'News Volatility', rules: ['50 EMA Aligned', 'FOMC Spike Stop Out'], notes: 'Stopped out cleanly at hard SL during unexpected USD spike.' },
+    { ticket: '984162', date: '2026-12-01', day: 1, time: '09:05 UTC', pair: 'EURUSD', strategy: 'London Liquidity Sweep', trader: 'Marcus Vance', side: 'BUY', lots: 1.50, entry: '1.08110', exit: '1.08460', sl: '1.07960', tp: '1.08500', mae: '-2.8p', mfe: '+38.0p', rMult: '+2.33R', pnl: 525.00, duration: '1h 42m', session: 'London', setupTag: 'A+ Liquidity Sweep', rules: ['London Open Sweep', 'FVG Entry', 'Strict Risk 1%'], notes: 'Entered on 15m FVG retest right after London open.' },
+    { ticket: '984140', date: '2026-11-28', day: 28, time: '02:40 UTC', pair: 'GBPUSD', strategy: 'Asian Range Breakout', trader: 'Kenji Sato', side: 'BUY', lots: 1.00, entry: '1.25800', exit: '1.25680', sl: '1.25680', tp: '1.26100', mae: '-12.0p', mfe: '+8.5p', rMult: '-1.00R', pnl: -120.00, duration: '1h 12m', session: 'Asian', setupTag: 'False Breakout', rules: ['Early Entry', 'Low Asian Volume'], notes: 'Lesson: wait for full 5m candle close outside box before entry.' },
+    { ticket: '984122', date: '2026-11-27', day: 27, time: '13:45 UTC', pair: 'XAUUSD', strategy: 'Gold XAU/USD Breakout', trader: 'Viktor Kael', side: 'SELL', lots: 0.60, entry: '2672.50', exit: '2658.00', sl: '2679.00', tp: '2655.00', mae: '-5.5p', mfe: '+152.0p', rMult: '+2.23R', pnl: 870.00, duration: '2h 30m', session: 'New York', setupTag: 'A+ Order Block', rules: ['Supply Zone Rejection', '1:2+ R:R', 'Trailing Locked'], notes: 'Clean rejection off daily supply zone.' },
+    { ticket: '984105', date: '2026-11-26', day: 26, time: '10:20 UTC', pair: 'USDJPY', strategy: '50 EMA Trend Retest', trader: 'Elena Rostova', side: 'BUY', lots: 1.25, entry: '149.820', exit: '150.240', sl: '149.650', tp: '150.300', mae: '-3.0p', mfe: '+44.0p', rMult: '+2.47R', pnl: 350.00, duration: '3h 10m', session: 'London', setupTag: 'EMA Confluence', rules: ['H1 50 EMA Bounce', 'Wick Rejection', '100% Rules'], notes: 'Patient hold through mid-session consolidation.' }
+];
+
+function initJournalAnalytics() {
+    renderJournalCalendar();
+    switchJournalBreakdown(journalBreakdownMode);
+    renderJournalTable();
+}
+
+function renderJournalCalendar() {
+    const cal = document.getElementById('journal-pnl-calendar');
+    if (!cal) return;
+
+    // Dec 2026 starts on Tuesday (offset 1 from Mon)
+    const dailyMap = {
+        1: { pnl: 525, count: 1 },
+        2: { pnl: 206, count: 2 },
+        3: { pnl: 1795, count: 2 }
+    };
+    journalTrades.forEach(t => {
+        if (t.date.startsWith('2026-12-') && t.day > 3) {
+            if (!dailyMap[t.day]) dailyMap[t.day] = { pnl: 0, count: 0 };
+            dailyMap[t.day].pnl += t.pnl;
+            dailyMap[t.day].count += 1;
         }
     });
+
+    let cells = '<div></div>'; // Mon blank before Dec 1 (Tue)
+    for (let d = 1; d <= 31; d++) {
+        const info = dailyMap[d];
+        const isSelected = journalSelectedDay === d;
+        let bgClass = 'bg-slate-50/70 border-slate-100 text-[#86868B]';
+        let pnlHtml = '';
+        if (info) {
+            if (info.pnl >= 0) {
+                bgClass = 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100 cursor-pointer';
+                pnlHtml = `<span class="block font-mono font-bold text-[10px]">+$${Math.round(info.pnl)}</span><span class="block text-[9px] text-emerald-600/80">${info.count}t</span>`;
+            } else {
+                bgClass = 'bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100 cursor-pointer';
+                pnlHtml = `<span class="block font-mono font-bold text-[10px]">-$${Math.abs(Math.round(info.pnl))}</span><span class="block text-[9px] text-rose-600/80">${info.count}t</span>`;
+            }
+        }
+        const ring = isSelected ? 'ring-2 ring-[#1D1D1F]' : '';
+        cells += `
+            <div onclick="${info ? `filterJournalByDay(${d})` : ''}" class="min-h-[46px] rounded-xl border p-1.5 flex flex-col justify-between transition-all ${bgClass} ${ring}">
+                <span class="text-[10px] font-mono font-semibold">${d}</span>
+                <div>${pnlHtml}</div>
+            </div>
+        `;
+    }
+    cal.innerHTML = cells;
+}
+
+function filterJournalByDay(day) {
+    journalSelectedDay = day;
+    const clearBtn = document.getElementById('btn-clear-day-filter');
+    if (clearBtn) {
+        if (day !== null) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+    }
+    renderJournalCalendar();
+    renderJournalTable();
+}
+
+function switchJournalBreakdown(mode) {
+    journalBreakdownMode = mode;
+    ['session', 'pair', 'day', 'setup'].forEach(m => {
+        const btn = document.getElementById(`jb-tab-${m}`);
+        if (btn) {
+            if (m === mode) {
+                btn.className = 'font-semibold text-[#1D1D1F] border-b-2 border-[#1D1D1F] pb-0.5 cursor-pointer';
+            } else {
+                btn.className = 'text-[#86868B] hover:text-[#1D1D1F] pb-0.5 cursor-pointer';
+            }
+        }
+    });
+
+    const dataMap = {
+        session: [
+            { label: 'London Session', wr: '79%', pnl: '+$18,420', pct: 82, positive: true },
+            { label: 'New York Session', wr: '74%', pnl: '+$9,850', pct: 64, positive: true },
+            { label: 'Asian Session', wr: '71%', pnl: '+$4,570', pct: 42, positive: true }
+        ],
+        pair: [
+            { label: 'XAUUSD (Gold)', wr: '78%', pnl: '+$14,920', pct: 86, positive: true },
+            { label: 'EURUSD', wr: '80%', pnl: '+$10,410', pct: 72, positive: true },
+            { label: 'GBPUSD', wr: '73%', pnl: '+$5,120', pct: 48, positive: true },
+            { label: 'USDJPY', wr: '68%', pnl: '+$2,390', pct: 32, positive: true }
+        ],
+        day: [
+            { label: 'Tuesday', wr: '81%', pnl: '+$9,840', pct: 85, positive: true },
+            { label: 'Wednesday', wr: '79%', pnl: '+$8,620', pct: 76, positive: true },
+            { label: 'Thursday', wr: '75%', pnl: '+$7,410', pct: 65, positive: true },
+            { label: 'Monday', wr: '72%', pnl: '+$4,920', pct: 48, positive: true },
+            { label: 'Friday', wr: '66%', pnl: '+$2,050', pct: 28, positive: true }
+        ],
+        setup: [
+            { label: 'A+ Liquidity Sweep', wr: '84%', pnl: '+$16,200', pct: 88, positive: true },
+            { label: 'A+ Order Block', wr: '77%', pnl: '+$12,450', pct: 74, positive: true },
+            { label: 'Asian Box Break', wr: '73%', pnl: '+$5,310', pct: 46, positive: true },
+            { label: 'Early / FOMO Entry', wr: '28%', pnl: '-$1,120', pct: 22, positive: false }
+        ]
+    };
+
+    const container = document.getElementById('journal-breakdown-content');
+    if (!container) return;
+    const rows = dataMap[mode] || dataMap.session;
+    container.innerHTML = rows.map(r => `
+        <div>
+            <div class="flex items-center justify-between mb-1">
+                <span class="font-semibold text-[#1D1D1F]">${r.label}</span>
+                <div class="flex items-center space-x-3 font-mono text-[11px]">
+                    <span class="text-[#86868B]">${r.wr} WR</span>
+                    <span class="${r.positive ? 'text-emerald-600' : 'text-rose-600'} font-bold">${r.pnl}</span>
+                </div>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${r.positive ? 'bg-emerald-500' : 'bg-rose-500'} rounded-full" style="width: ${r.pct}%"></div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderJournalTable() {
+    const tbody = document.getElementById('journal-trades-tbody');
+    if (!tbody) return;
+
+    const stratFilter = document.getElementById('filter-strategy-journal')?.value || 'ALL';
+    const pairFilter = document.getElementById('filter-journal-pair')?.value || 'ALL';
+    const outcomeFilter = document.getElementById('filter-journal-outcome')?.value || 'ALL';
+    const sessionFilter = document.getElementById('filter-journal-session')?.value || 'ALL';
+    const searchVal = (document.getElementById('filter-journal-search')?.value || '').trim().toLowerCase();
+
+    const filtered = journalTrades.filter(t => {
+        if (stratFilter !== 'ALL' && t.strategy !== stratFilter) return false;
+        if (pairFilter !== 'ALL' && t.pair !== pairFilter) return false;
+        if (outcomeFilter === 'WIN' && t.pnl < 0) return false;
+        if (outcomeFilter === 'LOSS' && t.pnl >= 0) return false;
+        if (sessionFilter !== 'ALL' && t.session !== sessionFilter) return false;
+        if (journalSelectedDay !== null && t.day !== journalSelectedDay) return false;
+        if (searchVal) {
+            const hay = `${t.ticket} ${t.pair} ${t.strategy} ${t.trader} ${t.setupTag} ${t.notes}`.toLowerCase();
+            if (!hay.includes(searchVal)) return false;
+        }
+        return true;
+    });
+
+    const countEl = document.getElementById('journal-row-count');
+    if (countEl) countEl.textContent = `Showing ${filtered.length} trades   Click a row to inspect`;
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-[#86868B] text-xs">No journal trades match the selected filters.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = filtered.map(t => {
+        const isWin = t.pnl >= 0;
+        const pnlStr = isWin ? `+$${t.pnl.toFixed(2)}` : `-$${Math.abs(t.pnl).toFixed(2)}`;
+        return `
+            <tr onclick="inspectJournalTrade('${t.ticket}')" class="hover:bg-slate-50/90 cursor-pointer transition-colors">
+                <td class="py-3 px-4 font-mono text-[11px] text-[#6E6E73] whitespace-nowrap">${t.date} <span class="text-[#86868B]">${t.time}</span></td>
+                <td class="py-3 px-3 font-mono font-bold text-[#1D1D1F]">${t.pair}</td>
+                <td class="py-3 px-3">
+                    <span class="font-semibold text-[#1D1D1F] block">${t.trader}</span>
+                    <span class="text-[10px] text-[#86868B]">${t.strategy}</span>
+                </td>
+                <td class="py-3 px-3 font-mono font-bold ${t.side === 'BUY' ? 'text-emerald-600' : 'text-rose-600'}">${t.side}</td>
+                <td class="py-3 px-3 font-mono text-[#1D1D1F]">${t.lots.toFixed(2)}</td>
+                <td class="py-3 px-3 font-mono text-[11px] text-[#6E6E73] whitespace-nowrap">${t.entry} &rarr; ${t.exit}</td>
+                <td class="py-3 px-3 font-mono text-[11px] whitespace-nowrap"><span class="text-rose-500">${t.mae}</span> / <span class="text-emerald-600">${t.mfe}</span></td>
+                <td class="py-3 px-3 font-mono font-bold ${isWin ? 'text-emerald-600' : 'text-rose-600'}">${t.rMult}</td>
+                <td class="py-3 px-3 font-mono font-bold ${isWin ? 'text-emerald-600' : 'text-rose-600'}">${pnlStr}</td>
+                <td class="py-3 px-4 text-[11px] font-medium text-[#1D1D1F]">${t.setupTag}</td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function inspectJournalTrade(ticket) {
+    const t = journalTrades.find(x => x.ticket === ticket);
+    if (!t) return;
+    inspectedJournalTicket = ticket;
+    const panel = document.getElementById('journal-trade-inspector');
+    if (panel) panel.classList.remove('hidden');
+
+    const isWin = t.pnl >= 0;
+    const pnlStr = isWin ? `+$${t.pnl.toFixed(2)}` : `-$${Math.abs(t.pnl).toFixed(2)}`;
+    document.getElementById('ji-title').textContent = `${t.pair} ${t.side} — Ticket #${t.ticket}`;
+    const pnlEl = document.getElementById('ji-pnl');
+    pnlEl.textContent = `${pnlStr} (${t.rMult})`;
+    pnlEl.className = `text-sm font-bold font-mono ${isWin ? 'text-emerald-600' : 'text-rose-600'}`;
+    document.getElementById('ji-meta').textContent = `${t.trader}   ${t.strategy}   ${t.date} ${t.time}   ${t.session} Session`;
+    document.getElementById('ji-entry').textContent = t.entry;
+    document.getElementById('ji-exit').textContent = t.exit;
+    document.getElementById('ji-sltp').textContent = `${t.sl} / ${t.tp}`;
+    document.getElementById('ji-maemfe').textContent = `${t.mae} / ${t.mfe}`;
+    document.getElementById('ji-duration').textContent = t.duration;
+    document.getElementById('ji-rules').innerHTML = t.rules.map(r =>
+        `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">${r}</span>`
+    ).join('');
+    document.getElementById('ji-notes-input').value = t.notes || '';
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function saveJournalTradeNote() {
+    if (!inspectedJournalTicket) return;
+    const t = journalTrades.find(x => x.ticket === inspectedJournalTicket);
+    if (!t) return;
+    t.notes = document.getElementById('ji-notes-input')?.value || '';
+    showToast(`Saved review notes for Ticket #${t.ticket}`);
+}
+
+function exportJournalCSV() {
+    const headers = ['Ticket', 'Date', 'Time', 'Pair', 'Trader', 'Strategy', 'Side', 'Lots', 'Entry', 'Exit', 'MAE', 'MFE', 'R_Multiple', 'PnL', 'Session', 'Setup', 'Notes'];
+    const rows = journalTrades.map(t => [
+        t.ticket, t.date, t.time, t.pair, t.trader, t.strategy, t.side, t.lots, t.entry, t.exit, t.mae, t.mfe, t.rMult, t.pnl, t.session, t.setupTag, `"${(t.notes || '').replace(/"/g, '""')}"`
+    ].join(','));
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'litmustrend_trading_journal.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Exported trading journal CSV');
+}
+
+function filterStrategyJournal() {
+    renderJournalTable();
 }
 
 function openNewJournalModal() {
@@ -2278,8 +2512,41 @@ function submitJournalEntry(event) {
     if (event) event.preventDefault();
     const stratName = document.getElementById('nje-strategy')?.value || 'London Liquidity Sweep';
     const instrument = document.getElementById('nje-instrument')?.value || 'EURUSD';
-    const pnl = document.getElementById('nje-pnl')?.value || '+$420.00';
-    showToast(`Journal entry logged: ${stratName} (${instrument}) ${pnl}`, 'success');
+    const pnlRaw = document.getElementById('nje-pnl')?.value || '+$420.00';
+    const numericPnl = parseFloat(pnlRaw.replace(/[^0-9.-]/g, '')) || 420;
+    const traderMap = {
+        'London Liquidity Sweep': 'Marcus Vance',
+        'Gold XAU/USD Breakout': 'Viktor Kael',
+        'Asian Range Breakout': 'Kenji Sato',
+        '50 EMA Trend Retest': 'Elena Rostova'
+    };
+    journalTrades.unshift({
+        ticket: String(Math.floor(984300 + Math.random() * 900)),
+        date: '2026-12-04',
+        day: 4,
+        time: '09:00 UTC',
+        pair: instrument,
+        strategy: stratName,
+        trader: traderMap[stratName] || 'Marcus Vance',
+        side: numericPnl >= 0 ? 'BUY' : 'SELL',
+        lots: 1.00,
+        entry: '1.08500',
+        exit: '1.08900',
+        sl: '1.08350',
+        tp: '1.08950',
+        mae: '-3.0p',
+        mfe: '+42.0p',
+        rMult: numericPnl >= 0 ? '+2.10R' : '-1.00R',
+        pnl: numericPnl,
+        duration: '1h 10m',
+        session: 'London',
+        setupTag: 'Manual Entry',
+        rules: ['Verified Journal Entry'],
+        notes: 'Logged manually via New Journal Entry.'
+    });
+    renderJournalCalendar();
+    renderJournalTable();
+    showToast(`Journal entry logged: ${stratName} (${instrument}) ${pnlRaw}`, 'success');
     closeNewJournalModal();
 }
 
