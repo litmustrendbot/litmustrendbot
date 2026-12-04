@@ -2312,6 +2312,21 @@ function loadStrategyPlaybook(key) {
     if (inv) inv.value = pb.invalidation;
 }
 
+function togglePlaybookEdit(section) {
+    const field = document.getElementById(`sj-${section}`);
+    const btn = document.getElementById(`btn-edit-sj-${section}`);
+    if (!field) return;
+    const isReadonly = field.hasAttribute('readonly');
+    if (isReadonly) {
+        field.removeAttribute('readonly');
+        field.focus();
+        if (btn) btn.className = 'p-1.5 text-emerald-600 transition-colors cursor-pointer';
+    } else {
+        field.setAttribute('readonly', 'true');
+        if (btn) btn.className = 'p-1.5 text-[#86868B] hover:text-[#1D1D1F] transition-colors cursor-pointer';
+    }
+}
+
 function saveStrategyPlaybook() {
     const key = document.getElementById('sj-strategy-select')?.value || 'london_sweep';
     if (!strategyPlaybooks[key]) strategyPlaybooks[key] = { ...defaultStrategyPlaybooks.london_sweep };
@@ -2319,6 +2334,12 @@ function saveStrategyPlaybook() {
     strategyPlaybooks[key].entry = document.getElementById('sj-entry')?.value || '';
     strategyPlaybooks[key].management = document.getElementById('sj-management')?.value || '';
     strategyPlaybooks[key].invalidation = document.getElementById('sj-invalidation')?.value || '';
+    ['context', 'entry', 'management', 'invalidation'].forEach(s => {
+        const f = document.getElementById(`sj-${s}`);
+        const b = document.getElementById(`btn-edit-sj-${s}`);
+        if (f) f.setAttribute('readonly', 'true');
+        if (b) b.className = 'p-1.5 text-[#86868B] hover:text-[#1D1D1F] transition-colors cursor-pointer';
+    });
     localStorage.setItem('lt_strategy_playbooks', JSON.stringify(strategyPlaybooks));
     showToast('Strategy Journal playbook saved!');
 }
