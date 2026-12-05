@@ -1313,6 +1313,19 @@ async function submitConnectAccountPage() {
             grid.prepend(card);
         }
 
+        if (typeof addConnectedTradingAccount === 'function') {
+            addConnectedTradingAccount({
+                id: login,
+                server,
+                label: `${server} #${login}`,
+                balance: 10000.00,
+                strategy,
+                trader: 'LitmusTrend Bot',
+                riskPct,
+                type: 'MT5 Live Bridge'
+            });
+        }
+
         const countEl = document.getElementById('accounts-bridge-count');
         if (countEl) {
             countEl.textContent = String((parseInt(countEl.textContent, 10) || 2) + 1);
@@ -2216,12 +2229,15 @@ function switchJournalSubTab(subTab) {
     const accountView = document.getElementById('journal-subview-account');
     const btnStrategy = document.getElementById('subtab-btn-strategy');
     const btnAccount = document.getElementById('subtab-btn-account');
+    const acctSwitcher = document.getElementById('journal-account-switcher-wrap');
 
     if (!strategyView || !accountView) return;
 
     if (subTab === 'strategy') {
         strategyView.classList.remove('hidden');
         accountView.classList.add('hidden');
+        if (acctSwitcher) acctSwitcher.classList.add('hidden');
+        closeJournalAccountMenu();
 
         if (btnStrategy) {
             btnStrategy.classList.add('active', 'border-[#1D1D1F]', 'text-[#1D1D1F]', 'font-bold');
@@ -2234,6 +2250,8 @@ function switchJournalSubTab(subTab) {
     } else {
         strategyView.classList.add('hidden');
         accountView.classList.remove('hidden');
+        if (acctSwitcher) acctSwitcher.classList.remove('hidden');
+        renderJournalAccountMenu();
 
         if (btnAccount) {
             btnAccount.classList.add('active', 'border-[#1D1D1F]', 'text-[#1D1D1F]', 'font-bold');
@@ -2247,20 +2265,216 @@ function switchJournalSubTab(subTab) {
     if (window.lucide) lucide.createIcons();
 }
 
+const defaultConnectedAccounts = [
+    { id: '849201', server: 'FTMO-Server3', label: 'FTMO-Server3 #849201', balance: 104820.00, strategy: 'London Liquidity Sweep', trader: 'Marcus Vance', riskPct: 1.0, type: 'Prop Firm' },
+    { id: '510442', server: 'ICMarketsSC-Live04', label: 'ICMarketsSC-Live04 #510442', balance: 25400.00, strategy: 'Gold XAU/USD Breakout', trader: 'Viktor Kael', riskPct: 1.0, type: 'Raw Spread ECN' }
+];
+
+let connectedTradingAccounts = JSON.parse(localStorage.getItem('lt_connected_accounts') || 'null') || defaultConnectedAccounts;
+let activeJournalAccountId = 'ALL';
+
+function addConnectedTradingAccount(acc) {
+    if (!acc || !acc.id) return;
+    const exists = connectedTradingAccounts.find(a => a.id === acc.id && a.server === acc.server);
+    if (!exists) {
+        connectedTradingAccounts.unshift(acc);
+        localStorage.setItem('lt_connected_accounts', JSON.stringify(connectedTradingAccounts));
+    }
+    renderJournalAccountMenu();
+}
+
+function toggleJournalAccountMenu(event) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById('journal-account-menu');
+    if (!menu) return;
+    const isHidden = menu.classList.contains('hidden');
+    if (isHidden) {
+        renderJournalAccountMenu();
+        menu.classList.remove('hidden');
+    } else {
+        menu.classList.add('hidden');
+    }
+    if (window.lucide) lucide.createIcons();
+}
+
+function closeJournalAccountMenu() {
+    const menu = document.getElementById('journal-account-menu');
+    if (menu) menu.classList.add('hidden');
+}
+
+document.addEventListener('click', (e) => {
+    const wrap = document.getElementById('journal-account-switcher-wrap');
+    if (wrap && !wrap.contains(e.target)) {
+        closeJournalAccountMenu();
+    }
+});
+
+function renderJournalAccountMenu() {
+    const list = document.getElementById('journal-account-options');
+    const labelEl = document.getElementById('journal-account-label');
+    if (labelEl) {
+        if (activeJournalAccountId === 'ALL') {
+            labelEl.textContent = `All Accounts (${connectedTradingAccounts.length})`;
+        } else {
+            const current = connectedTradingAccounts.find(a => a.id === activeJournalAccountId);
+            labelEl.textContent = current ? current.label : `Account #${activeJournalAccountId}`;
+        }
+    }
+    if (!list) return;
+
+    const totalCap = connectedTradingAccounts.reduce((s, a) => s + (Number(a.balance) || 0), 0);
+    const allActive = activeJournalAccountId === 'ALL';
+
+    let html = `
+        <button type="button" onclick="selectJournalAccount('ALL')" class="w-full text-left px-3.5 py-2.5 flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer ${allActive ? 'bg-slate-50/90' : ''}">
+            <div class="min-w-0 pr-2">
+                <div class="flex items-center space-x-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0"></span>
+                    <span class="text-xs font-bold text-[#1D1D1F] truncate">All Connected Accounts</span>
+                </div>
+                <span class="text-[10px] text-[#86868B] font-mono block mt-0.5">${connectedTradingAccounts.length} Bridges • $${totalCap.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            </div>
+            ${allActive ? '<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0"></i>' : ''}
+        </button>
+    `;
+
+    html += connectedTradingAccounts.map(acc => {
+        const isAct = activeJournalAccountId === acc.id;
+        return `
+            <button type="button" onclick="selectJournalAccount('${acc.id}')" class="w-full text-left px-3.5 py-2.5 flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer ${isAct ? 'bg-slate-50/90' : ''}">
+                <div class="min-w-0 pr-2">
+                    <div class="flex items-center space-x-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0"></span>
+                        <span class="text-xs font-semibold text-[#1D1D1F] truncate">${acc.label}</span>
+                    </div>
+                    <span class="text-[10px] text-[#86868B] block mt-0.5 truncate">${acc.strategy} • $${Number(acc.balance || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                </div>
+                ${isAct ? '<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0"></i>' : ''}
+            </button>
+        `;
+    }).join('');
+
+    list.innerHTML = html;
+    if (window.lucide) lucide.createIcons();
+}
+
+function selectJournalAccount(accountId) {
+    activeJournalAccountId = accountId;
+    journalSelectedDay = null;
+    const clearBtn = document.getElementById('btn-clear-day-filter');
+    if (clearBtn) clearBtn.classList.add('hidden');
+    closeJournalAccountMenu();
+    renderJournalAccountMenu();
+    updateAccountJournalKPIs();
+    renderJournalCalendar();
+    switchJournalBreakdown(journalBreakdownMode);
+    renderJournalTable();
+    const acc = connectedTradingAccounts.find(a => a.id === accountId);
+    showToast(accountId === 'ALL' ? 'Showing aggregated journal across all connected accounts' : `Switched Account Journal to ${acc ? acc.label : accountId}`);
+}
+
+function getAccountScopedTrades() {
+    if (activeJournalAccountId === 'ALL') return journalTrades;
+    return journalTrades.filter(t => t.accountId === activeJournalAccountId);
+}
+
+function updateAccountJournalKPIs() {
+    const setEl = (id, text, cls) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = text;
+        if (cls) el.className = cls;
+    };
+
+    if (activeJournalAccountId === 'ALL') {
+        setEl('j-kpi-pnl', '+$32,840.00', 'text-2xl font-bold text-emerald-600 font-mono');
+        setEl('j-kpi-return', '+328.4% Return');
+        setEl('j-kpi-winrate', '76.2%');
+        setEl('j-kpi-wl', '120 Wins / 38 Losses');
+        setEl('j-kpi-pf', '3.12');
+        setEl('j-kpi-gross', 'Gross +$48.3k / -$15.5k');
+        setEl('j-kpi-exp', '+$207.85', 'text-2xl font-bold text-emerald-600 font-mono');
+        setEl('j-kpi-rmult', 'Avg +1.84R Multiple');
+        setEl('j-kpi-avgwl', '$402 / $142');
+        setEl('j-kpi-payoff', '2.83:1 Payoff Ratio', 'text-[11px] text-emerald-600 block mt-1 font-medium');
+        setEl('j-kpi-discipline', '94.5%', 'text-2xl font-bold text-emerald-600 font-mono');
+        setEl('j-kpi-dd', '-4.2%', 'text-2xl font-bold text-rose-600 font-mono');
+        setEl('j-kpi-rec', 'Recovery Factor 7.82');
+        setEl('j-kpi-hold', '1h 42m');
+        setEl('j-kpi-lots', '142.50 Lots Traded');
+        return;
+    }
+
+    const trades = getAccountScopedTrades();
+    if (trades.length === 0) {
+        setEl('j-kpi-pnl', '$0.00', 'text-2xl font-bold text-[#1D1D1F] font-mono');
+        setEl('j-kpi-return', '0.0% Return');
+        setEl('j-kpi-winrate', '0.0%');
+        setEl('j-kpi-wl', '0 Wins / 0 Losses');
+        setEl('j-kpi-pf', '—');
+        setEl('j-kpi-gross', 'Gross $0 / $0');
+        setEl('j-kpi-exp', '$0.00', 'text-2xl font-bold text-[#1D1D1F] font-mono');
+        setEl('j-kpi-rmult', 'Avg 0.00R Multiple');
+        setEl('j-kpi-avgwl', '$0 / $0');
+        setEl('j-kpi-payoff', 'Awaiting First Execution', 'text-[11px] text-[#86868B] block mt-1 font-medium');
+        setEl('j-kpi-discipline', '100.0%', 'text-2xl font-bold text-emerald-600 font-mono');
+        setEl('j-kpi-dd', '0.0%', 'text-2xl font-bold text-[#1D1D1F] font-mono');
+        setEl('j-kpi-rec', 'Recovery Factor —');
+        setEl('j-kpi-hold', '—');
+        setEl('j-kpi-lots', '0.00 Lots Traded');
+        return;
+    }
+
+    const wins = trades.filter(t => t.pnl >= 0);
+    const losses = trades.filter(t => t.pnl < 0);
+    const netPnl = trades.reduce((s, t) => s + t.pnl, 0);
+    const grossWin = wins.reduce((s, t) => s + t.pnl, 0);
+    const grossLoss = Math.abs(losses.reduce((s, t) => s + t.pnl, 0));
+    const wr = (wins.length / trades.length) * 100;
+    const pf = grossLoss > 0 ? (grossWin / grossLoss).toFixed(2) : '∞';
+    const exp = netPnl / trades.length;
+    const avgWin = wins.length ? grossWin / wins.length : 0;
+    const avgLoss = losses.length ? grossLoss / losses.length : 0;
+    const payoff = avgLoss > 0 ? (avgWin / avgLoss).toFixed(2) : '∞';
+    const totalLots = trades.reduce((s, t) => s + (t.lots || 0), 0);
+    const acc = connectedTradingAccounts.find(a => a.id === activeJournalAccountId);
+    const baseBal = acc && acc.balance ? acc.balance : 10000;
+    const retPct = (netPnl / baseBal) * 100;
+    const avgR = trades.reduce((s, t) => s + (parseFloat(t.rMult) || 0), 0) / trades.length;
+    const manualCount = trades.filter(t => t.isManual).length;
+    const disc = (((trades.length - manualCount * 0.5) / trades.length) * 100).toFixed(1);
+
+    setEl('j-kpi-pnl', `${netPnl >= 0 ? '+' : '-'}$${Math.abs(netPnl).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, `text-2xl font-bold ${netPnl >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-mono`);
+    setEl('j-kpi-return', `${retPct >= 0 ? '+' : ''}${retPct.toFixed(1)}% Period Return`);
+    setEl('j-kpi-winrate', `${wr.toFixed(1)}%`);
+    setEl('j-kpi-wl', `${wins.length} Wins / ${losses.length} Losses`);
+    setEl('j-kpi-pf', String(pf));
+    setEl('j-kpi-gross', `Gross +$${Math.round(grossWin).toLocaleString()} / -$${Math.round(grossLoss).toLocaleString()}`);
+    setEl('j-kpi-exp', `${exp >= 0 ? '+' : '-'}$${Math.abs(exp).toFixed(2)}`, `text-2xl font-bold ${exp >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-mono`);
+    setEl('j-kpi-rmult', `Avg ${avgR >= 0 ? '+' : ''}${avgR.toFixed(2)}R Multiple`);
+    setEl('j-kpi-avgwl', `$${Math.round(avgWin)} / $${Math.round(avgLoss)}`);
+    setEl('j-kpi-payoff', `${payoff}:1 Payoff Ratio`, 'text-[11px] text-emerald-600 block mt-1 font-medium');
+    setEl('j-kpi-discipline', `${disc}%`, 'text-2xl font-bold text-emerald-600 font-mono');
+    setEl('j-kpi-dd', activeJournalAccountId === '849201' ? '-2.1%' : '-3.4%', 'text-2xl font-bold text-rose-600 font-mono');
+    setEl('j-kpi-rec', `Recovery Factor ${activeJournalAccountId === '849201' ? '6.40' : '8.15'}`);
+    setEl('j-kpi-hold', activeJournalAccountId === '849201' ? '1h 12m' : '2h 06m');
+    setEl('j-kpi-lots', `${totalLots.toFixed(2)} Lots Traded`);
+}
+
 let journalSelectedDay = null;
 let journalBreakdownMode = 'session';
 let inspectedJournalTicket = null;
 
 const journalTrades = [
-    { ticket: '984210', date: '2026-12-03', day: 3, time: '08:15 UTC', pair: 'EURUSD', strategy: 'London Liquidity Sweep', trader: 'Marcus Vance', isManual: false, side: 'BUY', lots: 1.50, entry: '1.08420', exit: '1.08870', sl: '1.08250', tp: '1.08950', mae: '-4.2p', mfe: '+49.5p', rMult: '+2.50R', pnl: 675.00, duration: '1h 18m', session: 'London', setupTag: 'A+ Liquidity Sweep', rules: ['Asian High Swept', '15m Rejection Close', '1:2.5 Target Hit'], notes: 'Clean sweep of Asian session high during Frankfurt pre-market. 100% rule adherence.' },
-    { ticket: '984209', date: '2026-12-03', day: 3, time: '14:10 UTC', pair: 'XAUUSD', strategy: 'Gold XAU/USD Breakout', trader: 'Viktor Kael', isManual: false, side: 'BUY', lots: 0.80, entry: '2684.20', exit: '2698.20', sl: '2676.00', tp: '2700.00', mae: '-12.0p', mfe: '+148.0p', rMult: '+2.80R', pnl: 1120.00, duration: '2h 05m', session: 'New York', setupTag: 'A+ Order Block', rules: ['H4 Order Block Pierced', 'Volume > 1.8x', 'Target Liquidity Hit'], notes: 'Strong institutional displacement at NY open.' },
-    { ticket: '984201', date: '2026-12-03', day: 3, time: '16:45 UTC', pair: 'EURUSD', strategy: 'Manual MT5 Execution', trader: 'Manual Trade', isManual: true, side: 'SELL', lots: 1.00, entry: '1.08910', exit: '1.08730', sl: '1.09060', tp: '1.08700', mae: '-6.5p', mfe: '+19.0p', rMult: '+1.20R', pnl: 180.00, duration: '32m', session: 'New York', setupTag: 'Manual Scalp', rules: ['Placed Directly on MT5', 'Hard SL Respected'], notes: 'Manual NY afternoon scalp placed outside automated bot schedule.' },
-    { ticket: '984195', date: '2026-12-02', day: 2, time: '07:15 UTC', pair: 'GBPUSD', strategy: 'Asian Range Breakout', trader: 'Kenji Sato', isManual: false, side: 'SELL', lots: 1.00, entry: '1.26500', exit: '1.26090', sl: '1.26650', tp: '1.26050', mae: '-3.1p', mfe: '+43.0p', rMult: '+2.73R', pnl: 410.00, duration: '54m', session: 'London', setupTag: 'Asian Box Break', rules: ['30-Pip Box Defined', '5m Impulsive Break', 'BE at 1:1'], notes: 'Textbook Asian compression break with trailing stop.' },
-    { ticket: '984181', date: '2026-12-02', day: 2, time: '15:30 UTC', pair: 'USDJPY', strategy: '50 EMA Trend Retest', trader: 'Elena Rostova', isManual: false, side: 'SELL', lots: 1.20, entry: '150.450', exit: '150.620', sl: '150.620', tp: '150.050', mae: '-17.0p', mfe: '+6.0p', rMult: '-1.00R', pnl: -204.00, duration: '38m', session: 'New York', setupTag: 'News Volatility', rules: ['50 EMA Aligned', 'FOMC Spike Stop Out'], notes: 'Stopped out cleanly at hard SL during unexpected USD spike.' },
-    { ticket: '984162', date: '2026-12-01', day: 1, time: '09:05 UTC', pair: 'EURUSD', strategy: 'London Liquidity Sweep', trader: 'Marcus Vance', isManual: false, side: 'BUY', lots: 1.50, entry: '1.08110', exit: '1.08460', sl: '1.07960', tp: '1.08500', mae: '-2.8p', mfe: '+38.0p', rMult: '+2.33R', pnl: 525.00, duration: '1h 42m', session: 'London', setupTag: 'A+ Liquidity Sweep', rules: ['London Open Sweep', 'FVG Entry', 'Strict Risk 1%'], notes: 'Entered on 15m FVG retest right after London open.' },
-    { ticket: '984140', date: '2026-11-28', day: 28, time: '02:40 UTC', pair: 'GBPUSD', strategy: 'Manual MT5 Execution', trader: 'Manual Trade', isManual: true, side: 'BUY', lots: 1.00, entry: '1.25800', exit: '1.25680', sl: '1.25680', tp: '1.26100', mae: '-12.0p', mfe: '+8.5p', rMult: '-1.00R', pnl: -120.00, duration: '1h 12m', session: 'Asian', setupTag: 'Manual / Early Entry', rules: ['Placed Directly on MT5', 'Outside Bot Rules'], notes: 'Manual impulse entry before Asian box confirmation.' },
-    { ticket: '984122', date: '2026-11-27', day: 27, time: '13:45 UTC', pair: 'XAUUSD', strategy: 'Gold XAU/USD Breakout', trader: 'Viktor Kael', isManual: false, side: 'SELL', lots: 0.60, entry: '2672.50', exit: '2658.00', sl: '2679.00', tp: '2655.00', mae: '-5.5p', mfe: '+152.0p', rMult: '+2.23R', pnl: 870.00, duration: '2h 30m', session: 'New York', setupTag: 'A+ Order Block', rules: ['Supply Zone Rejection', '1:2+ R:R', 'Trailing Locked'], notes: 'Clean rejection off daily supply zone.' },
-    { ticket: '984105', date: '2026-11-26', day: 26, time: '10:20 UTC', pair: 'USDJPY', strategy: '50 EMA Trend Retest', trader: 'Elena Rostova', isManual: false, side: 'BUY', lots: 1.25, entry: '149.820', exit: '150.240', sl: '149.650', tp: '150.300', mae: '-3.0p', mfe: '+44.0p', rMult: '+2.47R', pnl: 350.00, duration: '3h 10m', session: 'London', setupTag: 'EMA Confluence', rules: ['H1 50 EMA Bounce', 'Wick Rejection', '100% Rules'], notes: 'Patient hold through mid-session consolidation.' }
+    { ticket: '984210', accountId: '849201', date: '2026-12-03', day: 3, time: '08:15 UTC', pair: 'EURUSD', strategy: 'London Liquidity Sweep', trader: 'Marcus Vance', isManual: false, side: 'BUY', lots: 1.50, entry: '1.08420', exit: '1.08870', sl: '1.08250', tp: '1.08950', mae: '-4.2p', mfe: '+49.5p', rMult: '+2.50R', pnl: 675.00, duration: '1h 18m', session: 'London', setupTag: 'A+ Liquidity Sweep', rules: ['Asian High Swept', '15m Rejection Close', '1:2.5 Target Hit'], notes: 'Clean sweep of Asian session high during Frankfurt pre-market. 100% rule adherence.' },
+    { ticket: '984209', accountId: '510442', date: '2026-12-03', day: 3, time: '14:10 UTC', pair: 'XAUUSD', strategy: 'Gold XAU/USD Breakout', trader: 'Viktor Kael', isManual: false, side: 'BUY', lots: 0.80, entry: '2684.20', exit: '2698.20', sl: '2676.00', tp: '2700.00', mae: '-12.0p', mfe: '+148.0p', rMult: '+2.80R', pnl: 1120.00, duration: '2h 05m', session: 'New York', setupTag: 'A+ Order Block', rules: ['H4 Order Block Pierced', 'Volume > 1.8x', 'Target Liquidity Hit'], notes: 'Strong institutional displacement at NY open.' },
+    { ticket: '984201', accountId: '849201', date: '2026-12-03', day: 3, time: '16:45 UTC', pair: 'EURUSD', strategy: 'Manual MT5 Execution', trader: 'Manual Trade', isManual: true, side: 'SELL', lots: 1.00, entry: '1.08910', exit: '1.08730', sl: '1.09060', tp: '1.08700', mae: '-6.5p', mfe: '+19.0p', rMult: '+1.20R', pnl: 180.00, duration: '32m', session: 'New York', setupTag: 'Manual Scalp', rules: ['Placed Directly on MT5', 'Hard SL Respected'], notes: 'Manual NY afternoon scalp placed outside automated bot schedule.' },
+    { ticket: '984195', accountId: '849201', date: '2026-12-02', day: 2, time: '07:15 UTC', pair: 'GBPUSD', strategy: 'Asian Range Breakout', trader: 'Kenji Sato', isManual: false, side: 'SELL', lots: 1.00, entry: '1.26500', exit: '1.26090', sl: '1.26650', tp: '1.26050', mae: '-3.1p', mfe: '+43.0p', rMult: '+2.73R', pnl: 410.00, duration: '54m', session: 'London', setupTag: 'Asian Box Break', rules: ['30-Pip Box Defined', '5m Impulsive Break', 'BE at 1:1'], notes: 'Textbook Asian compression break with trailing stop.' },
+    { ticket: '984181', accountId: '510442', date: '2026-12-02', day: 2, time: '15:30 UTC', pair: 'USDJPY', strategy: '50 EMA Trend Retest', trader: 'Elena Rostova', isManual: false, side: 'SELL', lots: 1.20, entry: '150.450', exit: '150.620', sl: '150.620', tp: '150.050', mae: '-17.0p', mfe: '+6.0p', rMult: '-1.00R', pnl: -204.00, duration: '38m', session: 'New York', setupTag: 'News Volatility', rules: ['50 EMA Aligned', 'FOMC Spike Stop Out'], notes: 'Stopped out cleanly at hard SL during unexpected USD spike.' },
+    { ticket: '984162', accountId: '849201', date: '2026-12-01', day: 1, time: '09:05 UTC', pair: 'EURUSD', strategy: 'London Liquidity Sweep', trader: 'Marcus Vance', isManual: false, side: 'BUY', lots: 1.50, entry: '1.08110', exit: '1.08460', sl: '1.07960', tp: '1.08500', mae: '-2.8p', mfe: '+38.0p', rMult: '+2.33R', pnl: 525.00, duration: '1h 42m', session: 'London', setupTag: 'A+ Liquidity Sweep', rules: ['London Open Sweep', 'FVG Entry', 'Strict Risk 1%'], notes: 'Entered on 15m FVG retest right after London open.' },
+    { ticket: '984140', accountId: '849201', date: '2026-11-28', day: 28, time: '02:40 UTC', pair: 'GBPUSD', strategy: 'Manual MT5 Execution', trader: 'Manual Trade', isManual: true, side: 'BUY', lots: 1.00, entry: '1.25800', exit: '1.25680', sl: '1.25680', tp: '1.26100', mae: '-12.0p', mfe: '+8.5p', rMult: '-1.00R', pnl: -120.00, duration: '1h 12m', session: 'Asian', setupTag: 'Manual / Early Entry', rules: ['Placed Directly on MT5', 'Outside Bot Rules'], notes: 'Manual impulse entry before Asian box confirmation.' },
+    { ticket: '984122', accountId: '510442', date: '2026-11-27', day: 27, time: '13:45 UTC', pair: 'XAUUSD', strategy: 'Gold XAU/USD Breakout', trader: 'Viktor Kael', isManual: false, side: 'SELL', lots: 0.60, entry: '2672.50', exit: '2658.00', sl: '2679.00', tp: '2655.00', mae: '-5.5p', mfe: '+152.0p', rMult: '+2.23R', pnl: 870.00, duration: '2h 30m', session: 'New York', setupTag: 'A+ Order Block', rules: ['Supply Zone Rejection', '1:2+ R:R', 'Trailing Locked'], notes: 'Clean rejection off daily supply zone.' },
+    { ticket: '984105', accountId: '510442', date: '2026-11-26', day: 26, time: '10:20 UTC', pair: 'USDJPY', strategy: '50 EMA Trend Retest', trader: 'Elena Rostova', isManual: false, side: 'BUY', lots: 1.25, entry: '149.820', exit: '150.240', sl: '149.650', tp: '150.300', mae: '-3.0p', mfe: '+44.0p', rMult: '+2.47R', pnl: 350.00, duration: '3h 10m', session: 'London', setupTag: 'EMA Confluence', rules: ['H1 50 EMA Bounce', 'Wick Rejection', '100% Rules'], notes: 'Patient hold through mid-session consolidation.' }
 ];
 
 const defaultStrategyPlaybooks = {
@@ -2346,6 +2560,8 @@ function saveStrategyPlaybook() {
 
 function initJournalAnalytics() {
     loadStrategyPlaybook(document.getElementById('sj-strategy-select')?.value || 'london_sweep');
+    renderJournalAccountMenu();
+    updateAccountJournalKPIs();
     renderJournalCalendar();
     switchJournalBreakdown(journalBreakdownMode);
     renderJournalTable();
@@ -2356,13 +2572,9 @@ function renderJournalCalendar() {
     if (!cal) return;
 
     // Dec 2026 starts on Tuesday (offset 1 from Mon)
-    const dailyMap = {
-        1: { pnl: 525, count: 1 },
-        2: { pnl: 206, count: 2 },
-        3: { pnl: 1795, count: 2 }
-    };
-    journalTrades.forEach(t => {
-        if (t.date.startsWith('2026-12-') && t.day > 3) {
+    const dailyMap = {};
+    getAccountScopedTrades().forEach(t => {
+        if (t.date.startsWith('2026-12-')) {
             if (!dailyMap[t.day]) dailyMap[t.day] = { pnl: 0, count: 0 };
             dailyMap[t.day].pnl += t.pnl;
             dailyMap[t.day].count += 1;
@@ -2476,7 +2688,7 @@ function renderJournalTable() {
     const execFilter = document.getElementById('filter-journal-exec')?.value || 'ALL';
     const searchVal = (document.getElementById('filter-journal-search')?.value || '').trim().toLowerCase();
 
-    const filtered = journalTrades.filter(t => {
+    const filtered = getAccountScopedTrades().filter(t => {
         if (stratFilter !== 'ALL' && t.strategy !== stratFilter) return false;
         if (pairFilter !== 'ALL' && t.pair !== pairFilter) return false;
         if (outcomeFilter === 'WIN' && t.pnl < 0) return false;
@@ -2561,16 +2773,17 @@ function saveJournalTradeNote() {
 }
 
 function exportJournalCSV() {
-    const headers = ['Ticket', 'Date', 'Time', 'Pair', 'Trader', 'Strategy', 'Side', 'Lots', 'Entry', 'Exit', 'MAE', 'MFE', 'R_Multiple', 'PnL', 'Session', 'Setup', 'Notes'];
-    const rows = journalTrades.map(t => [
-        t.ticket, t.date, t.time, t.pair, t.trader, t.strategy, t.side, t.lots, t.entry, t.exit, t.mae, t.mfe, t.rMult, t.pnl, t.session, t.setupTag, `"${(t.notes || '').replace(/"/g, '""')}"`
+    const headers = ['Account', 'Ticket', 'Date', 'Time', 'Pair', 'Trader', 'Strategy', 'Side', 'Lots', 'Entry', 'Exit', 'MAE', 'MFE', 'R_Multiple', 'PnL', 'Session', 'Setup', 'Notes'];
+    const scopedTrades = getAccountScopedTrades();
+    const rows = scopedTrades.map(t => [
+        t.accountId || '849201', t.ticket, t.date, t.time, t.pair, t.trader, t.strategy, t.side, t.lots, t.entry, t.exit, t.mae, t.mfe, t.rMult, t.pnl, t.session, t.setupTag, `"${(t.notes || '').replace(/"/g, '""')}"`
     ].join(','));
     const csv = [headers.join(','), ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'litmustrend_trading_journal.csv';
+    a.download = activeJournalAccountId === 'ALL' ? 'litmustrend_all_accounts_journal.csv' : `litmustrend_account_${activeJournalAccountId}_journal.csv`;
     a.click();
     URL.revokeObjectURL(url);
     showToast('Exported trading journal CSV');
