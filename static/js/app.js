@@ -696,6 +696,11 @@ function switchTab(tabId) {
     if (tabId === 'marketplace') {
         loadMarketplace();
     }
+    if (tabId === 'performance') {
+        setTimeout(() => {
+            if (typeof initStrategyPerformance === 'function') initStrategyPerformance();
+        }, 40);
+    }
     if (tabId === 'profile') {
         const nameInput = document.getElementById('profile-name-input');
         const emailInput = document.getElementById('profile-email-input');
@@ -2850,5 +2855,298 @@ function submitJournalEntry(event) {
     renderJournalTable();
     showToast(`Journal entry logged: ${stratName} (${instrument}) ${pnlRaw}`, 'success');
     closeNewJournalModal();
+}
+
+// =========================================================================
+// STRATEGY PERFORMANCE (ALPHA ATTRIBUTION & EQUITY CURVE)
+// =========================================================================
+let activePerfTimeframe = '30D';
+let activePerfStrategy = 'ALL';
+
+const strategyPerformanceData = [
+    {
+        key: 'london_sweep',
+        name: 'London Liquidity Sweep',
+        trader: 'Marcus Vance',
+        initials: 'MV',
+        pairTf: 'EURUSD • 15m',
+        trades: 52,
+        wins: 42,
+        losses: 10,
+        winRate: 80.8,
+        pf: 3.64,
+        expectancyR: '+1.92R',
+        maxDD: -2.4,
+        sharpe: 3.18,
+        sortino: 4.35,
+        pnl: 14210.00,
+        compliance: 99.2,
+        curve: [0, 1200, 2100, 1950, 3400, 4800, 5600, 6900, 8100, 7850, 9600, 11200, 12450, 14210]
+    },
+    {
+        key: 'gold_break',
+        name: 'Gold XAU/USD Breakout',
+        trader: 'Viktor Kael',
+        initials: 'VK',
+        pairTf: 'XAUUSD • 15m',
+        trades: 38,
+        wins: 29,
+        losses: 9,
+        winRate: 76.3,
+        pf: 3.21,
+        expectancyR: '+1.85R',
+        maxDD: -3.8,
+        sharpe: 2.79,
+        sortino: 3.82,
+        pnl: 10480.00,
+        compliance: 98.4,
+        curve: [0, 850, 1600, 2900, 2500, 3900, 5200, 4950, 6600, 7900, 8800, 9400, 10480]
+    },
+    {
+        key: 'asian_sweep',
+        name: 'Asian Range Breakout',
+        trader: 'Kenji Sato',
+        initials: 'KS',
+        pairTf: 'GBPUSD • 5m',
+        trades: 41,
+        wins: 30,
+        losses: 11,
+        winRate: 73.2,
+        pf: 2.68,
+        expectancyR: '+1.48R',
+        maxDD: -3.1,
+        sharpe: 2.54,
+        sortino: 3.41,
+        pnl: 5340.00,
+        compliance: 98.9,
+        curve: [0, 420, 900, 1450, 1200, 2050, 2700, 3100, 3650, 4100, 4600, 4980, 5340]
+    },
+    {
+        key: 'ema_scalp',
+        name: '50 EMA Trend Retest',
+        trader: 'Elena Rostova',
+        initials: 'ER',
+        pairTf: 'USDJPY • 1h',
+        trades: 25,
+        wins: 18,
+        losses: 7,
+        winRate: 72.0,
+        pf: 2.34,
+        expectancyR: '+1.31R',
+        maxDD: -2.9,
+        sharpe: 2.28,
+        sortino: 3.05,
+        pnl: 2810.00,
+        compliance: 98.0,
+        curve: [0, 280, 610, 490, 980, 1340, 1620, 1510, 1990, 2260, 2540, 2810]
+    }
+];
+
+function getPerfTimeframeMultiplier() {
+    if (activePerfTimeframe === '7D') return 0.28;
+    if (activePerfTimeframe === '30D') return 1.0;
+    if (activePerfTimeframe === '90D') return 2.65;
+    return 4.1;
+}
+
+function setPerfTimeframe(tf) {
+    activePerfTimeframe = tf;
+    ['7D', '30D', '90D', 'ALL'].forEach(t => {
+        const btn = document.getElementById(`perf-tf-${t}`);
+        if (!btn) return;
+        btn.className = t === tf
+            ? 'perf-tf-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#1D1D1F] text-white transition-all cursor-pointer'
+            : 'perf-tf-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-[#86868B] hover:text-[#1D1D1F] transition-all cursor-pointer';
+    });
+    initStrategyPerformance();
+}
+
+function selectPerfStrategy(key) {
+    activePerfStrategy = key;
+    const sel = document.getElementById('perf-strategy-filter');
+    if (sel && sel.value !== key) sel.value = key;
+    initStrategyPerformance();
+}
+
+function openStrategyPlaybookFromPerf(key) {
+    switchTab('journal');
+    switchJournalSubTab('strategy');
+    if (typeof loadStrategyPlaybook === 'function') {
+        loadStrategyPlaybook(key);
+    }
+}
+
+function initStrategyPerformance() {
+    const mult = getPerfTimeframeMultiplier();
+    const scoped = activePerfStrategy === 'ALL'
+        ? strategyPerformanceData
+        : strategyPerformanceData.filter(s => s.key === activePerfStrategy);
+
+    const totalPnl = scoped.reduce((s, x) => s + x.pnl * mult, 0);
+    const totalTrades = Math.max(1, Math.round(scoped.reduce((s, x) => s + x.trades * mult, 0)));
+    const totalWins = Math.round(scoped.reduce((s, x) => s + x.wins * mult, 0));
+    const totalLosses = Math.max(0, totalTrades - totalWins);
+    const avgWr = (totalWins / totalTrades) * 100;
+    const avgSharpe = scoped.reduce((s, x) => s + x.sharpe, 0) / scoped.length;
+    const avgSortino = scoped.reduce((s, x) => s + x.sortino, 0) / scoped.length;
+    const avgPf = scoped.reduce((s, x) => s + x.pf, 0) / scoped.length;
+    const worstDd = Math.min(...scoped.map(x => x.maxDD));
+    const avgComp = scoped.reduce((s, x) => s + x.compliance, 0) / scoped.length;
+    const topStrat = [...scoped].sort((a, b) => b.pnl - a.pnl)[0];
+
+    const setTxt = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+    };
+
+    setTxt('perf-kpi-pnl', `+$${totalPnl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+    setTxt('perf-kpi-pnl-sub', activePerfStrategy === 'ALL' ? `Top: ${topStrat.trader} (+$${Math.round(topStrat.pnl * mult).toLocaleString()})` : `${topStrat.trader} • ${topStrat.pairTf}`);
+    setTxt('perf-kpi-wr', `${avgWr.toFixed(1)}%`);
+    setTxt('perf-kpi-wr-sub', `${totalWins} Wins / ${totalLosses} Losses`);
+    setTxt('perf-kpi-sharpe', avgSharpe.toFixed(2));
+    setTxt('perf-kpi-sharpe-sub', `Profit Factor ${avgPf.toFixed(2)} • Sortino ${avgSortino.toFixed(2)}`);
+    setTxt('perf-kpi-dd', `${worstDd.toFixed(1)}%`);
+    setTxt('perf-kpi-dd-sub', `${avgComp.toFixed(1)}% Rule Compliance`);
+
+    const tfLabel = activePerfTimeframe === 'ALL' ? 'All-Time' : `${activePerfTimeframe}`;
+    setTxt('perf-chart-title', activePerfStrategy === 'ALL' ? 'Cumulative Alpha Curve' : `${topStrat.name} — Equity Curve`);
+    setTxt('perf-chart-subtitle', `${tfLabel} verified bot execution growth curve`);
+    setTxt('perf-chart-badge', `+${((totalPnl / 10000) * 100).toFixed(1)}% ROI`);
+    setTxt('perf-table-count', `${scoped.length} ${scoped.length === 1 ? 'Strategy' : 'Strategies'}`);
+
+    // Leaderboard
+    const lb = document.getElementById('perf-leaderboard-list');
+    if (lb) {
+        lb.innerHTML = strategyPerformanceData.map((s, idx) => {
+            const isSelected = activePerfStrategy === s.key;
+            const scaledPnl = Math.round(s.pnl * mult);
+            return `
+                <button type="button" onclick="selectPerfStrategy('${isSelected ? 'ALL' : s.key}')" class="w-full text-left p-2.5 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${isSelected ? 'bg-emerald-50/70 border-emerald-300' : 'bg-slate-50/60 border-black/[0.04] hover:border-black/[0.12]'}">
+                    <div class="flex items-center space-x-2.5 min-w-0">
+                        <span class="w-6 h-6 rounded-full bg-[#1D1D1F] text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">${s.initials}</span>
+                        <div class="min-w-0">
+                            <span class="text-xs font-bold text-[#1D1D1F] block truncate">${idx + 1}. ${s.trader}</span>
+                            <span class="text-[10px] text-[#86868B] block truncate">${s.name}</span>
+                        </div>
+                    </div>
+                    <div class="text-right flex-shrink-0 pl-2">
+                        <span class="text-xs font-mono font-bold text-emerald-600 block">+$${scaledPnl.toLocaleString()}</span>
+                        <span class="text-[10px] font-mono text-[#86868B]">${s.winRate}% WR</span>
+                    </div>
+                </button>
+            `;
+        }).join('');
+    }
+
+    // Attribution Table
+    const tbody = document.getElementById('perf-strategy-tbody');
+    if (tbody) {
+        tbody.innerHTML = scoped.map(s => {
+            const scaledPnl = s.pnl * mult;
+            const scaledTrades = Math.max(1, Math.round(s.trades * mult));
+            return `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="py-3.5 px-5">
+                        <div class="flex items-center space-x-2.5">
+                            <span class="w-7 h-7 rounded-full bg-emerald-500/15 text-emerald-700 border border-emerald-500/25 text-[10px] font-bold flex items-center justify-center flex-shrink-0">${s.initials}</span>
+                            <div>
+                                <span class="font-bold text-[#1D1D1F] block">${s.name}</span>
+                                <span class="text-[10px] text-[#86868B]">${s.trader}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-3 font-mono text-[11px] text-[#6E6E73]">${s.pairTf}</td>
+                    <td class="py-3.5 px-3 font-mono font-semibold text-[#1D1D1F]">${scaledTrades}</td>
+                    <td class="py-3.5 px-3 font-mono font-semibold text-[#1D1D1F]">${s.winRate.toFixed(1)}%</td>
+                    <td class="py-3.5 px-3 font-mono font-semibold text-[#1D1D1F]">${s.pf.toFixed(2)}</td>
+                    <td class="py-3.5 px-3 font-mono font-bold text-emerald-600">${s.expectancyR}</td>
+                    <td class="py-3.5 px-3 font-mono font-semibold text-rose-600">${s.maxDD.toFixed(1)}%</td>
+                    <td class="py-3.5 px-3 font-mono font-semibold text-[#1D1D1F]">${s.sharpe.toFixed(2)}</td>
+                    <td class="py-3.5 px-3 font-mono font-bold text-emerald-600">+$${scaledPnl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td class="py-3.5 px-5 text-right whitespace-nowrap space-x-2">
+                        <button type="button" onclick="openStrategyPlaybookFromPerf('${s.key}')" class="px-2.5 py-1 rounded-lg border border-black/[0.08] text-[11px] font-semibold text-[#1D1D1F] hover:bg-slate-100 transition-colors cursor-pointer">Playbook</button>
+                        <button type="button" onclick="chatWithTrader('${s.key}')" class="px-2.5 py-1 rounded-lg bg-[#1D1D1F] text-white text-[11px] font-semibold hover:bg-emerald-600 transition-colors cursor-pointer">Chat</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // Draw Equity Curve
+    const points = activePerfStrategy === 'ALL'
+        ? strategyPerformanceData[0].curve.map((_, i) => strategyPerformanceData.reduce((sum, s) => sum + ((s.curve[Math.min(i, s.curve.length - 1)] || 0) * mult), 0))
+        : topStrat.curve.map(v => v * mult);
+    renderPerfEquityCanvas(points);
+}
+
+function renderPerfEquityCanvas(points) {
+    const canvas = document.getElementById('perf-equity-canvas');
+    if (!canvas || !points || points.length < 2) return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const width = Math.max(300, rect.width || 600);
+    const height = Math.max(200, rect.height || 240);
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, width, height);
+
+    const padL = 56, padR = 16, padT = 16, padB = 26;
+    const plotW = width - padL - padR;
+    const plotH = height - padT - padB;
+    const minVal = Math.min(...points, 0);
+    const maxVal = Math.max(...points, 100);
+    const range = Math.max(1, maxVal - minVal);
+
+    // Grid lines
+    ctx.strokeStyle = 'rgba(0,0,0,0.06)';
+    ctx.lineWidth = 1;
+    ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = '#86868B';
+    for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(width - padR, y);
+        ctx.stroke();
+        const val = maxVal - (range * i) / 4;
+        ctx.fillText(`+$${Math.round(val).toLocaleString()}`, 4, y + 3);
+    }
+
+    const coords = points.map((v, idx) => ({
+        x: padL + (idx / (points.length - 1)) * plotW,
+        y: padT + plotH - ((v - minVal) / range) * plotH
+    }));
+
+    // Gradient fill
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+    grad.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
+    grad.addColorStop(1, 'rgba(16, 185, 129, 0.00)');
+    ctx.beginPath();
+    ctx.moveTo(coords[0].x, padT + plotH);
+    coords.forEach(c => ctx.lineTo(c.x, c.y));
+    ctx.lineTo(coords[coords.length - 1].x, padT + plotH);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Line
+    ctx.beginPath();
+    coords.forEach((c, idx) => (idx === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y)));
+    ctx.strokeStyle = '#10B981';
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // End dot
+    const last = coords[coords.length - 1];
+    ctx.beginPath();
+    ctx.arc(last.x, last.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#10B981';
+    ctx.fill();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2;
+    ctx.stroke();
 }
 
