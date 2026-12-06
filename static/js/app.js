@@ -2987,9 +2987,9 @@ function initStrategyPerformance() {
     const totalWins = Math.round(scoped.reduce((s, x) => s + x.wins * mult, 0));
     const totalLosses = Math.max(0, totalTrades - totalWins);
     const avgWr = (totalWins / totalTrades) * 100;
-    const avgSharpe = scoped.reduce((s, x) => s + x.sharpe, 0) / scoped.length;
-    const avgSortino = scoped.reduce((s, x) => s + x.sortino, 0) / scoped.length;
     const avgPf = scoped.reduce((s, x) => s + x.pf, 0) / scoped.length;
+    const avgExpR = scoped.reduce((s, x) => s + (parseFloat(x.expectancyR) || 0), 0) / scoped.length;
+    const expPerTrade = totalPnl / totalTrades;
     const worstDd = Math.min(...scoped.map(x => x.maxDD));
     const avgComp = scoped.reduce((s, x) => s + x.compliance, 0) / scoped.length;
     const topStrat = [...scoped].sort((a, b) => b.pnl - a.pnl)[0];
@@ -3003,8 +3003,8 @@ function initStrategyPerformance() {
     setTxt('perf-kpi-pnl-sub', activePerfStrategy === 'ALL' ? `Top: ${topStrat.trader} (+$${Math.round(topStrat.pnl * mult).toLocaleString()})` : `${topStrat.trader} • ${topStrat.pairTf}`);
     setTxt('perf-kpi-wr', `${avgWr.toFixed(1)}%`);
     setTxt('perf-kpi-wr-sub', `${totalWins} Wins / ${totalLosses} Losses`);
-    setTxt('perf-kpi-sharpe', avgSharpe.toFixed(2));
-    setTxt('perf-kpi-sharpe-sub', `Profit Factor ${avgPf.toFixed(2)} • Sortino ${avgSortino.toFixed(2)}`);
+    setTxt('perf-kpi-pf', avgPf.toFixed(2));
+    setTxt('perf-kpi-pf-sub', `Avg +${avgExpR.toFixed(2)}R • +$${Math.round(expPerTrade).toLocaleString()}/trade`);
     setTxt('perf-kpi-dd', `${worstDd.toFixed(1)}%`);
     setTxt('perf-kpi-dd-sub', `${avgComp.toFixed(1)}% Rule Compliance`);
 
