@@ -701,6 +701,11 @@ function switchTab(tabId) {
             if (typeof initStrategyPerformance === 'function') initStrategyPerformance();
         }, 40);
     }
+    if (tabId === 'playbook') {
+        if (typeof loadStrategyPlaybook === 'function') {
+            loadStrategyPlaybook(document.getElementById('sj-strategy-select')?.value || 'london_sweep');
+        }
+    }
     if (tabId === 'profile') {
         const nameInput = document.getElementById('profile-name-input');
         const emailInput = document.getElementById('profile-email-input');
@@ -1468,6 +1473,9 @@ function handleUserMenuAction(action) {
         case 'journal':
             switchTab('journal');
             break;
+        case 'playbook':
+            switchTab('playbook');
+            break;
         case 'shelf':
             switchTab('library');
             break;
@@ -2230,43 +2238,15 @@ function switchCreatorTab(tab) {
 }
 
 function switchJournalSubTab(subTab) {
-    const strategyView = document.getElementById('journal-subview-strategy');
-    const accountView = document.getElementById('journal-subview-account');
-    const btnStrategy = document.getElementById('subtab-btn-strategy');
-    const btnAccount = document.getElementById('subtab-btn-account');
-    const acctSwitcher = document.getElementById('journal-account-switcher-wrap');
-
-    if (!strategyView || !accountView) return;
-
     if (subTab === 'strategy') {
-        strategyView.classList.remove('hidden');
-        accountView.classList.add('hidden');
-        if (acctSwitcher) acctSwitcher.classList.add('hidden');
-        closeJournalAccountMenu();
-
-        if (btnStrategy) {
-            btnStrategy.classList.add('active', 'border-[#1D1D1F]', 'text-[#1D1D1F]', 'font-bold');
-            btnStrategy.classList.remove('border-transparent', 'text-[#86868B]', 'font-semibold');
-        }
-        if (btnAccount) {
-            btnAccount.classList.remove('active', 'border-[#1D1D1F]', 'text-[#1D1D1F]', 'font-bold');
-            btnAccount.classList.add('border-transparent', 'text-[#86868B]', 'font-semibold');
-        }
-    } else {
-        strategyView.classList.add('hidden');
-        accountView.classList.remove('hidden');
-        if (acctSwitcher) acctSwitcher.classList.remove('hidden');
-        renderJournalAccountMenu();
-
-        if (btnAccount) {
-            btnAccount.classList.add('active', 'border-[#1D1D1F]', 'text-[#1D1D1F]', 'font-bold');
-            btnAccount.classList.remove('border-transparent', 'text-[#86868B]', 'font-semibold');
-        }
-        if (btnStrategy) {
-            btnStrategy.classList.remove('active', 'border-[#1D1D1F]', 'text-[#1D1D1F]', 'font-bold');
-            btnStrategy.classList.add('border-transparent', 'text-[#86868B]', 'font-semibold');
-        }
+        switchTab('playbook');
+        return;
     }
+    const accountView = document.getElementById('journal-subview-account');
+    const acctSwitcher = document.getElementById('journal-account-switcher-wrap');
+    if (accountView) accountView.classList.remove('hidden');
+    if (acctSwitcher) acctSwitcher.classList.remove('hidden');
+    renderJournalAccountMenu();
     if (window.lucide) lucide.createIcons();
 }
 
@@ -2969,8 +2949,7 @@ function selectPerfStrategy(key) {
 }
 
 function openStrategyPlaybookFromPerf(key) {
-    switchTab('journal');
-    switchJournalSubTab('strategy');
+    switchTab('playbook');
     if (typeof loadStrategyPlaybook === 'function') {
         loadStrategyPlaybook(key);
     }
