@@ -2923,21 +2923,19 @@ const strategyPerformanceData = [
 ];
 
 function getPerfTimeframeMultiplier() {
+    if (activePerfTimeframe === '1D') return 0.06;
     if (activePerfTimeframe === '7D') return 0.28;
+    if (activePerfTimeframe === '14D') return 0.52;
     if (activePerfTimeframe === '30D') return 1.0;
     if (activePerfTimeframe === '90D') return 2.65;
-    return 4.1;
+    if (activePerfTimeframe === '1Y') return 5.8;
+    return 7.4;
 }
 
 function setPerfTimeframe(tf) {
     activePerfTimeframe = tf;
-    ['7D', '30D', '90D', 'ALL'].forEach(t => {
-        const btn = document.getElementById(`perf-tf-${t}`);
-        if (!btn) return;
-        btn.className = t === tf
-            ? 'perf-tf-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#1D1D1F] text-white transition-all cursor-pointer'
-            : 'perf-tf-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-[#86868B] hover:text-[#1D1D1F] transition-all cursor-pointer';
-    });
+    const sel = document.getElementById('perf-timeframe-filter');
+    if (sel && sel.value !== tf) sel.value = tf;
     initStrategyPerformance();
 }
 
@@ -2987,7 +2985,8 @@ function initStrategyPerformance() {
     setTxt('perf-kpi-dd', `${worstDd.toFixed(1)}%`);
     setTxt('perf-kpi-dd-sub', `${avgComp.toFixed(1)}% Rule Compliance`);
 
-    const tfLabel = activePerfTimeframe === 'ALL' ? 'All-Time' : `${activePerfTimeframe}`;
+    const tfLabels = { '1D': '1-Day', '7D': '7-Day', '14D': '2-Week', '30D': '30-Day', '90D': '90-Day', '1Y': '1-Year', 'ALL': 'All-Time' };
+    const tfLabel = tfLabels[activePerfTimeframe] || activePerfTimeframe;
     setTxt('perf-chart-title', activePerfStrategy === 'ALL' ? 'Cumulative Alpha Curve' : `${topStrat.name} — Equity Curve`);
     setTxt('perf-chart-subtitle', `${tfLabel} verified bot execution growth curve`);
     setTxt('perf-chart-badge', `+${((totalPnl / 10000) * 100).toFixed(1)}% ROI`);
