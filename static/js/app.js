@@ -683,7 +683,7 @@ function switchTab(tabId) {
     const target = document.getElementById(`section-${tabId}`);
     if (target) {
         target.classList.remove('hidden');
-        if (tabId === 'studio') {
+        if (tabId === 'studio' || tabId === 'auth') {
             target.classList.add('flex');
         } else {
             target.classList.add('block');
@@ -713,10 +713,10 @@ function switchTab(tabId) {
         if (emailInput) emailInput.value = currentUser.email || 'alex@trader.com';
     }
 
-    // Manage Header Visibility: No header on homepage (Overview)
+    // Manage Header Visibility: No header on homepage (Overview) or Auth page
     const header = document.getElementById('main-header');
     if (header) {
-        if (tabId === 'overview') {
+        if (tabId === 'overview' || tabId === 'auth') {
             header.classList.add('hidden');
         } else {
             header.classList.remove('hidden');
@@ -1536,6 +1536,89 @@ function openAuthModal() {
 
 function closeAuthModal() {
     document.getElementById('modal-auth').classList.add('hidden');
+}
+
+let authPageMode = 'signin';
+
+function openAuthPage(mode = 'signin') {
+    setAuthPageMode(mode);
+    switchTab('auth');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setAuthPageMode(mode) {
+    authPageMode = mode === 'signup' ? 'signup' : 'signin';
+    const tabIn = document.getElementById('auth-tab-signin');
+    const tabUp = document.getElementById('auth-tab-signup');
+    const nameWrap = document.getElementById('auth-page-name-wrap');
+    const nameInput = document.getElementById('auth-page-name');
+    const titleEl = document.getElementById('auth-page-title');
+    const subEl = document.getElementById('auth-page-subtitle');
+    const submitBtn = document.getElementById('auth-page-submit');
+    const forgotBtn = document.getElementById('auth-forgot-btn');
+
+    if (authPageMode === 'signup') {
+        if (tabUp) tabUp.className = 'py-2 rounded-lg text-xs font-bold bg-white text-[#1D1D1F] shadow-xs transition-all cursor-pointer';
+        if (tabIn) tabIn.className = 'py-2 rounded-lg text-xs font-semibold text-[#86868B] hover:text-[#1D1D1F] transition-all cursor-pointer';
+        if (nameWrap) nameWrap.classList.remove('hidden');
+        if (nameInput) nameInput.setAttribute('required', 'true');
+        if (forgotBtn) forgotBtn.classList.add('hidden');
+        if (titleEl) titleEl.textContent = 'Create your account';
+        if (subEl) subEl.textContent = 'Start building, backtesting, and automating strategies on LitmusTrend.';
+        if (submitBtn) submitBtn.textContent = 'Create Account';
+    } else {
+        if (tabIn) tabIn.className = 'py-2 rounded-lg text-xs font-bold bg-white text-[#1D1D1F] shadow-xs transition-all cursor-pointer';
+        if (tabUp) tabUp.className = 'py-2 rounded-lg text-xs font-semibold text-[#86868B] hover:text-[#1D1D1F] transition-all cursor-pointer';
+        if (nameWrap) nameWrap.classList.add('hidden');
+        if (nameInput) nameInput.removeAttribute('required');
+        if (forgotBtn) forgotBtn.classList.remove('hidden');
+        if (titleEl) titleEl.textContent = 'Welcome back';
+        if (subEl) subEl.textContent = 'Sign in to access AI Studio, Your Time Machine, and live MT5 execution bridges.';
+        if (submitBtn) submitBtn.textContent = 'Sign In';
+    }
+    if (window.lucide) lucide.createIcons();
+}
+
+function toggleAuthPasswordVisibility() {
+    const input = document.getElementById('auth-page-password');
+    const icon = document.getElementById('auth-eye-icon');
+    if (!input) return;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    if (icon) {
+        icon.setAttribute('data-lucide', show ? 'eye-off' : 'eye');
+        if (window.lucide) lucide.createIcons();
+    }
+}
+
+function completeUserAuth(name, email, welcomeMsg) {
+    currentUser.name = name || 'Alex Trader';
+    currentUser.email = email || 'alex@trader.com';
+    localStorage.setItem('lt_user_name', currentUser.name);
+    localStorage.setItem('lt_user_email', currentUser.email);
+    const navName = document.getElementById('nav-user-name');
+    if (navName) navName.textContent = currentUser.name;
+    showToast(welcomeMsg || `Signed in as ${currentUser.name}`);
+    switchTab('studio');
+}
+
+function submitAuthPage(event) {
+    if (event) event.preventDefault();
+    const email = (document.getElementById('auth-page-email')?.value || '').trim();
+    const nameRaw = (document.getElementById('auth-page-name')?.value || '').trim();
+    if (!email) {
+        showToast('Please enter your email address.');
+        return;
+    }
+    const derivedName = nameRaw || email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) || 'Alex Trader';
+    const msg = authPageMode === 'signup'
+        ? `Account created! Welcome to LitmusTrend, ${derivedName}.`
+        : `Welcome back, ${derivedName}!`;
+    completeUserAuth(derivedName, email, msg);
+}
+
+function quickSocialAuth(provider) {
+    completeUserAuth('Alex Trader', 'alex@trader.com', `Signed in with ${provider}`);
 }
 
 async function loginUser() {

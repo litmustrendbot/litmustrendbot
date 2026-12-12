@@ -206,9 +206,9 @@
                     <span class="font-extrabold tracking-tight text-lg text-white font-sans">LITMUS<span class="text-white">TREND</span></span>
                 </div>
 
-                <!-- Top-Right Action: Hop In Button to Litmus Intelligence (LTi) -->
+                <!-- Top-Right Action: Hop In Button to Sign In / Sign Up -->
                 <div class="absolute top-6 right-6 sm:top-8 sm:right-12 z-30">
-                    <button onclick="switchTab('studio')" class="group px-6 py-2.5 rounded-full bg-white hover:bg-slate-100 text-black font-semibold text-sm tracking-wide shadow-[0_8px_30px_rgba(255,255,255,0.15)] transition-all duration-300 flex items-center space-x-2 cursor-pointer active:scale-95" title="Hop in to Litmus Intelligence (LTi)">
+                    <button onclick="openAuthPage('signin')" class="group px-6 py-2.5 rounded-full bg-white hover:bg-slate-100 text-black font-semibold text-sm tracking-wide shadow-[0_8px_30px_rgba(255,255,255,0.15)] transition-all duration-300 flex items-center space-x-2 cursor-pointer active:scale-95" title="Sign in or create an account">
                         <span>Hop in</span>
                         <i data-lucide="arrow-up-right" class="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
                     </button>
@@ -2776,6 +2776,107 @@
             </div>
         </section>
 
+        <!-- ======================================================== -->
+        <!-- FULL PAGE: SIGN IN / SIGN UP                             -->
+        <!-- ======================================================== -->
+        <section id="section-auth" class="tab-section hidden min-h-screen bg-[#F5F5F7] text-[#1D1D1F] flex flex-col justify-between px-4 sm:px-8 py-6">
+            <!-- Top Navigation -->
+            <div class="max-w-7xl w-full mx-auto flex items-center justify-between">
+                <button type="button" onclick="switchTab('overview')" class="flex items-center space-x-2.5 cursor-pointer group">
+                    <img src="/static/img/litmustrend-logo.png" alt="LitmusTrend Logo" class="w-8 h-8 object-contain group-hover:scale-105 transition-transform">
+                    <span class="font-extrabold tracking-tight text-lg text-[#1D1D1F] font-sans">LITMUS<span class="text-[#16A34A]">TREND</span></span>
+                </button>
+                <button type="button" onclick="switchTab('overview')" class="inline-flex items-center space-x-1.5 text-xs font-semibold text-[#6E6E73] hover:text-[#1D1D1F] transition-colors cursor-pointer">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span>Back to Home</span>
+                </button>
+            </div>
+
+            <!-- Centered Auth Card -->
+            <div class="w-full max-w-[440px] mx-auto my-8 bg-white border border-black/[0.06] rounded-[24px] p-7 sm:p-9 shadow-[0_12px_40px_rgba(0,0,0,0.06)]">
+                <!-- Mode Switcher -->
+                <div class="grid grid-cols-2 bg-[#F5F5F7] p-1 rounded-xl mb-6 border border-black/[0.04]">
+                    <button type="button" onclick="setAuthPageMode('signin')" id="auth-tab-signin" class="py-2 rounded-lg text-xs font-bold bg-white text-[#1D1D1F] shadow-xs transition-all cursor-pointer">
+                        Sign In
+                    </button>
+                    <button type="button" onclick="setAuthPageMode('signup')" id="auth-tab-signup" class="py-2 rounded-lg text-xs font-semibold text-[#86868B] hover:text-[#1D1D1F] transition-all cursor-pointer">
+                        Create Account
+                    </button>
+                </div>
+
+                <div class="mb-6">
+                    <h2 id="auth-page-title" class="text-2xl font-bold tracking-tight text-[#1D1D1F]">Welcome back</h2>
+                    <p id="auth-page-subtitle" class="text-xs text-[#6E6E73] mt-1 leading-relaxed">Sign in to access AI Studio, Your Time Machine, and live MT5 execution bridges.</p>
+                </div>
+
+                <form onsubmit="submitAuthPage(event)" class="space-y-4">
+                    <div id="auth-page-name-wrap" class="hidden">
+                        <label for="auth-page-name" class="block text-xs font-semibold text-[#1D1D1F] mb-1.5">Full Name</label>
+                        <input type="text" id="auth-page-name" placeholder="Alex Trader" class="w-full bg-[#F5F5F7] border border-black/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-[#1D1D1F] placeholder-[#86868B] focus:outline-none focus:bg-white focus:border-[#16A34A] transition-colors">
+                    </div>
+
+                    <div>
+                        <label for="auth-page-email" class="block text-xs font-semibold text-[#1D1D1F] mb-1.5">Email Address</label>
+                        <input type="email" id="auth-page-email" required placeholder="alex@trader.com" class="w-full bg-[#F5F5F7] border border-black/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-[#1D1D1F] placeholder-[#86868B] focus:outline-none focus:bg-white focus:border-[#16A34A] transition-colors">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="auth-page-password" class="block text-xs font-semibold text-[#1D1D1F]">Password</label>
+                            <button type="button" id="auth-forgot-btn" onclick="showToast('Password reset link sent to your email address.')" class="text-[11px] font-semibold text-[#16A34A] hover:underline cursor-pointer">Forgot password?</button>
+                        </div>
+                        <div class="relative">
+                            <input type="password" id="auth-page-password" required minlength="6" placeholder="••••••••" class="w-full bg-[#F5F5F7] border border-black/[0.08] rounded-xl pl-3.5 pr-10 py-2.5 text-sm text-[#1D1D1F] placeholder-[#86868B] focus:outline-none focus:bg-white focus:border-[#16A34A] transition-colors">
+                            <button type="button" onclick="toggleAuthPasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#86868B] hover:text-[#1D1D1F] cursor-pointer" title="Toggle password visibility">
+                                <i data-lucide="eye" id="auth-eye-icon" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="auth-page-submit" class="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-sm py-3 rounded-xl shadow-xs transition-all cursor-pointer active:scale-[0.99] mt-2">
+                        Sign In
+                    </button>
+                </form>
+
+                <!-- Divider -->
+                <div class="relative my-6">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-black/[0.08]"></div>
+                    </div>
+                    <div class="relative flex justify-center text-[11px]">
+                        <span class="px-3 bg-white text-[#86868B] font-medium">or continue with</span>
+                    </div>
+                </div>
+
+                <!-- Social Quick Auth -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" onclick="quickSocialAuth('Google')" class="flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl border border-black/[0.10] bg-white hover:bg-[#F5F5F7] text-xs font-semibold text-[#1D1D1F] transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                        </svg>
+                        <span>Google</span>
+                    </button>
+                    <button type="button" onclick="quickSocialAuth('Apple')" class="flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl border border-black/[0.10] bg-white hover:bg-[#F5F5F7] text-xs font-semibold text-[#1D1D1F] transition-colors cursor-pointer">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/>
+                        </svg>
+                        <span>Apple</span>
+                    </button>
+                </div>
+
+                <p class="text-[11px] text-[#86868B] text-center mt-6 leading-relaxed">
+                    Encrypted MT5 Cloud Vault &bull; Institutional-grade security
+                </p>
+            </div>
+
+            <div class="text-center text-[11px] text-[#86868B]">
+                &copy; 2026 LitmusTrend. All rights reserved.
+            </div>
+        </section>
+
     </main>
 
     <!-- ======================================================== -->
@@ -3122,7 +3223,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/static/js/app.js?v=4.7"></script>
+    <script src="/static/js/app.js?v=4.8"></script>
     <script>
         lucide.createIcons();
     </script>
