@@ -1558,8 +1558,8 @@ function setAuthPageMode(mode) {
     const forgotBtn = document.getElementById('auth-forgot-btn');
 
     if (authPageMode === 'signup') {
-        if (tabUp) tabUp.className = 'py-2 rounded-lg text-xs font-bold bg-white text-[#1D1D1F] shadow-xs transition-all cursor-pointer';
-        if (tabIn) tabIn.className = 'py-2 rounded-lg text-xs font-semibold text-[#86868B] hover:text-[#1D1D1F] transition-all cursor-pointer';
+        if (tabUp) tabUp.className = 'py-2 rounded-lg text-xs font-bold bg-white text-black shadow-sm transition-all cursor-pointer';
+        if (tabIn) tabIn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all cursor-pointer';
         if (nameWrap) nameWrap.classList.remove('hidden');
         if (nameInput) nameInput.setAttribute('required', 'true');
         if (forgotBtn) forgotBtn.classList.add('hidden');
@@ -1567,8 +1567,8 @@ function setAuthPageMode(mode) {
         if (subEl) subEl.textContent = 'Start building, backtesting, and automating strategies on LitmusTrend.';
         if (submitBtn) submitBtn.textContent = 'Create Account';
     } else {
-        if (tabIn) tabIn.className = 'py-2 rounded-lg text-xs font-bold bg-white text-[#1D1D1F] shadow-xs transition-all cursor-pointer';
-        if (tabUp) tabUp.className = 'py-2 rounded-lg text-xs font-semibold text-[#86868B] hover:text-[#1D1D1F] transition-all cursor-pointer';
+        if (tabIn) tabIn.className = 'py-2 rounded-lg text-xs font-bold bg-white text-black shadow-sm transition-all cursor-pointer';
+        if (tabUp) tabUp.className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all cursor-pointer';
         if (nameWrap) nameWrap.classList.add('hidden');
         if (nameInput) nameInput.removeAttribute('required');
         if (forgotBtn) forgotBtn.classList.remove('hidden');
