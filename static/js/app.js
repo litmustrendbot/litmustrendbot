@@ -3707,6 +3707,9 @@ function renderAvatarHub() {
     setDossier('avatar-dossier-dislikes', av.dislikes || 'Loud parties, rushing, chaos');
     const toastEl = document.getElementById('avatar-celebration-toast');
     if (toastEl) toastEl.classList.add('hidden');
+    const editForm = document.getElementById('avatar-inline-edit-form');
+    if (editForm) editForm.classList.add('hidden');
+    updateChooseEditButton(av);
 
     // Roster grid
     const grid = document.getElementById('avatar-roster-grid');
@@ -3744,6 +3747,81 @@ function selectStrategyAvatar(key) {
     renderHeaderActiveAvatar();
     renderStudioAvatarsList();
     renderAvatarHub();
+}
+
+let chosenPmKeys = JSON.parse(localStorage.getItem('lt_chosen_pm_keys') || '["london_sweep"]');
+
+function updateChooseEditButton(av) {
+    const btn = document.getElementById('btn-pm-choose-edit');
+    const icon = document.getElementById('icon-pm-choose-edit');
+    if (!btn || !icon || !av) return;
+    const isChosen = chosenPmKeys.includes(av.key);
+    if (isChosen) {
+        icon.setAttribute('data-lucide', 'pencil');
+        btn.title = 'Chosen — Click to edit Name, Nickname & Strategy';
+        btn.className = 'w-7 h-7 rounded-full border border-emerald-500 bg-emerald-50 text-emerald-700 flex items-center justify-center transition-all cursor-pointer shrink-0';
+    } else {
+        icon.setAttribute('data-lucide', 'plus');
+        btn.title = 'Choose this Portfolio Manager';
+        btn.className = 'w-7 h-7 rounded-full border border-black/[0.15] hover:border-[#1D1D1F] bg-black/[0.03] hover:bg-black/[0.07] text-[#1D1D1F] flex items-center justify-center transition-all cursor-pointer shrink-0';
+    }
+    if (window.lucide) lucide.createIcons();
+}
+
+function handlePmChooseOrEdit() {
+    const av = getActiveStrategyAvatar();
+    if (!av) return;
+    if (!chosenPmKeys.includes(av.key)) {
+        chosenPmKeys.push(av.key);
+        localStorage.setItem('lt_chosen_pm_keys', JSON.stringify(chosenPmKeys));
+        activeStrategyAvatarKey = av.key;
+        persistStrategyAvatars();
+        renderHeaderActiveAvatar();
+        renderStudioAvatarsList();
+        renderPmPillDropdown();
+        updateChooseEditButton(av);
+        showToast(`${av.name} chosen! Click the pencil icon anytime to edit.`);
+        return;
+    }
+    const form = document.getElementById('avatar-inline-edit-form');
+    if (!form) return;
+    const willOpen = form.classList.contains('hidden');
+    if (willOpen) {
+        document.getElementById('edit-pm-name').value = av.name || '';
+        document.getElementById('edit-pm-nickname').value = av.role || '';
+        document.getElementById('edit-pm-strategy').value = av.strategy || '';
+        form.classList.remove('hidden');
+        document.getElementById('edit-pm-name').focus();
+    } else {
+        form.classList.add('hidden');
+    }
+}
+
+function cancelInlinePmEdits() {
+    const form = document.getElementById('avatar-inline-edit-form');
+    if (form) form.classList.add('hidden');
+}
+
+function saveInlinePmEdits(event) {
+    if (event) event.preventDefault();
+    const av = getActiveStrategyAvatar();
+    if (!av) return;
+    const newName = (document.getElementById('edit-pm-name')?.value || '').trim();
+    const newNick = (document.getElementById('edit-pm-nickname')?.value || '').trim();
+    const newStrat = (document.getElementById('edit-pm-strategy')?.value || '').trim();
+    if (newName) {
+        av.name = newName;
+        av.initials = newName.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || av.initials;
+    }
+    if (newNick) av.role = newNick;
+    if (newStrat) av.strategy = newStrat;
+    persistStrategyAvatars();
+    cancelInlinePmEdits();
+    renderHeaderActiveAvatar();
+    renderStudioAvatarsList();
+    renderPmPillDropdown();
+    renderAvatarHub();
+    showToast(`Updated ${av.name}`);
 }
 
 function cyclePortfolioManager(dir) {
