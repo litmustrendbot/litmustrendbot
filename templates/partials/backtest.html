@@ -1,0 +1,190 @@
+        <!-- TAB 2: YOUR TIME MACHINE BACKTESTER -->
+        <section id="section-backtest" class="tab-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            
+            <!-- Backtester Header -->
+            <div class="mb-4">
+                <h2 class="text-2xl font-bold tracking-tight text-[#1D1D1F]">
+                    Your Time Machine
+                </h2>
+            </div>
+
+            <!-- Apple-Grade Unified Segmented Control Bar (Zero Inner Pills, Strictly One Line) -->
+            <div class="w-full bg-white border border-black/[0.06] rounded-[18px] px-5 py-3 shadow-[0_2px_12px_rgba(0,0,0,0.03)] mb-6 flex items-center justify-between gap-4 overflow-x-auto">
+                <div class="flex items-center divide-x divide-black/[0.08] shrink-0">
+                    
+                    <!-- 1. Account Size -->
+                    <div class="pr-5 flex flex-col justify-center shrink-0" title="Account Starting Balance ($) - Type any custom amount">
+                        <span class="text-[10px] font-medium text-[#86868B] uppercase tracking-wider leading-none mb-1">Capital</span>
+                        <div class="flex items-baseline">
+                            <span class="text-sm font-semibold text-[#1D1D1F] mr-0.5">$</span>
+                            <input type="number" id="bt-account-size" value="10000" min="100" max="100000000" step="1000" list="account-presets" onkeydown="if(event.key==='Enter') executeBacktest()" onchange="executeBacktest()" class="w-20 sm:w-24 bg-transparent text-sm font-semibold font-mono text-[#1D1D1F] focus:outline-none" placeholder="10000">
+                        </div>
+                        <datalist id="account-presets">
+                            <option value="5000">$5,000</option>
+                            <option value="10000">$10,000</option>
+                            <option value="25000">$25,000</option>
+                            <option value="50000">$50,000</option>
+                            <option value="100000">$100,000</option>
+                            <option value="200000">$200,000</option>
+                        </datalist>
+                    </div>
+
+                    <!-- 2. Account Risk % -->
+                    <div class="px-5 flex flex-col justify-center shrink-0" title="Risk Percentage per Trade (%) - Type any custom percentage">
+                        <span class="text-[10px] font-medium text-[#86868B] uppercase tracking-wider leading-none mb-1">Risk</span>
+                        <div class="flex items-baseline">
+                            <input type="number" id="bt-risk-pct" value="1.0" min="0.01" max="100" step="0.25" list="risk-presets" onkeydown="if(event.key==='Enter') executeBacktest()" onchange="executeBacktest()" class="w-16 sm:w-20 bg-transparent text-sm font-semibold font-mono text-[#1D1D1F] focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" placeholder="1.0">
+                            <span class="text-xs font-semibold text-[#86868B]">%</span>
+                        </div>
+                        <datalist id="risk-presets">
+                            <option value="0.5">0.5%</option>
+                            <option value="1.0">1.0%</option>
+                            <option value="1.5">1.5%</option>
+                            <option value="2.0">2.0%</option>
+                            <option value="3.0">3.0%</option>
+                            <option value="5.0">5.0%</option>
+                        </datalist>
+                    </div>
+
+                    <!-- 3. Strategy Selection -->
+                    <div class="px-5 flex flex-col justify-center shrink-0" title="Select Strategy for Backtest">
+                        <span class="text-[10px] font-medium text-[#86868B] uppercase tracking-wider leading-none mb-1">Strategy</span>
+                        <select id="bt-strategy" onchange="onBacktestStrategyChange()" class="bg-transparent text-sm font-semibold text-[#1D1D1F] focus:outline-none cursor-pointer -ml-0.5">
+                            <option value="london_sweep" data-pair="EURUSD" selected>London Liquidity Sweep (15m)</option>
+                            <option value="asian_breakout" data-pair="GBPUSD">Asian Range Breakout (5m)</option>
+                            <option value="ema_retest" data-pair="USDJPY">50 EMA Trend Retest (1h)</option>
+                            <option value="gold_breakout" data-pair="XAUUSD">Gold XAU/USD Breakout (15m)</option>
+                            <option value="custom_ai" data-pair="EURUSD">Active LTi Strategy (Compiled)</option>
+                        </select>
+                    </div>
+
+                    <!-- 4. Instrument / Pair -->
+                    <div class="pl-5 flex flex-col justify-center shrink-0" title="Instrument / Asset Pair">
+                        <span class="text-[10px] font-medium text-[#86868B] uppercase tracking-wider leading-none mb-1">Pair</span>
+                        <select id="bt-pair" onchange="executeBacktest()" class="bg-transparent text-sm font-semibold text-[#1D1D1F] focus:outline-none cursor-pointer -ml-0.5">
+                            <optgroup label="Precious Metals">
+                                <option value="XAUUSD">XAUUSD (Gold)</option>
+                                <option value="XAGUSD">XAGUSD (Silver)</option>
+                                <option value="XPTUSD">XPTUSD (Platinum)</option>
+                                <option value="XPDUSD">XPDUSD (Palladium)</option>
+                            </optgroup>
+                            <optgroup label="Cryptocurrency">
+                                <option value="BTCUSD">BTCUSD (Bitcoin)</option>
+                                <option value="ETHUSD">ETHUSD (Ethereum)</option>
+                                <option value="SOLUSD">SOLUSD (Solana)</option>
+                                <option value="XRPUSD">XRPUSD (Ripple)</option>
+                                <option value="BNBUSD">BNBUSD (Binance)</option>
+                                <option value="DOGEUSD">DOGEUSD (Dogecoin)</option>
+                                <option value="ADAUSD">ADAUSD (Cardano)</option>
+                            </optgroup>
+                            <optgroup label="Forex Majors">
+                                <option value="EURUSD" selected>EURUSD</option>
+                                <option value="GBPUSD">GBPUSD</option>
+                                <option value="USDJPY">USDJPY</option>
+                                <option value="USDCHF">USDCHF</option>
+                                <option value="AUDUSD">AUDUSD</option>
+                                <option value="USDCAD">USDCAD</option>
+                                <option value="NZDUSD">NZDUSD</option>
+                            </optgroup>
+                            <optgroup label="Forex Crosses">
+                                <option value="EURGBP">EURGBP</option>
+                                <option value="EURJPY">EURJPY</option>
+                                <option value="GBPJPY">GBPJPY</option>
+                                <option value="AUDJPY">AUDJPY</option>
+                                <option value="CADJPY">CADJPY</option>
+                                <option value="EURAUD">EURAUD</option>
+                                <option value="GBPAUD">GBPAUD</option>
+                            </optgroup>
+                            <optgroup label="Indices">
+                                <option value="US30">US30 (Dow Jones)</option>
+                                <option value="NAS100">NAS100 (Nasdaq)</option>
+                                <option value="SPX500">SPX500 (S&P 500)</option>
+                                <option value="GER40">GER40 (DAX)</option>
+                                <option value="UK100">UK100 (FTSE)</option>
+                            </optgroup>
+                            <optgroup label="Commodities & Energies">
+                                <option value="USOIL">USOIL (WTI Crude)</option>
+                                <option value="UKOIL">UKOIL (Brent Crude)</option>
+                                <option value="NGAS">NGAS (Natural Gas)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- 5. Run Simulation Button -->
+                <button onclick="executeBacktest()" id="btn-run-bt" class="bg-[#16A34A] hover:bg-[#15803D] text-white px-5 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-1.5 shadow-sm hover:shadow transition-all cursor-pointer active:scale-95 shrink-0 whitespace-nowrap">
+                    <i data-lucide="play" class="w-3.5 h-3.5 fill-current" id="bt-play-icon"></i>
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5 hidden animate-spin" id="bt-spinner"></i>
+                    <span>Run Simulation</span>
+                </button>
+            </div>
+
+            <!-- Metric Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+                <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm">
+                    <span class="text-[11px] font-medium text-slate-500 block mb-1">Net ROI</span>
+                    <span id="m-net-roi" class="text-xl sm:text-2xl font-extrabold text-emerald-600 font-mono tracking-tight">+142.8%</span>
+                </div>
+                <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm">
+                    <span class="text-[11px] font-medium text-slate-500 block mb-1">Win Rate</span>
+                    <span id="m-win-rate" class="text-xl sm:text-2xl font-extrabold text-[#1D1D1F] font-mono tracking-tight">68.4%</span>
+                </div>
+                <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm">
+                    <span class="text-[11px] font-medium text-slate-500 block mb-1">Profit Factor</span>
+                    <span id="m-profit-factor" class="text-xl sm:text-2xl font-extrabold text-slate-900 font-mono tracking-tight">2.48</span>
+                </div>
+                <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm">
+                    <span class="text-[11px] font-medium text-slate-500 block mb-1">Max Drawdown</span>
+                    <span id="m-drawdown" class="text-xl sm:text-2xl font-extrabold text-rose-600 font-mono tracking-tight">7.2%</span>
+                </div>
+                <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm">
+                    <span class="text-[11px] font-medium text-slate-500 block mb-1">Sharpe Ratio</span>
+                    <span id="m-sharpe" class="text-xl sm:text-2xl font-extrabold text-slate-900 font-mono tracking-tight">2.51</span>
+                </div>
+                <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm">
+                    <span class="text-[11px] font-medium text-slate-500 block mb-1">Total Trades</span>
+                    <span id="m-trades-count" class="text-xl sm:text-2xl font-extrabold text-[#1D1D1F] font-mono tracking-tight">178</span>
+                </div>
+            </div>
+
+            <!-- Equity Growth Curve -->
+            <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-sm font-bold text-[#1D1D1F] tracking-tight">Compounded Equity Growth Curve</h3>
+                        <p class="text-xs text-slate-500">Starting Capital: <span id="starting-equity-label" class="font-mono text-slate-800 font-bold">$10,000.00</span>&nbsp;&nbsp;&nbsp;Final Equity: <span id="final-equity-label" class="font-mono text-emerald-600 font-bold">$24,280.00</span></p>
+                    </div>
+                </div>
+                <div class="relative w-full h-[280px]">
+                    <svg id="equity-svg" class="w-full h-full"></svg>
+                </div>
+            </div>
+
+            <!-- Trade Execution Log -->
+            <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm overflow-hidden">
+                <h3 class="text-sm font-bold text-[#1D1D1F] mb-3">Recent Trade Execution Log</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs font-mono">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-500">
+                                <th class="pb-2 font-medium">Trade ID</th>
+                                <th class="pb-2 font-medium">Date</th>
+                                <th class="pb-2 font-medium">Pair</th>
+                                <th class="pb-2 font-medium">Type</th>
+                                <th class="pb-2 font-medium">Lot</th>
+                                <th class="pb-2 font-medium">Entry</th>
+                                <th class="pb-2 font-medium">Net PnL</th>
+                                <th class="pb-2 font-medium">Result</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trade-log-body" class="divide-y divide-slate-100 text-slate-700">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ======================================================== -->

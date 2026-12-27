@@ -1,0 +1,144 @@
+    <!-- Top Navigation Bar (Hidden on Homepage, active in Studio/Backtest/MT5/Marketplace) -->
+    <header id="main-header" class="sticky top-0 z-50 backdrop-blur-2xl bg-[#090B10]/95 border-b border-white/[0.08] transition-all hidden shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            
+            <!-- Brand Logo: LitmusTrend -->
+            <div class="flex items-center space-x-3 cursor-pointer group" onclick="switchTab('overview')">
+                <img src="/static/img/litmustrend-logo.png" alt="LitmusTrend Logo" class="w-8 h-8 object-contain group-hover:scale-105 transition-transform">
+                <div>
+                    <span class="font-extrabold tracking-tight text-lg text-white font-sans">LITMUS<span class="text-white">TREND</span></span>
+                </div>
+            </div>
+
+            <!-- Nav Tabs Switcher (Minimalist: Icons when inactive, Text when active) -->
+            <nav class="hidden md:flex items-center space-x-7 text-xs font-medium">
+                <button onclick="switchTab('overview')" id="tab-btn-overview" title="Home" class="nav-tab-btn py-1.5 text-slate-400 hover:text-white transition-all flex items-center cursor-pointer">
+                    <i data-lucide="home" class="nav-tab-icon w-4 h-4"></i>
+                    <span class="nav-tab-label">Home</span>
+                </button>
+                <button onclick="switchTab('studio')" id="tab-btn-studio" title="AI Studio" class="nav-tab-btn active py-1.5 text-white font-semibold transition-all flex items-center cursor-pointer">
+                    <svg class="nav-tab-icon w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10 4L4 9.5L10 14V20" />
+                        <path d="M14 4L20 9.5L14 14V20" />
+                    </svg>
+                    <span class="nav-tab-label">AI Studio</span>
+                </button>
+                <button onclick="switchTab('backtest')" id="tab-btn-backtest" title="Backtester" class="nav-tab-btn py-1.5 text-slate-400 hover:text-white transition-all flex items-center cursor-pointer">
+                    <i data-lucide="line-chart" class="nav-tab-icon w-4 h-4"></i>
+                    <span class="nav-tab-label">Backtester</span>
+                </button>
+                <button onclick="switchTab('broker')" id="tab-btn-broker" title="Live Trades" class="nav-tab-btn py-1.5 text-slate-400 hover:text-white transition-all flex items-center cursor-pointer">
+                    <i data-lucide="activity" class="nav-tab-icon w-4 h-4"></i>
+                    <span class="nav-tab-label">Live Trades</span>
+                </button>
+                <button onclick="switchTab('marketplace')" id="tab-btn-marketplace" title="Marketplace" class="nav-tab-btn py-1.5 text-slate-400 hover:text-white transition-all flex items-center cursor-pointer">
+                    <i data-lucide="store" class="nav-tab-icon w-4 h-4"></i>
+                    <span class="nav-tab-label">Marketplace</span>
+                </button>
+                <button onclick="switchTab('performance')" id="tab-btn-performance" title="Strategy Performance" class="nav-tab-btn py-1.5 text-slate-400 hover:text-white transition-all flex items-center cursor-pointer">
+                    <i data-lucide="bar-chart-3" class="nav-tab-icon w-4 h-4"></i>
+                    <span class="nav-tab-label">Strategy Performance</span>
+                </button>
+            </nav>
+
+            <!-- User Account & Trader Notifications Bar -->
+            <div class="flex items-center space-x-4">
+                <!-- Trader Notifications Bell -->
+                <div class="relative" id="trader-notif-wrapper">
+                    <button onclick="toggleTraderNotifications(event)" id="btn-trader-notifications" class="relative p-1.5 text-slate-400 hover:text-white transition-colors cursor-pointer" title="Trader Avatar Notifications">
+                        <i data-lucide="bell" class="w-4 h-4"></i>
+                        <span id="notif-unread-dot" class="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-400"></span>
+                    </button>
+
+                    <!-- Notifications Dropdown -->
+                    <div id="trader-notifications-dropdown" style="background-color: rgba(9, 11, 16, 0.92); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);" class="hidden absolute right-0 mt-2 w-80 border border-white/15 shadow-[0_16px_45px_rgba(0,0,0,0.85)] z-50 text-xs text-slate-200">
+                        <div class="px-3.5 py-2.5 border-b border-white/[0.08] flex items-center justify-between">
+                            <span class="font-semibold text-white">Trader Alerts</span>
+                            <button onclick="markAllNotificationsRead()" class="text-[10px] text-emerald-400 hover:text-emerald-300 cursor-pointer">Mark read</button>
+                        </div>
+                        <div id="trader-notifications-list" class="max-h-72 overflow-y-auto divide-y divide-white/[0.06]">
+                            <div onclick="chatWithTrader('london_sweep')" class="p-3 hover:bg-white/[0.05] cursor-pointer transition-colors">
+                                <div class="flex items-center justify-between mb-1">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-[9px] font-bold">MV</span>
+                                        <span class="font-semibold text-white">Marcus Vance</span>
+                                    </div>
+                                    <span class="text-[10px] text-slate-500 font-mono">2m ago</span>
+                                </div>
+                                <p class="text-[11px] text-slate-300 leading-snug">Entered BUY 1.50 EURUSD @ 1.08420 after Asian high sweep. SL locked at 1.08250.</p>
+                            </div>
+                            <div onclick="chatWithTrader('gold_break')" class="p-3 hover:bg-white/[0.05] cursor-pointer transition-colors">
+                                <div class="flex items-center justify-between mb-1">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-[9px] font-bold">VK</span>
+                                        <span class="font-semibold text-white">Viktor Kael</span>
+                                    </div>
+                                    <span class="text-[10px] text-slate-500 font-mono">9m ago</span>
+                                </div>
+                                <p class="text-[11px] text-slate-300 leading-snug">Gold XAU/USD hit +$984.00 (+123 pips). Moving SL to protect profits.</p>
+                            </div>
+                            <div onclick="chatWithTrader('asian_sweep')" class="p-3 hover:bg-white/[0.05] cursor-pointer transition-colors">
+                                <div class="flex items-center justify-between mb-1">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-5 h-5 rounded-full bg-white/10 text-slate-200 border border-white/15 flex items-center justify-center text-[9px] font-bold">KS</span>
+                                        <span class="font-semibold text-white">Kenji Sato</span>
+                                    </div>
+                                    <span class="text-[10px] text-slate-500 font-mono">24m ago</span>
+                                </div>
+                                <p class="text-[11px] text-slate-300 leading-snug">Monitoring GBPUSD compression for Frankfurt open breakout.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative" id="user-dropdown-wrapper">
+                    <button onclick="toggleUserDropdown(event)" id="btn-auth-user" class="flex items-center space-x-2 px-2 py-1.5 text-xs font-semibold text-slate-200 hover:text-white transition-colors cursor-pointer">
+                        <i data-lucide="user" class="w-3.5 h-3.5 text-slate-300"></i>
+                        <span id="nav-user-name">Alex Trader</span>
+                        <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
+                    </button>
+
+                    <!-- User Account Dropdown Menu -->
+                    <div id="user-profile-dropdown" style="background-color: rgba(9, 11, 16, 0.82); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);" class="hidden absolute right-0 mt-1.5 w-40 rounded-none border border-white/15 shadow-[0_16px_40px_rgba(0,0,0,0.85)] py-1 z-50 text-[11px] font-medium text-slate-200 tracking-wide">
+                        <button onclick="handleUserMenuAction('profile')" class="w-full px-3 py-1.5 text-left flex items-center space-x-2 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer">
+                            <i data-lucide="user" class="w-3 h-3 text-slate-400"></i>
+                            <span>Profile</span>
+                        </button>
+                        <button onclick="handleUserMenuAction('accounts')" class="w-full px-3 py-1.5 text-left flex items-center space-x-2 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer">
+                            <i data-lucide="layers" class="w-3 h-3 text-slate-400"></i>
+                            <span>Accounts</span>
+                        </button>
+                        <button onclick="handleUserMenuAction('journal')" class="w-full px-3 py-1.5 text-left flex items-center space-x-2 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer">
+                            <i data-lucide="book-open" class="w-3 h-3 text-slate-400"></i>
+                            <span>Journal</span>
+                        </button>
+                        <button onclick="handleUserMenuAction('playbook')" class="w-full px-3 py-1.5 text-left flex items-center space-x-2 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer">
+                            <i data-lucide="file-text" class="w-3 h-3 text-slate-400"></i>
+                            <span>Playbook</span>
+                        </button>
+                        <button onclick="handleUserMenuAction('shelf')" class="w-full px-3 py-1.5 text-left flex items-center space-x-2 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer">
+                            <i data-lucide="library" class="w-3 h-3 text-slate-400"></i>
+                            <span>Library</span>
+                        </button>
+                        <button onclick="handleUserMenuAction('avatars')" class="w-full px-3 py-1.5 text-left flex items-center space-x-2 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer">
+                            <i data-lucide="sparkles" class="w-3 h-3 text-emerald-400"></i>
+                            <span>Alpha Desk</span>
+                        </button>
+                        <div class="border-t border-white/[0.08] my-1"></div>
+                        <button onclick="handleUserMenuAction('logout')" class="w-full px-3 py-1.5 text-left flex items-center space-x-2 text-rose-400 hover:bg-rose-500/15 hover:text-rose-300 transition-colors cursor-pointer">
+                            <i data-lucide="log-out" class="w-3 h-3"></i>
+                            <span>Log Out</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Portfolio Manager (Circle Image Only) -->
+                <button type="button" onclick="switchTab('avatars')" id="header-active-avatar-widget" class="flex items-center justify-center rounded-full transition-transform hover:scale-105 cursor-pointer" title="Marcus Vance — Open Alpha Desk">
+                    <div id="header-avatar-ring" class="w-9 h-9 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 to-teal-300 shadow-[0_0_14px_rgba(16,185,129,0.45)] transition-all">
+                        <img id="header-avatar-img" src="/static/img/avatars/marcus_vance.svg" alt="Active Strategy Manager" class="w-full h-full rounded-full object-cover bg-[#07080A] transition-all">
+                    </div>
+                </button>
+            </div>
+
+        </div>
+    </header>

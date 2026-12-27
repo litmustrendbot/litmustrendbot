@@ -1,0 +1,416 @@
+    <!-- MODALS: JOURNAL ENTRY, DEPLOY TO MT5, AUTH               -->
+    <!-- ======================================================== -->
+
+    <!-- New Journal Entry Modal (Institutional Apple Style) -->
+    <div id="modal-new-journal-entry" class="fixed inset-0 z-50 backdrop-blur-md bg-black/40 hidden items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative text-[#1D1D1F] max-h-[90vh] overflow-y-auto">
+            <button onclick="closeNewJournalModal()" class="absolute top-4 right-4 text-slate-400 hover:text-black cursor-pointer p-1">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center space-x-2.5 mb-2">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center">
+                    <i data-lucide="book-open" class="w-5 h-5 text-emerald-600"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-[#1D1D1F]">Log New Journal Entry</h3>
+                    <p class="text-xs text-[#6E6E73]">Record strategy rule adherence, trade execution, and reflections.</p>
+                </div>
+            </div>
+
+            <form onsubmit="submitJournalEntry(event)" class="space-y-4 text-xs mt-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-700 font-semibold mb-1">Journal Category</label>
+                        <select id="nje-category" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 font-semibold focus:outline-none focus:border-emerald-500">
+                            <option value="strategy">Strategy Journal (Execution Rules)</option>
+                            <option value="account">Account Journal (Macro & Psychology)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-semibold mb-1">Associated Strategy</label>
+                        <select id="nje-strategy" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 font-semibold focus:outline-none focus:border-emerald-500">
+                            <option value="London Liquidity Sweep">London Liquidity Sweep</option>
+                            <option value="Gold XAU/USD Breakout">Gold XAU/USD Breakout</option>
+                            <option value="Asian Range Breakout">Asian Range Breakout</option>
+                            <option value="50 EMA Trend Retest">50 EMA Trend Retest</option>
+                            <option value="Active LTi Strategy">Active LTi Strategy</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-slate-700 font-semibold mb-1">Instrument</label>
+                        <input type="text" id="nje-instrument" value="EURUSD" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 font-mono font-bold focus:outline-none focus:border-emerald-500" placeholder="e.g. EURUSD">
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-semibold mb-1">Outcome</label>
+                        <select id="nje-result" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 font-semibold focus:outline-none focus:border-emerald-500">
+                            <option value="win">WIN</option>
+                            <option value="loss">LOSS</option>
+                            <option value="be">BREAKEVEN</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-semibold mb-1">Realized P&amp;L ($)</label>
+                        <input type="text" id="nje-pnl" value="+$420.00" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 font-mono font-bold focus:outline-none focus:border-emerald-500" placeholder="+$420.00">
+                    </div>
+                </div>
+
+                <!-- Rule Compliance Checklist -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+                    <span class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Execution Rule Verification Checklist</span>
+                    <label class="flex items-center space-x-2 text-slate-700 cursor-pointer">
+                        <input type="checkbox" checked class="rounded text-emerald-600 focus:ring-0">
+                        <span>High/Low liquidity sweep confirmed before market order</span>
+                    </label>
+                    <label class="flex items-center space-x-2 text-slate-700 cursor-pointer">
+                        <input type="checkbox" checked class="rounded text-emerald-600 focus:ring-0">
+                        <span>Entry only within specified session window (London / NY)</span>
+                    </label>
+                    <label class="flex items-center space-x-2 text-slate-700 cursor-pointer">
+                        <input type="checkbox" checked class="rounded text-emerald-600 focus:ring-0">
+                        <span>Stop loss placed at invalidation level (No moving SL)</span>
+                    </label>
+                    <label class="flex items-center space-x-2 text-slate-700 cursor-pointer">
+                        <input type="checkbox" checked class="rounded text-emerald-600 focus:ring-0">
+                        <span>Risk strictly limited to predefined account allocation</span>
+                    </label>
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 font-semibold mb-1">Strategy Thesis &amp; Trader Reflection</label>
+                    <textarea id="nje-notes" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 font-sans focus:outline-none focus:border-emerald-500" placeholder="Describe the market context, session momentum, emotional control, and adherence to strategy rules..."></textarea>
+                </div>
+
+                <div class="flex items-center space-x-2 pt-2">
+                    <button type="button" onclick="closeNewJournalModal()" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl transition-all cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit" class="w-2/3 bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold py-2.5 rounded-xl transition-all shadow-sm cursor-pointer">
+                        Log Verified Entry
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Deploy / Connect MT5 Broker Modal (Light Mode) -->
+    <div id="modal-deploy" class="fixed inset-0 z-50 backdrop-blur-md bg-black/40 hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl relative text-[#1D1D1F]">
+            <button onclick="closeDeployModal()" class="absolute top-4 right-4 text-slate-400 hover:text-black">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center space-x-2.5 mb-2">
+                <i data-lucide="terminal" class="w-5 h-5 text-emerald-600"></i>
+                <h3 class="text-base font-bold text-[#1D1D1F]">Connect MT5 & Start Auto-Trading</h3>
+            </div>
+            <p class="text-xs text-[#6E6E73] mb-4">
+                Enter your MT5 broker details. Your account is bridged to our enterprise MetaApi cloud engine with sub-second execution and automatic Stop Loss protection.
+            </p>
+
+            <div class="space-y-3.5 text-xs">
+                <div>
+                    <label class="block text-slate-700 font-medium mb-1">Select Strategy to Execute</label>
+                    <select id="deploy-strategy-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 font-semibold focus:outline-none focus:border-emerald-500">
+                        <option value="LitmusTrend London Liquidity Sweep">LitmusTrend London Liquidity Sweep (Currently Active)</option>
+                        <option value="Apex Gold Order Block Matrix">Apex Gold Order Block Matrix</option>
+                        <option value="Tokyo Mean Reversion Engine">Tokyo Mean Reversion Engine</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 font-medium mb-1">MT5 Broker Server Name</label>
+                    <input type="text" id="deploy-server" value="ICMarketsSC-Live04" placeholder="e.g. ICMarketsSC-Live04, Exness-Real12, FTMO-Server" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1">MT5 Account / Login</label>
+                        <input type="text" id="deploy-account-id" value="88410294" placeholder="Login ID" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 font-mono focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1">MT5 Password</label>
+                        <input type="password" id="deploy-password" value="••••••••••••" placeholder="Password" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 font-mono focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 font-medium mb-1">Risk Allocation Multiplier</label>
+                    <select id="deploy-risk-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 focus:outline-none focus:border-emerald-500">
+                        <option value="1.0">1.0% Risk Per Trade (Standard)</option>
+                        <option value="0.5">0.5% Risk Per Trade (Conservative)</option>
+                        <option value="2.0">2.0% Risk Per Trade (Aggressive)</option>
+                    </select>
+                </div>
+
+                <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-slate-700 text-[11px]">
+                    🛡️ <strong>Safety Guarantee:</strong> Your account is connected via our enterprise MetaApi cloud engine. Automatic broker-side Stop Loss and Take Profit orders are placed instantly on every trade.
+                </div>
+
+                <button onclick="confirmDeployToBroker()" class="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold py-3 rounded-xl transition-all shadow-sm">
+                    Connect MT5 & Arm Strategy
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Connected Accounts Modal -->
+    <div id="modal-accounts" class="fixed inset-0 z-50 backdrop-blur-md bg-black/50 hidden flex items-center justify-center p-4">
+        <div class="bg-[#0B0D11] border border-white/15 rounded-3xl max-w-md w-full p-6 shadow-2xl relative text-white">
+            <button onclick="closeAccountsModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center space-x-2.5 mb-1">
+                <i data-lucide="layers" class="w-5 h-5 text-emerald-400"></i>
+                <h3 class="text-base font-bold text-white">Connected Accounts</h3>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">Active MT5 &amp; prop firm execution bridges linked to your profile.</p>
+            <div class="space-y-2.5 text-xs">
+                <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-between">
+                    <div>
+                        <div class="font-bold text-white flex items-center space-x-2">
+                            <span>FTMO-Server3 #849201</span>
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-mono">PRIMARY</span>
+                        </div>
+                        <span class="text-[11px] text-slate-400 font-mono">MetaTrader 5&nbsp;&nbsp;&nbsp;Leverage 1:100</span>
+                    </div>
+                    <div class="text-right font-mono">
+                        <span class="text-sm font-extrabold text-white block">$104,820</span>
+                        <span class="text-[10px] text-emerald-400">Connected</span>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-between">
+                    <div>
+                        <div class="font-bold text-white">ICMarketsSC-Live04 #510442</div>
+                        <span class="text-[11px] text-slate-400 font-mono">Raw Spread ECN&nbsp;&nbsp;&nbsp;Leverage 1:500</span>
+                    </div>
+                    <div class="text-right font-mono">
+                        <span class="text-sm font-extrabold text-white block">$25,400</span>
+                        <span class="text-[10px] text-emerald-400">Connected</span>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+                <button onclick="closeAccountsModal(); switchTab('broker');" class="flex-1 bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold py-2.5 rounded-xl text-xs transition-all cursor-pointer">
+                    View Live Trades
+                </button>
+                <button onclick="closeAccountsModal(); openApiKeysModal();" class="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-slate-200 transition-all cursor-pointer">
+                    Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Strategy Shelf Modal -->
+    <div id="modal-shelf" class="fixed inset-0 z-50 backdrop-blur-md bg-black/50 hidden flex items-center justify-center p-4">
+        <div class="bg-[#0B0D11] border border-white/15 rounded-3xl max-w-md w-full p-6 shadow-2xl relative text-white">
+            <button onclick="closeShelfModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center space-x-2.5 mb-1">
+                <i data-lucide="library" class="w-5 h-5 text-emerald-400"></i>
+                <h3 class="text-base font-bold text-white">Strategy Library</h3>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">Your saved quantitative algorithms and mirrored strategies.</p>
+            <div class="space-y-2 text-xs max-h-72 overflow-y-auto pr-1">
+                <div onclick="closeShelfModal(); switchTab('studio');" class="p-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 flex items-center justify-between cursor-pointer transition-all">
+                    <div>
+                        <div class="font-bold text-white">London Liquidity Sweep</div>
+                        <span class="text-[11px] text-slate-400 font-mono">EURUSD&nbsp;&nbsp;&nbsp;15m&nbsp;&nbsp;&nbsp;+142.8% ROI</span>
+                    </div>
+                    <span class="text-[11px] font-semibold text-emerald-400">Open &rarr;</span>
+                </div>
+                <div onclick="closeShelfModal(); switchTab('studio');" class="p-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 flex items-center justify-between cursor-pointer transition-all">
+                    <div>
+                        <div class="font-bold text-white">Asian Range Breakout</div>
+                        <span class="text-[11px] text-slate-400 font-mono">GBPUSD&nbsp;&nbsp;&nbsp;5m&nbsp;&nbsp;&nbsp;+112.5% ROI</span>
+                    </div>
+                    <span class="text-[11px] font-semibold text-emerald-400">Open &rarr;</span>
+                </div>
+                <div onclick="closeShelfModal(); switchTab('studio');" class="p-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 flex items-center justify-between cursor-pointer transition-all">
+                    <div>
+                        <div class="font-bold text-white">50 EMA Trend Retest</div>
+                        <span class="text-[11px] text-slate-400 font-mono">USDJPY&nbsp;&nbsp;&nbsp;1h&nbsp;&nbsp;&nbsp;+94.2% ROI</span>
+                    </div>
+                    <span class="text-[11px] font-semibold text-emerald-400">Open &rarr;</span>
+                </div>
+                <div onclick="closeShelfModal(); switchTab('studio');" class="p-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 flex items-center justify-between cursor-pointer transition-all">
+                    <div>
+                        <div class="font-bold text-white">Gold XAU/USD Breakout</div>
+                        <span class="text-[11px] text-slate-400 font-mono">XAUUSD&nbsp;&nbsp;&nbsp;15m&nbsp;&nbsp;&nbsp;+218.4% ROI</span>
+                    </div>
+                    <span class="text-[11px] font-semibold text-emerald-400">Open &rarr;</span>
+                </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 flex justify-end">
+                <button onclick="closeShelfModal(); switchTab('marketplace');" class="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold py-2.5 rounded-xl text-xs transition-all cursor-pointer">
+                    Browse Marketplace
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Multi-AI Provider & Broker API Keys Modal -->
+    <div id="modal-api-keys" class="fixed inset-0 z-50 backdrop-blur-md bg-black/50 hidden flex items-center justify-center p-4">
+        <div class="bg-[#0B0D11] border border-white/15 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative text-white max-h-[90vh] overflow-y-auto">
+            <button onclick="closeApiKeysModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center space-x-2.5 mb-1">
+                <i data-lucide="key" class="w-5 h-5 text-emerald-400"></i>
+                <h3 class="text-base font-bold text-white">AI Provider &amp; Broker API Keys</h3>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">Add API keys for any AI model you want to use in Litmus Studio. Stored locally in your browser.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Google Gemini API Key</label>
+                    <input type="password" id="input-gemini-key" placeholder="AIza..." class="w-full bg-white/[0.05] border border-white/10 rounded-xl p-2 text-white font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Anthropic Claude API Key</label>
+                    <input type="password" id="input-anthropic-key" placeholder="sk-ant-..." class="w-full bg-white/[0.05] border border-white/10 rounded-xl p-2 text-white font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">OpenAI ChatGPT API Key</label>
+                    <input type="password" id="input-openai-key" placeholder="sk-..." class="w-full bg-white/[0.05] border border-white/10 rounded-xl p-2 text-white font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">xAI Grok API Key</label>
+                    <input type="password" id="input-grok-key" placeholder="xai-..." class="w-full bg-white/[0.05] border border-white/10 rounded-xl p-2 text-white font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">DeepSeek API Key</label>
+                    <input type="password" id="input-deepseek-key" placeholder="sk-..." class="w-full bg-white/[0.05] border border-white/10 rounded-xl p-2 text-white font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Mistral AI API Key</label>
+                    <input type="password" id="input-mistral-key" placeholder="..." class="w-full bg-white/[0.05] border border-white/10 rounded-xl p-2 text-white font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">Groq API Key</label>
+                    <input type="password" id="input-groq-key" placeholder="gsk_..." class="w-full bg-white/[0.05] border border-white/10 rounded-xl p-2 text-white font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-medium mb-1">OpenRouter API Key</label>
+                    <input type="password" id="input-openrouter-key" placeholder="sk-or-..." class="w-full bg-white/[0.05] border border-white/10 rounded-xl p-2 text-white font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-slate-300 font-medium mb-1">MetaApi Broker Token (Optional)</label>
+                    <input type="password" id="input-metaapi-token" placeholder="MetaApi Cloud Token" class="w-full bg-white/[0.05] border border-white/10 rounded-xl p-2 text-white font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+            </div>
+            <div class="mt-5 flex justify-end space-x-2">
+                <button onclick="closeApiKeysModal()" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs font-semibold text-slate-300 cursor-pointer">Cancel</button>
+                <button onclick="saveApiKeys()" class="px-5 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-xs font-semibold text-white cursor-pointer">Save API Keys</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Auth Modal (Light Mode) -->
+    <div id="modal-auth" class="fixed inset-0 z-50 backdrop-blur-md bg-black/40 hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative text-[#1D1D1F]">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-black">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center space-x-2.5 mb-2">
+                <i data-lucide="user" class="w-5 h-5 text-slate-900"></i>
+                <h3 class="text-base font-bold text-[#1D1D1F]">Trader Account</h3>
+            </div>
+            <p class="text-xs text-[#6E6E73] mb-4">Sign in to save and manage your personalized quant strategies.</p>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-700 font-medium mb-1">Your Name</label>
+                    <input type="text" id="auth-name" value="Alex Trader" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-slate-700 font-medium mb-1">Email Address</label>
+                    <input type="email" id="auth-email" value="alex@trader.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-900 font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+                <button onclick="loginUser()" class="w-full bg-black hover:bg-neutral-800 text-white font-semibold py-2.5 rounded-xl transition-all shadow-sm">
+                    Continue as Trader
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Strategy Manager Avatar Modal (Choose 3D Avatar + Input Strategy) -->
+    <div id="modal-create-avatar" class="fixed inset-0 z-50 backdrop-blur-md bg-black/60 hidden items-center justify-center p-4">
+        <div class="bg-[#0B0D12] border border-white/[0.12] rounded-[26px] max-w-2xl w-full p-6 sm:p-7 shadow-[0_24px_80px_rgba(0,0,0,0.85)] relative text-white max-h-[92vh] overflow-y-auto">
+            <button type="button" onclick="closeCreateAvatarModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer p-1">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="mb-5">
+                <span class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 block mb-1">Alpha Desk</span>
+                <h3 class="text-xl font-bold text-white">Commission a Portfolio Manager</h3>
+                <p class="text-xs text-slate-400 mt-1">Select a manager profile, give them a name, and assign your strategy so they trade your account autonomously.</p>
+            </div>
+
+            <form onsubmit="submitCreateAvatarForm(event)" class="space-y-5 text-xs">
+                <!-- 1. Choose Manager Portrait -->
+                <div>
+                    <label class="block text-slate-300 font-semibold mb-2">1. Select Portfolio Manager</label>
+                    <div id="create-avatar-gallery" class="grid grid-cols-3 sm:grid-cols-6 gap-3"></div>
+                </div>
+
+                <!-- 2. Name & Role -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="ca-name" class="block text-slate-300 font-semibold mb-1.5">Avatar Name</label>
+                        <input type="text" id="ca-name" required placeholder="e.g. Julian Mercer" class="w-full bg-white/[0.05] border border-white/[0.10] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label for="ca-role" class="block text-slate-300 font-semibold mb-1.5">Trading Specialty</label>
+                        <input type="text" id="ca-role" placeholder="e.g. New York Liquidity Quant" class="w-full bg-white/[0.05] border border-white/[0.10] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <!-- 3. Strategy Name, Pair, Timeframe & MT5 Account -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label for="ca-strategy-name" class="block text-slate-300 font-semibold mb-1.5">Strategy Name</label>
+                        <input type="text" id="ca-strategy-name" required placeholder="e.g. NY Killzone Sweep" class="w-full bg-white/[0.05] border border-white/[0.10] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label for="ca-pair" class="block text-slate-300 font-semibold mb-1.5">Market &amp; Timeframe</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="ca-pair" value="EURUSD" class="w-full bg-white/[0.05] border border-white/[0.10] rounded-xl px-3 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-emerald-500">
+                            <select id="ca-tf" class="w-full bg-[#12151E] border border-white/[0.10] rounded-xl px-2.5 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-emerald-500">
+                                <option value="5">5m</option>
+                                <option value="15" selected>15m</option>
+                                <option value="60">1h</option>
+                                <option value="240">4h</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="ca-account" class="block text-slate-300 font-semibold mb-1.5">MT5 Account to Trade</label>
+                        <select id="ca-account" class="w-full bg-[#12151E] border border-white/[0.10] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                            <option value="FTMO-Server3 #849201">FTMO-Server3 #849201</option>
+                            <option value="ICMarketsSC-Live04 #510442">ICMarketsSC-Live04 #510442</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 4. Input Strategy Rules -->
+                <div>
+                    <label for="ca-rules" class="block text-slate-300 font-semibold mb-1.5">Strategy Rules &amp; Execution Logic</label>
+                    <textarea id="ca-rules" rows="3" required placeholder="Describe exact entry, stop loss, and take-profit instructions for your avatar..." class="w-full bg-white/[0.05] border border-white/[0.10] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeCreateAvatarModal()" class="px-4 py-2.5 rounded-xl border border-white/[0.12] text-slate-300 hover:text-white font-semibold cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold shadow-sm transition-all cursor-pointer">
+                        Bring Avatar to Life &rarr;
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification (Light Mode) -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden bg-white border border-slate-200 px-4 py-3 rounded-2xl shadow-xl flex items-center space-x-3 text-xs text-slate-900 max-w-sm transition-all transform translate-y-2">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 shrink-0" id="toast-icon"></i>
+        <span id="toast-message" class="leading-relaxed font-medium">Notification</span>
+    </div>

@@ -1,5 +1,35 @@
 
 // =============================================================
+// TAILWIND THEME CONFIGURATION (Externalized from HTML)
+// =============================================================
+if (typeof tailwind !== 'undefined') {
+    tailwind.config = {
+        darkMode: 'class',
+        theme: {
+            extend: {
+                fontFamily: {
+                    sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    mono: ['"JetBrains Mono"', 'monospace']
+                },
+                colors: {
+                    apple: {
+                        bg: '#FBFBFD',
+                        card: '#FFFFFF',
+                        border: 'rgba(0, 0, 0, 0.08)',
+                        text: '#1D1D1F',
+                        muted: '#6E6E73',
+                        blue: '#16A34A',
+                        green: '#34C759',
+                        red: '#FF3B30',
+                        gold: '#FF9500'
+                    }
+                }
+            }
+        }
+    };
+}
+
+// =============================================================
 // ANTIGRAVITY WORKSPACE & FLOATING CHAT PILL CONTROLLER
 // =============================================================
 let currentStudioView = 'tradingview';
@@ -638,6 +668,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Initialize Living 3D Strategy Manager Avatars
     if (typeof initStrategyAvatars === 'function') initStrategyAvatars();
+
+    // Render all Lucide icons on initial load
+    if (window.lucide) lucide.createIcons();
 });
 
 // -------------------------------------------------------------

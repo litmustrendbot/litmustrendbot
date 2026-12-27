@@ -1,0 +1,227 @@
+        <!-- TAB 1: AI STRATEGY STUDIO & MULTI-TURN CONVERSATION      -->
+        <!-- ======================================================== -->
+        <section id="section-studio" class="tab-section hidden relative w-full h-[calc(100vh-64px)] bg-[#07080A] text-[#E1E4EB] overflow-hidden flex font-sans select-none m-0 p-0 border-0">
+            
+            <!-- ============================================================ -->
+            <!-- 1. ANTIGRAVITY CLEAN SIDEBAR (Zero Clutter, Exact Match)     -->
+            <!-- ============================================================ -->
+            <aside id="studio-sidebar" class="w-60 bg-[#0B0D13] border-r border-white/[0.06] flex flex-col justify-between shrink-0 h-full z-20 transition-all duration-300">
+                
+                <!-- Top Section -->
+                <div class="p-3 flex flex-col space-y-3 overflow-y-auto flex-1">
+                    
+                    <!-- Window / Brand Header -->
+                    <div class="flex items-center justify-between px-1 py-1">
+                        <span class="font-bold text-white text-xs tracking-wider uppercase font-mono">Litmus Studio</span>
+                        <button onclick="toggleStudioSidebar()" class="text-slate-400 hover:text-white p-1 rounded hover:bg-white/[0.05] transition-colors cursor-pointer" title="Collapse Sidebar">
+                            <i data-lucide="panel-left-close" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+
+                    <!-- New Strategy Button (Styled exactly like Antigravity + New Conversation) -->
+                    <button onclick="startNewStrategyConversation()" class="w-full py-2 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-white border border-white/10 text-xs font-medium flex items-center space-x-2 transition-all cursor-pointer shadow-sm">
+                        <i data-lucide="plus" class="w-4 h-4 text-emerald-400"></i>
+                        <span>New Strategy</span>
+                    </button>
+
+                    <!-- Alpha Desk Portfolio Managers List -->
+                    <div class="pt-2 space-y-1">
+                        <div class="flex items-center justify-between px-2 py-1 text-[10px] font-mono text-slate-500 uppercase tracking-widest">
+                            <span>Alpha Desk</span>
+                            <div class="flex items-center space-x-2">
+                                <span id="studio-traders-count" class="text-emerald-400">4</span>
+                                <button type="button" onclick="openCreateAvatarModal()" class="text-slate-400 hover:text-emerald-400 cursor-pointer" title="Commission Portfolio Manager">
+                                    <i data-lucide="user-plus" class="w-3 h-3"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="studio-avatars-list" class="space-y-1 font-sans text-xs"></div>
+                    </div>
+
+                </div>
+
+                <!-- Sidebar Footer -->
+                <div class="p-3 border-t border-white/[0.06] bg-[#090A0E] flex items-center justify-between text-xs text-slate-400">
+                    <button onclick="openApiKeysModal()" class="flex items-center space-x-1.5 hover:text-white transition-colors cursor-pointer text-xs">
+                        <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+                        <span>Settings</span>
+                    </button>
+                    <div class="flex items-center space-x-1 text-[11px] font-mono text-emerald-400">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>LTi Armed</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ============================================================ -->
+            <!-- 2. MAIN STAGE: TRADINGVIEW CHART & FLOATING CHAT PILL        -->
+            <!-- ============================================================ -->
+            <main class="flex-1 h-full relative overflow-hidden bg-[#060709]">
+                
+                <!-- Floating Sidebar Toggle (Only shows when sidebar is collapsed) -->
+                <button id="btn-floating-sidebar-toggle" onclick="toggleStudioSidebar()" class="hidden absolute top-3 left-3 z-30 p-1.5 rounded-lg bg-[#0F121C]/90 hover:bg-[#1A1E2E] text-slate-400 hover:text-white border border-white/10 shadow-lg backdrop-blur-md transition-all cursor-pointer" title="Expand Sidebar">
+                    <i data-lucide="panel-left" class="w-4 h-4"></i>
+                </button>
+
+                <!-- Full-Screen Edge-to-Edge TradingView Advanced Chart with Drawings & Favourites -->
+                <div class="w-full h-full relative overflow-hidden bg-[#060709]">
+                    <iframe id="tradingview-iframe" class="w-full h-full border-0 block" allowtransparency="true" scrolling="no" allowfullscreen="true" src="https://www.tradingview-widget.com/embed-widget/advanced-chart/?locale=en#%7B%22autosize%22%3Atrue%2C%22symbol%22%3A%22FX%3AEURUSD%22%2C%22interval%22%3A%2215%22%2C%22timezone%22%3A%22Etc%2FUTC%22%2C%22theme%22%3A%22dark%22%2C%22style%22%3A%221%22%2C%22locale%22%3A%22en%22%2C%22enable_publishing%22%3Afalse%2C%22allow_symbol_change%22%3Atrue%2C%22hide_side_toolbar%22%3Afalse%2C%22hide_top_toolbar%22%3Afalse%2C%22save_image%22%3Atrue%2C%22withdateranges%22%3Atrue%2C%22show_popup_button%22%3Atrue%2C%22popup_width%22%3A%221000%22%2C%22popup_height%22%3A%22650%22%2C%22support_host%22%3A%22https%3A%2F%2Fwww.tradingview.com%22%7D"></iframe>
+                </div>
+
+                <!-- ============================================================ -->
+                <!-- 3. CHAT BLUR OVERLAY & TOP-RIGHT "VIEW" BUTTON              -->
+                <!-- ============================================================ -->
+                <div id="chat-blur-overlay" class="hidden absolute inset-0 bg-[#060709]/70 backdrop-blur-md z-[25] transition-all duration-300 pointer-events-auto" onclick="hideChatForView()">
+                    <!-- Top-Right View Button to dismiss chat & blur and view clear chart -->
+                    <div class="absolute top-4 right-4 z-30">
+                        <button id="btn-view-chart" onclick="event.stopPropagation(); hideChatForView();" class="group px-4 py-2 rounded-full bg-white/10 hover:bg-white text-white hover:text-black border border-white/20 backdrop-blur-lg text-xs font-semibold tracking-wide shadow-[0_8px_30px_rgba(0,0,0,0.6)] transition-all duration-200 flex items-center space-x-2 cursor-pointer active:scale-95" title="View clear TradingView chart without chat overlay">
+                            <i data-lucide="eye" class="w-3.5 h-3.5 transition-transform group-hover:scale-110"></i>
+                            <span>View</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ============================================================ -->
+                <!-- 4. FLOATING DISCUSSION DRAWER (Only shows when chatting)     -->
+                <!-- ============================================================ -->
+                <div id="floating-chat-thread" class="hidden absolute bottom-24 left-1/2 -translate-x-1/2 w-full max-w-2xl max-h-[340px] overflow-y-auto px-4 z-30 pointer-events-auto space-y-2 transition-all duration-300" onclick="event.stopPropagation()">
+                    <div id="chat-messages-container" class="space-y-2">
+                        <!-- Dynamically populated when user or LTi speaks -->
+                    </div>
+                </div>
+
+                <!-- ============================================================ -->
+                <!-- 5. FLOATING ANTIGRAVITY CHAT PILL (Exact Antigravity Style)  -->
+                <!-- ============================================================ -->
+                <div class="absolute bottom-4 left-1/2 -translate-x-1/2 w-full max-w-2xl px-4 z-40 pointer-events-auto" onclick="event.stopPropagation()">
+                    
+                    <!-- Attachment preview if image is attached -->
+                    <div id="chat-attachment-pill" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-[#141928]/95 border border-emerald-500/30 flex items-center justify-between text-xs text-emerald-300 backdrop-blur-md shadow-lg">
+                        <div class="flex items-center space-x-2 truncate">
+                            <i data-lucide="image" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+                            <span id="chat-attachment-filename" class="font-mono text-[11px] truncate">chart.png</span>
+                        </div>
+                        <button onclick="removeChatAttachment()" class="text-emerald-400 hover:text-rose-400 p-0.5 transition-colors cursor-pointer" title="Remove attachment">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+
+                    <!-- The Sleek Chat Pill Capsule -->
+                    <div class="bg-[#10131C]/95 border border-white/[0.12] rounded-2xl shadow-[0_16px_50px_rgba(0,0,0,0.8)] p-2.5 flex flex-col space-y-1.5 backdrop-blur-2xl transition-all focus-within:border-emerald-500/50">
+                        
+                        <!-- Pill Input Field -->
+                        <div class="px-1.5 pt-0.5">
+                            <input type="text" id="chat-user-input" onkeydown="if(event.key==='Enter') sendStrategyRefinement()" onfocus="showChatFromInput()" onclick="showChatFromInput()" placeholder="Ask anything about this chart, describe entry triggers, / for actions..." class="w-full bg-transparent text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none font-sans py-1">
+                        </div>
+
+                        <!-- Pill Controls Row -->
+                        <div class="flex items-center justify-between pt-1 border-t border-white/[0.06] text-xs">
+                            
+                            <!-- Left: Multi-AI Model Selector & Attach Button -->
+                            <div class="flex items-center space-x-2">
+                                <div class="relative" id="ai-model-selector-wrapper">
+                                    <button onclick="toggleAiModelDropdown(event)" id="btn-ai-model-selector" class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-slate-200 font-mono text-[11px] transition-colors cursor-pointer" title="Select AI Model">
+                                        <span class="text-emerald-400">+</span>
+                                        <span id="active-ai-model-label">Gemini 2.5 Pro</span>
+                                        <i data-lucide="chevron-up" class="w-3 h-3 text-slate-400"></i>
+                                    </button>
+
+                                    <!-- Upward Multi-AI Model Dropdown -->
+                                    <div id="ai-model-dropdown" style="background-color: rgba(9, 11, 16, 0.96); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);" class="hidden absolute left-0 bottom-full mb-2 w-60 max-h-80 overflow-y-auto border border-white/15 shadow-[0_16px_50px_rgba(0,0,0,0.9)] py-1.5 z-50 text-[11px] text-slate-200">
+                                        <div class="px-3 py-1 text-[9px] font-mono uppercase tracking-wider text-slate-500">Google Gemini</div>
+                                        <button onclick="selectAiModel('gemini', 'gemini-2.5-pro', 'Gemini 2.5 Pro')" class="w-full px-3 py-1.5 text-left hover:bg-white/[0.08] hover:text-white flex items-center justify-between cursor-pointer">
+                                            <span>Gemini 2.5 Pro</span><span class="text-[9px] text-emerald-400 font-mono">Reasoning</span>
+                                        </button>
+                                        <button onclick="selectAiModel('gemini', 'gemini-2.5-flash', 'Gemini 2.5 Flash')" class="w-full px-3 py-1.5 text-left hover:bg-white/[0.08] hover:text-white flex items-center justify-between cursor-pointer">
+                                            <span>Gemini 2.5 Flash</span><span class="text-[9px] text-slate-400 font-mono">Fast</span>
+                                        </button>
+                                        <button onclick="selectAiModel('gemini', 'gemini-2.0-flash', 'Gemini 2.0 Flash')" class="w-full px-3 py-1.5 text-left hover:bg-white/[0.08] hover:text-white flex items-center justify-between cursor-pointer">
+                                            <span>Gemini 2.0 Flash</span><span class="text-[9px] text-slate-400 font-mono">Multimodal</span>
+                                        </button>
+
+                                        <div class="border-t border-white/[0.08] my-1"></div>
+                                        <div class="px-3 py-1 text-[9px] font-mono uppercase tracking-wider text-slate-500">Anthropic Claude</div>
+                                        <button onclick="selectAiModel('anthropic', 'claude-sonnet-4-20250514', 'Claude Sonnet 4')" class="w-full px-3 py-1.5 text-left hover:bg-white/[0.08] hover:text-white flex items-center justify-between cursor-pointer">
+                                            <span>Claude Sonnet 4</span><span class="text-[9px] text-emerald-400 font-mono">Coding</span>
+                                        </button>
+                                        <button onclick="selectAiModel('anthropic', 'claude-3-7-sonnet-20250219', 'Claude 3.7 Sonnet')" class="w-full px-3 py-1.5 text-left hover:bg-white/[0.08] hover:text-white flex items-center justify-between cursor-pointer">
+                                            <span>Claude 3.7 Sonnet</span><span class="text-[9px] text-slate-400 font-mono">Hybrid</span>
+                                        </button>
+                                        <button onclick="selectAiModel('anthropic', 'claude-3-5-haiku-20241022', 'Claude 3.5 Haiku')" class="w-full px-3 py-1.5 text-left hover:bg-white/[0.08] hover:text-white flex items-center justify-between cursor-pointer">
+                                            <span>Claude 3.5 Haiku</span><span class="text-[9px] text-slate-400 font-mono">Instant</span>
+                                        </button>
+
+                                        <div class="border-t border-white/[0.08] my-1"></div>
+                                        <div class="px-3 py-1 text-[9px] font-mono uppercase tracking-wider text-slate-500">OpenAI ChatGPT</div>
+                                        <button onclick="selectAiModel('openai', 'gpt-4o', 'ChatGPT GPT-4o')" class="w-full px-3 py-1.5 text-left hover:bg-white/[0.08] hover:text-white flex items-center justify-between cursor-pointer">
+                                            <span>ChatGPT GPT-4o</span><span class="text-[9px] text-emerald-400 font-mono">Omni</span>
+                                        </button>
+                                        <button onclick="selectAiModel('openai', 'gpt-4.1', 'ChatGPT GPT-4.1')" class="w-full px-3 py-1.5 text-left hover:bg-white/[0.08] hover:text-white flex items-center justify-between cursor-pointer">
+                                            <span>ChatGPT GPT-4.1</span><span class="text-[9px] text-slate-400 font-mono">Flagship</span>
+                                        </button>
+                                        <button onclick="selectAiModel('openai', 'o3-mini', 'ChatGPT o3-mini')" class="w-full px-3 py-1.5 text-left hover:bg-white/[0.08] hover:text-white flex items-center justify-between cursor-pointer">
+                                            <span>ChatGPT o3-mini</span><span class="text-[9px] text-slate-400 font-mono">Quant</span>
+                                        </button>
+
+                                        <div class="border-t border-white/[0.08] my-1"></div>
+                                        <div class="px-3 py-1 text-[9px] font-mono uppercase tracking-wider text-slate-500">xAI, DeepSeek &amp; Open APIs</div>
+                                        <button onclick="selectAiModel('xai', 'grok-3', 'Grok 3')" class="w-full px-3 py-1.5 text-left hover:bg-white/[0.08] hover:text-white flex items-center justify-between cursor-pointer">
+                                            <span>Grok 3 (xAI)</span><span class="text-[9px] text-slate-400 font-mono">xAI</span>
+                                        </button>
+                                        <button onclick="selectAiModel('deepseek', 'deepseek-reasoner', 'DeepSeek R1')" class="w-full px-3 py-1.5 text-left hover:bg-white/[0.08] hover:text-white flex items-center justify-between cursor-pointer">
+                                            <span>DeepSeek R1</span><span class="text-[9px] text-slate-400 font-mono">Math</span>
+                                        </button>
+                                        <button onclick="selectAiModel('deepseek', 'deepseek-chat', 'DeepSeek V3')" class="w-full px-3 py-1.5 text-left hover:bg-white/[0.08] hover:text-white flex items-center justify-between cursor-pointer">
+                                            <span>DeepSeek V3</span><span class="text-[9px] text-slate-400 font-mono">Fast</span>
+                                        </button>
+                                        <button onclick="selectAiModel('mistral', 'mistral-large-latest', 'Mistral Large')" class="w-full px-3 py-1.5 text-left hover:bg-white/[0.08] hover:text-white flex items-center justify-between cursor-pointer">
+                                            <span>Mistral Large</span><span class="text-[9px] text-slate-400 font-mono">EU</span>
+                                        </button>
+                                        <button onclick="selectAiModel('groq', 'llama-3.3-70b-versatile', 'Llama 3.3 70B')" class="w-full px-3 py-1.5 text-left hover:bg-white/[0.08] hover:text-white flex items-center justify-between cursor-pointer">
+                                            <span>Llama 3.3 70B (Groq)</span><span class="text-[9px] text-slate-400 font-mono">Ultra</span>
+                                        </button>
+                                        <button onclick="selectAiModel('openrouter', 'openrouter/auto', 'OpenRouter Auto')" class="w-full px-3 py-1.5 text-left hover:bg-white/[0.08] hover:text-white flex items-center justify-between cursor-pointer">
+                                            <span>OpenRouter Auto</span><span class="text-[9px] text-slate-400 font-mono">All</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <button onclick="sendTradingViewStrategyToAI()" class="p-1 px-2 rounded-md bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white transition-colors flex items-center space-x-1 cursor-pointer border border-white/5" title="Send live TradingView drawings and levels to LTi">
+                                    <i data-lucide="send" class="w-3 h-3 text-emerald-400"></i>
+                                    <span class="text-[11px] font-sans">Send to LTi</span>
+                                </button>
+                                <button onclick="document.getElementById('chat-file-input').click()" class="p-1 rounded-md text-slate-400 hover:text-emerald-400 hover:bg-white/[0.06] transition-colors flex items-center space-x-1 cursor-pointer" title="Attach TradingView or chart screenshot">
+                                    <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                                    <span class="text-[11px] font-sans">Attach</span>
+                                </button>
+                                <input type="file" id="chat-file-input" accept="image/*" class="hidden" onchange="handleChatImageSelect(event)">
+                            </div>
+
+                            <!-- Right: Discussion Toggle & Voice Chat & Send Button -->
+                            <div class="flex items-center space-x-2">
+                                <button onclick="toggleFloatingChatThread()" id="btn-toggle-chat-thread" class="hidden text-slate-400 hover:text-white flex items-center space-x-1 text-[11px] font-sans px-2 py-0.5 rounded hover:bg-white/[0.05] transition-colors cursor-pointer">
+                                    <i data-lucide="message-square" class="w-3 h-3 text-emerald-400"></i>
+                                    <span id="chat-thread-toggle-text">Discussion</span>
+                                </button>
+
+                                <!-- Voice Chat Button (Hands-Free Developer Voice Chat) -->
+                                <button onclick="toggleVoiceChat()" id="btn-voice-chat" class="w-7 h-7 rounded-full text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all cursor-pointer relative" title="Voice Chat with LTi Developer (Speak hands-free)">
+                                    <i data-lucide="mic" id="voice-chat-icon" class="w-3.5 h-3.5 text-slate-300"></i>
+                                    <span id="voice-pulse-ring" class="hidden absolute inset-0 rounded-full border-2 border-emerald-400 animate-ping pointer-events-none"></span>
+                                </button>
+
+                                <button onclick="sendStrategyRefinement()" id="btn-send-chat" class="w-7 h-7 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white flex items-center justify-center shadow-md shadow-emerald-500/30 transition-all cursor-pointer active:scale-95" title="Send to Litmus Intelligence (LTi)">
+                                    <i data-lucide="arrow-up" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </main>
+
+        </section>

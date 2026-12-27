@@ -1,0 +1,82 @@
+        <!-- FULL PAGE: STRATEGY PLAYBOOK                             -->
+        <!-- ======================================================== -->
+        <section id="section-playbook" class="tab-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold tracking-tight text-[#1D1D1F]">Strategy Playbook</h2>
+                <p class="text-xs text-[#86868B] mt-1">Vivid breakdown of each strategy's thesis, entry criteria, trade management, and invalidation rules.</p>
+            </div>
+
+            <div class="space-y-6">
+                <!-- Clean Borderless Strategy Selector & Save Row -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-black/[0.08]">
+                    <div class="flex flex-wrap items-center gap-4">
+                        <select id="sj-strategy-select" onchange="loadStrategyPlaybook(this.value)" class="bg-transparent text-base sm:text-lg font-bold text-[#1D1D1F] focus:outline-none cursor-pointer -ml-1">
+                            <option value="london_sweep" selected>London Liquidity Sweep (Marcus Vance)</option>
+                            <option value="asian_sweep">Asian Range Breakout (Kenji Sato)</option>
+                            <option value="ema_scalp">50 EMA Trend Retest (Elena Rostova)</option>
+                            <option value="gold_break">Gold XAU/USD Breakout (Viktor Kael)</option>
+                        </select>
+                        <span id="sj-meta-label" class="text-xs font-mono text-[#86868B]">EURUSD   15m   London Open</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="chatWithTrader(document.getElementById('sj-strategy-select').value)" class="text-xs font-semibold text-[#1D1D1F] hover:text-emerald-600 cursor-pointer">
+                            Discuss with Trader &rarr;
+                        </button>
+                        <button onclick="saveStrategyPlaybook()" class="bg-[#16A34A] hover:bg-[#15803D] text-white px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer">
+                            Save Strategy Changes
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Box-Free Editorial Playbook Document -->
+                <div class="divide-y divide-black/[0.08]">
+
+                    <!-- 1. Core Thesis & Market Context -->
+                    <div class="pb-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-bold text-[#1D1D1F]">1. Core Thesis &amp; Market Context</h3>
+                            <button type="button" onclick="togglePlaybookEdit('context')" id="btn-edit-sj-context" class="p-1.5 text-[#86868B] hover:text-[#1D1D1F] transition-colors cursor-pointer" title="Edit section">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <textarea id="sj-context" rows="3" readonly class="w-full bg-transparent text-xs sm:text-[13px] text-[#424245] leading-relaxed focus:outline-none py-1 transition-colors resize-none"></textarea>
+                    </div>
+
+                    <!-- 2. Exact Entry Point Criteria -->
+                    <div class="py-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-bold text-[#1D1D1F]">2. Exact Entry Point Criteria</h3>
+                            <button type="button" onclick="togglePlaybookEdit('entry')" id="btn-edit-sj-entry" class="p-1.5 text-[#86868B] hover:text-[#1D1D1F] transition-colors cursor-pointer" title="Edit section">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <textarea id="sj-entry" rows="5" readonly class="w-full bg-transparent text-xs sm:text-[13px] text-[#424245] leading-relaxed focus:outline-none py-1 transition-colors resize-none"></textarea>
+                    </div>
+
+                    <!-- 3. Trade Management & Position Handling -->
+                    <div class="py-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-bold text-[#1D1D1F]">3. Trade Management &amp; Position Handling</h3>
+                            <button type="button" onclick="togglePlaybookEdit('management')" id="btn-edit-sj-management" class="p-1.5 text-[#86868B] hover:text-[#1D1D1F] transition-colors cursor-pointer" title="Edit section">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <textarea id="sj-management" rows="4" readonly class="w-full bg-transparent text-xs sm:text-[13px] text-[#424245] leading-relaxed focus:outline-none py-1 transition-colors resize-none"></textarea>
+                    </div>
+
+                    <!-- 4. Invalidation & No-Trade Conditions -->
+                    <div class="pt-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-bold text-[#1D1D1F]">4. Invalidation &amp; No-Trade Conditions</h3>
+                            <button type="button" onclick="togglePlaybookEdit('invalidation')" id="btn-edit-sj-invalidation" class="p-1.5 text-[#86868B] hover:text-[#1D1D1F] transition-colors cursor-pointer" title="Edit section">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <textarea id="sj-invalidation" rows="3" readonly class="w-full bg-transparent text-xs sm:text-[13px] text-[#424245] leading-relaxed focus:outline-none py-1 transition-colors resize-none"></textarea>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->

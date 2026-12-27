@@ -1,0 +1,125 @@
+        <!-- TAB 3: LIVE TRADES & REAL-TIME PORTFOLIO                 -->
+        <!-- ======================================================== -->
+        <section id="section-broker" class="tab-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            
+            <!-- Live Trades Header & Quick Actions -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-tight text-[#1D1D1F]">
+                        Live Trades &amp; Real-Time Portfolio
+                    </h2>
+                </div>
+                <div class="flex items-center space-x-2.5">
+                    <button onclick="fetchLiveTrades()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1.5 shadow-xs transition-all cursor-pointer" title="Refresh Live Ticks">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-slate-500" id="live-refresh-icon"></i>
+                        <span>Refresh</span>
+                    </button>
+                    <button onclick="triggerEmergencyKill()" id="big-kill-btn" class="bg-rose-600 hover:bg-rose-500 text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1.5 shadow-sm transition-all cursor-pointer active:scale-95" title="Instantly close all open live positions">
+                        <i data-lucide="octagon-alert" class="w-3.5 h-3.5"></i>
+                        <span id="kill-btn-text">Close All Positions</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cockpit Overview: Floating Win/Loss, Margin, and Health -->
+            <!-- Apple-Grade Minimalist Portfolio Strip -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+                
+                <!-- 1. Floating P&L -->
+                <div class="bg-white border border-black/[0.06] rounded-[22px] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between min-h-[156px]">
+                    <span class="text-xs font-medium text-[#86868B]">Floating P&amp;L</span>
+                    <div class="my-2">
+                        <span id="live-total-pnl" class="text-3xl sm:text-[34px] font-bold font-mono text-emerald-600 tracking-tight leading-none">+$1,759.65</span>
+                    </div>
+                    <div class="text-xs text-[#86868B]">
+                        <span id="live-win-loss-split" class="font-medium">4 Winning, 1 Losing</span>
+                    </div>
+                </div>
+
+                <!-- 2. Equity & Balance -->
+                <div class="bg-white border border-black/[0.06] rounded-[22px] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between min-h-[156px]">
+                    <span class="text-xs font-medium text-[#86868B]">Account</span>
+                    <div class="grid grid-cols-2 gap-4 my-2">
+                        <div>
+                            <span class="text-[11px] text-[#86868B] block mb-0.5">Equity</span>
+                            <span id="live-equity" class="text-xl font-bold font-mono text-emerald-600 tracking-tight">$27,180.15</span>
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-[#86868B] block mb-0.5">Balance</span>
+                            <span id="live-balance" class="text-xl font-bold font-mono text-[#1D1D1F] tracking-tight">$25,420.50</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-[#86868B]">
+                        <span>Open Volume</span>
+                        <span id="live-total-lots" class="font-mono font-semibold text-[#1D1D1F]">4.75 Lots</span>
+                    </div>
+                </div>
+
+                <!-- 3. Connected Broker -->
+                <div class="bg-white border border-black/[0.06] rounded-[22px] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between min-h-[156px]">
+                    <span class="text-xs font-medium text-[#86868B]">Broker</span>
+                    <div class="my-2">
+                        <h4 id="active-broker-name" class="text-xl font-bold text-[#1D1D1F] tracking-tight">ICMarketsSC-Live04</h4>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-[#86868B]">MetaTrader 5</span>
+                        <button onclick="openDeployModal()" class="text-[#1D1D1F] hover:text-emerald-600 font-semibold transition-colors cursor-pointer">Manage &rarr;</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Live Positions Table Header & Filter Bar -->
+            <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm">
+                
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center space-x-3">
+                        <h3 class="text-sm font-bold text-[#1D1D1F] flex items-center space-x-2">
+                            <i data-lucide="layers" class="w-4 h-4 text-slate-900"></i>
+                            <span>All Active Open Trades (Across All Strategies)</span>
+                        </h3>
+                    </div>
+
+                    <!-- Strategy Filter -->
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs text-slate-400 font-medium">Filter:</span>
+                        <select id="filter-strategy" onchange="filterLiveTradesTable()" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer">
+                            <option value="ALL" selected>All Strategies</option>
+                            <option value="London Liquidity Sweep">London Liquidity Sweep</option>
+                            <option value="Gold XAU/USD Breakout">Gold XAU/USD Breakout</option>
+                            <option value="Asian Range Breakout">Asian Range Breakout</option>
+                            <option value="50 EMA Trend Retest">50 EMA Trend Retest</option>
+                            <option value="Active LTi Strategy">Active LTi Strategy</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Open Positions Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs font-mono">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-500">
+                                <th class="pb-2.5 font-medium">Ticket</th>
+                                <th class="pb-2.5 font-medium">Instrument</th>
+                                <th class="pb-2.5 font-medium">Strategy</th>
+                                <th class="pb-2.5 font-medium">Direction</th>
+                                <th class="pb-2.5 font-medium">Lots</th>
+                                <th class="pb-2.5 font-medium">Open Price</th>
+                                <th class="pb-2.5 font-medium">Live Price</th>
+                                <th class="pb-2.5 font-medium">Stop Loss</th>
+                                <th class="pb-2.5 font-medium">Take Profit</th>
+                                <th class="pb-2.5 font-medium">Floating P&L</th>
+                                <th class="pb-2.5 font-medium text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="open-positions-body" class="divide-y divide-slate-100 text-slate-700">
+                            <!-- Populated dynamically by renderLiveTrades() -->
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ======================================================== -->
