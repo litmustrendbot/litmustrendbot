@@ -3397,34 +3397,23 @@ function renderHeaderActiveAvatar() {
     const av = getActiveStrategyAvatar();
     if (!av) return;
     const wretched = isAvatarWretched(av);
+    const widget = document.getElementById('header-active-avatar-widget');
     const imgEl = document.getElementById('header-avatar-img');
     const ringEl = document.getElementById('header-avatar-ring');
-    const lvlEl = document.getElementById('header-avatar-lvl');
-    const nameEl = document.getElementById('header-avatar-name');
-    const statusEl = document.getElementById('header-avatar-status');
 
+    if (widget) {
+        widget.title = `${av.name} (LVL ${av.level} • ${wretched ? 'Wretched' : 'Thriving'})`;
+    }
     if (imgEl) {
         imgEl.src = av.img;
         imgEl.style.filter = wretched ? 'grayscale(65%) contrast(115%) brightness(75%)' : 'none';
     }
     if (ringEl) {
         ringEl.className = wretched
-            ? 'relative w-8 h-8 rounded-full p-0.5 bg-gradient-to-tr from-rose-600 to-amber-700 shadow-[0_0_14px_rgba(244,63,94,0.45)] transition-all'
+            ? 'w-9 h-9 rounded-full p-0.5 bg-gradient-to-tr from-rose-600 to-amber-700 shadow-[0_0_14px_rgba(244,63,94,0.45)] transition-all'
             : av.level >= 7
-                ? 'relative w-8 h-8 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 via-teal-300 to-amber-300 shadow-[0_0_16px_rgba(16,185,129,0.5)] transition-all'
-                : 'relative w-8 h-8 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 to-teal-300 shadow-[0_0_12px_rgba(16,185,129,0.35)] transition-all';
-    }
-    if (lvlEl) {
-        lvlEl.textContent = `L${av.level}`;
-        lvlEl.className = wretched
-            ? 'absolute -bottom-1 -right-1 px-1 rounded-full bg-[#090B10] border border-rose-500/70 text-[8px] font-mono font-bold text-rose-400 leading-tight'
-            : 'absolute -bottom-1 -right-1 px-1 rounded-full bg-[#090B10] border border-emerald-400/60 text-[8px] font-mono font-bold text-emerald-400 leading-tight';
-    }
-    if (nameEl) nameEl.textContent = av.name;
-    if (statusEl) {
-        const pnlStr = `${av.pnl >= 0 ? '+' : '-'}$${Math.abs(Math.round(av.pnl)).toLocaleString()}`;
-        statusEl.textContent = wretched ? `Wretched • ${pnlStr}` : `Thriving • ${pnlStr}`;
-        statusEl.className = wretched ? 'text-[9px] font-mono text-rose-400 block' : 'text-[9px] font-mono text-emerald-400 block';
+                ? 'w-9 h-9 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 via-teal-300 to-amber-300 shadow-[0_0_16px_rgba(16,185,129,0.5)] transition-all'
+                : 'w-9 h-9 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 to-teal-300 shadow-[0_0_12px_rgba(16,185,129,0.35)] transition-all';
     }
 }
 

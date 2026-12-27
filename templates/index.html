@@ -184,15 +184,10 @@
                     </div>
                 </div>
 
-                <!-- Active 3D Strategy Manager Avatar Badge (Top Right of Header) -->
-                <button type="button" onclick="switchTab('avatars')" id="header-active-avatar-widget" class="hidden sm:flex items-center space-x-2.5 pl-2 pr-3 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.10] border border-white/[0.12] transition-all cursor-pointer group" title="Open Strategy Manager Avatar Hub">
-                    <div id="header-avatar-ring" class="relative w-8 h-8 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 to-teal-300 shadow-[0_0_14px_rgba(16,185,129,0.45)] transition-all">
+                <!-- Active 3D Strategy Manager Avatar (Circle Image Only) -->
+                <button type="button" onclick="switchTab('avatars')" id="header-active-avatar-widget" class="flex items-center justify-center rounded-full transition-transform hover:scale-105 cursor-pointer" title="Marcus Vance — Open Strategy Managers">
+                    <div id="header-avatar-ring" class="w-9 h-9 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 to-teal-300 shadow-[0_0_14px_rgba(16,185,129,0.45)] transition-all">
                         <img id="header-avatar-img" src="/static/img/avatars/marcus_vance.svg" alt="Active Strategy Manager" class="w-full h-full rounded-full object-cover bg-[#07080A] transition-all">
-                        <span id="header-avatar-lvl" class="absolute -bottom-1 -right-1 px-1 rounded-full bg-[#090B10] border border-emerald-400/60 text-[8px] font-mono font-bold text-emerald-400 leading-tight">L7</span>
-                    </div>
-                    <div class="text-left leading-tight">
-                        <span id="header-avatar-name" class="text-[11px] font-bold text-white block max-w-[96px] truncate">Marcus Vance</span>
-                        <span id="header-avatar-status" class="text-[9px] font-mono text-emerald-400 block">Thriving &bull; +$675</span>
                     </div>
                 </button>
             </div>
@@ -3481,7 +3476,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/static/js/app.js?v=5.0"></script>
+    <script src="/static/js/app.js?v=5.1"></script>
     <script>
         lucide.createIcons();
     </script>
