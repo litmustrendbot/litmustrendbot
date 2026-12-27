@@ -12,24 +12,34 @@
             </div>
 
             <!-- Box-Free Two-Column Apple Showcase -->
-            <div id="avatar-showcase-card" class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-                <!-- Left: Full-Body 3D Character on White Background + Carousel -->
+            <div id="avatar-showcase-card" class="relative grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center px-6 sm:px-12">
+                <!-- Carousel Previous Button (Far Left) -->
+                <button type="button" onclick="cyclePortfolioManager(-1)" class="hidden sm:flex absolute left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/[0.04] hover:bg-black/[0.09] text-[#1D1D1F] items-center justify-center transition-all cursor-pointer" title="Previous Portfolio Manager">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+
+                <!-- Left: Full-Body 3D Character on White Background -->
                 <div class="lg:col-span-5 flex flex-col items-center">
                     <div class="relative w-full flex items-center justify-center min-h-[380px] sm:min-h-[440px]">
-                        <button type="button" onclick="cyclePortfolioManager(-1)" class="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/[0.04] hover:bg-black/[0.09] text-[#1D1D1F] flex items-center justify-center transition-all cursor-pointer" title="Previous Portfolio Manager">
+                        <img id="avatar-showcase-img" src="/static/img/avatars/marcus_full.png" alt="Portfolio Manager" class="h-[360px] sm:h-[420px] w-auto max-w-full object-contain transition-all duration-500">
+                    </div>
+
+                    <!-- Mobile Carousel Controls + Dots -->
+                    <div class="flex items-center justify-center space-x-3 mt-4">
+                        <button type="button" onclick="cyclePortfolioManager(-1)" class="sm:hidden w-8 h-8 rounded-full bg-black/[0.04] hover:bg-black/[0.09] text-[#1D1D1F] flex items-center justify-center cursor-pointer" title="Previous">
                             <i data-lucide="chevron-left" class="w-4 h-4"></i>
                         </button>
-
-                        <img id="avatar-showcase-img" src="/static/img/avatars/marcus_full.png" alt="Portfolio Manager" class="h-[360px] sm:h-[420px] w-auto max-w-full object-contain transition-all duration-500">
-
-                        <button type="button" onclick="cyclePortfolioManager(1)" class="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/[0.04] hover:bg-black/[0.09] text-[#1D1D1F] flex items-center justify-center transition-all cursor-pointer" title="Next Portfolio Manager">
+                        <div id="avatar-carousel-dots" class="flex items-center justify-center space-x-2"></div>
+                        <button type="button" onclick="cyclePortfolioManager(1)" class="sm:hidden w-8 h-8 rounded-full bg-black/[0.04] hover:bg-black/[0.09] text-[#1D1D1F] flex items-center justify-center cursor-pointer" title="Next">
                             <i data-lucide="chevron-right" class="w-4 h-4"></i>
                         </button>
                     </div>
-
-                    <!-- Carousel Dots -->
-                    <div id="avatar-carousel-dots" class="flex items-center justify-center space-x-2 mt-4"></div>
                 </div>
+
+                <!-- Carousel Next Button (Far Right) -->
+                <button type="button" onclick="cyclePortfolioManager(1)" class="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/[0.04] hover:bg-black/[0.09] text-[#1D1D1F] items-center justify-center transition-all cursor-pointer" title="Next Portfolio Manager">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
 
                 <!-- Right: Pure Apple Editorial Characteristics, Likes & Dislikes (Zero Boxes) -->
                 <div class="lg:col-span-7 divide-y divide-black/[0.08]">
