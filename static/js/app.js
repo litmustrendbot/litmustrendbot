@@ -3645,7 +3645,7 @@ function renderAvatarHub() {
         }).join('');
     }
     if (nameEl) nameEl.textContent = av.name;
-    if (metaEl) metaEl.textContent = `${av.strategy} • ${av.role}`;
+    if (metaEl) metaEl.textContent = av.role || 'Portfolio Manager';
     if (quoteEl) {
         quoteEl.textContent = wretched
             ? `"Tough drawdown... Send coffee or run a Discipline Drill with me to lock focus back in."`
@@ -3689,6 +3689,7 @@ function renderAvatarHub() {
         }).join('');
     }
     const setDossier = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setDossier('avatar-dossier-strategy', av.rules ? `${av.strategy} — ${av.rules}` : av.strategy);
     setDossier('avatar-dossier-attitude', av.attitude || 'Composed & grounded');
     setDossier('avatar-dossier-traits', av.characteristics || 'Thoughtful, disciplined personality.');
     setDossier('avatar-dossier-hobby', av.hobby || 'Creative Writing — celebrates wins with a journal note');
