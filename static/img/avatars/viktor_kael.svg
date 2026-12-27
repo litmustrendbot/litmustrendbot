@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#292012"/>
+      <stop offset="65%" stop-color="#0C0A08"/>
+      <stop offset="100%" stop-color="#050506"/>
+    </radialGradient>
+    <radialGradient id="rim" cx="76%" cy="20%" r="65%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="turtle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#20222A"/>
+      <stop offset="100%" stop-color="#0A0B0F"/>
+    </linearGradient>
+    <radialGradient id="skin" cx="44%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#ECC09F"/>
+      <stop offset="68%" stop-color="#CB916B"/>
+      <stop offset="100%" stop-color="#915A3A"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" rx="128" fill="url(#bg)"/>
+  <rect width="256" height="256" rx="128" fill="url(#rim)"/>
+  <!-- Turtleneck -->
+  <path d="M26 256 C32 194 70 174 128 174 C186 174 224 194 230 256 Z" fill="url(#turtle)"/>
+  <rect x="102" y="152" width="52" height="32" rx="12" fill="#171920"/>
+  <!-- Head 3D -->
+  <ellipse cx="128" cy="110" rx="44" ry="51" fill="url(#skin)"/>
+  <!-- Short Beard -->
+  <path d="M86 116 C86 146 104 162 128 162 C152 162 170 146 170 116 C164 134 148 144 128 144 C108 144 92 134 86 116 Z" fill="#1E1C21" fill-opacity="0.88"/>
+  <!-- Hair -->
+  <path d="M83 102 C80 58 106 42 130 42 C158 42 176 62 173 102 C164 78 148 70 128 70 C108 70 92 78 83 102 Z" fill="#1B1A1F"/>
+  <!-- Brows & Eyes -->
+  <path d="M99 97 Q110 92 120 96" stroke="#18161B" stroke-width="3.8" stroke-linecap="round"/>
+  <path d="M136 96 Q146 92 157 97" stroke="#18161B" stroke-width="3.8" stroke-linecap="round"/>
+  <ellipse cx="110" cy="106" rx="5.5" ry="3.8" fill="#141418"/>
+  <ellipse cx="146" cy="106" rx="5.5" ry="3.8" fill="#141418"/>
+  <circle cx="111.5" cy="105" r="1.5" fill="#FDE68A"/>
+  <circle cx="147.5" cy="105" r="1.5" fill="#FDE68A"/>
+  <!-- Nose & Mouth -->
+  <path d="M128 105 L125 122 L132 124" stroke="#965D3D" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M117 137 Q128 141 139 137" stroke="#7A452C" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

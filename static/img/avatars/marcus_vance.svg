@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#142920"/>
+      <stop offset="60%" stop-color="#090D12"/>
+      <stop offset="100%" stop-color="#050608"/>
+    </radialGradient>
+    <radialGradient id="rim" cx="25%" cy="20%" r="65%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="suit" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#272B36"/>
+      <stop offset="50%" stop-color="#151821"/>
+      <stop offset="100%" stop-color="#0B0D12"/>
+    </linearGradient>
+    <radialGradient id="skin" cx="42%" cy="36%" r="60%">
+      <stop offset="0%" stop-color="#F3C6A5"/>
+      <stop offset="65%" stop-color="#D79B74"/>
+      <stop offset="100%" stop-color="#9E6342"/>
+    </radialGradient>
+    <linearGradient id="hair" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#2B2E38"/>
+      <stop offset="100%" stop-color="#111318"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="128" fill="url(#bg)"/>
+  <rect width="256" height="256" rx="128" fill="url(#rim)"/>
+  <!-- Shoulders / Tailored Blazer -->
+  <path d="M28 256 C32 196 68 176 128 176 C188 176 224 196 228 256 Z" fill="url(#suit)"/>
+  <path d="M98 176 L128 232 L158 176 Z" fill="#0B0D12"/>
+  <path d="M94 176 L112 222 L92 210 Z" fill="#1F2430"/>
+  <path d="M162 176 L144 222 L164 210 Z" fill="#1F2430"/>
+  <!-- Emerald Pocket Square -->
+  <path d="M172 215 L190 209 L186 221 Z" fill="#10B981" opacity="0.9"/>
+  <!-- Neck -->
+  <rect x="110" y="142" width="36" height="40" rx="14" fill="#B87A56"/>
+  <!-- Head 3D -->
+  <ellipse cx="128" cy="112" rx="44" ry="52" fill="url(#skin)"/>
+  <!-- Jaw / Cheek highlight -->
+  <ellipse cx="114" cy="108" rx="16" ry="24" fill="#FFFFFF" opacity="0.08"/>
+  <!-- Hair -->
+  <path d="M82 104 C78 62 106 44 134 46 C164 48 178 68 174 102 C166 80 148 72 126 74 C104 76 92 84 82 104 Z" fill="url(#hair)"/>
+  <!-- Brows & Eyes -->
+  <path d="M100 98 Q110 93 119 97" stroke="#1E2028" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M137 97 Q146 93 156 98" stroke="#1E2028" stroke-width="3.5" stroke-linecap="round"/>
+  <ellipse cx="110" cy="107" rx="5.5" ry="4" fill="#14161D"/>
+  <ellipse cx="146" cy="107" rx="5.5" ry="4" fill="#14161D"/>
+  <circle cx="111.5" cy="105.8" r="1.6" fill="#FFFFFF"/>
+  <circle cx="147.5" cy="105.8" r="1.6" fill="#FFFFFF"/>
+  <!-- Nose & Confident Smile -->
+  <path d="M128 106 L125 123 L132 125" stroke="#9B603F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M116 138 Q128 144 141 137" stroke="#8C4F33" stroke-width="2.8" stroke-linecap="round"/>
+</svg>

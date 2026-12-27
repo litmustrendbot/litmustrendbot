@@ -101,6 +101,34 @@ function startNewStrategyConversation() {
 }
 
 function loadProjectStrategy(strategyKey) {
+    if (typeof selectStrategyAvatar === 'function' && typeof strategyAvatars !== 'undefined') {
+        const av = strategyAvatars.find(a => a.key === strategyKey);
+        if (av) {
+            activeStrategyAvatarKey = av.key;
+            localStorage.setItem('lt_active_avatar_key', av.key);
+            if (typeof renderHeaderActiveAvatar === 'function') renderHeaderActiveAvatar();
+            if (typeof renderStudioAvatarsList === 'function') renderStudioAvatarsList();
+
+            window.activeTraderAvatar = { name: av.strategy, avatar: av.name, initials: av.initials, role: av.role, pair: av.pair, tf: av.tf };
+            currentPair = av.pair;
+            currentTimeframe = av.tf;
+
+            const pillStrat = document.getElementById('pill-strategy-name');
+            if (pillStrat) pillStrat.textContent = `${av.name} (${av.strategy})`;
+
+            const chatInput = document.getElementById('chat-user-input');
+            if (chatInput) {
+                chatInput.placeholder = `Message ${av.name} about ${av.pair}, entry rules, or risk...`;
+            }
+
+            updateTradingViewSymbol();
+            loadCandles();
+            appendChatMessage('ai', `Hey — I'm **${av.name}** (*${av.role}*, Level ${av.level}), trading **${av.strategy}** (${av.pair} ${av.tf}m) on **${av.account}**. What would you like me to adjust?`);
+            showToast(`Chatting with ${av.name}`);
+            return;
+        }
+    }
+
     document.querySelectorAll('.project-item').forEach(el => {
         el.className = 'project-item p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.03] flex items-center justify-between cursor-pointer group transition-colors';
     });
@@ -607,6 +635,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Initialize TradeZella-grade Journal analytics
     if (typeof initJournalAnalytics === 'function') initJournalAnalytics();
+
+    // Initialize Living 3D Strategy Manager Avatars
+    if (typeof initStrategyAvatars === 'function') initStrategyAvatars();
 });
 
 // -------------------------------------------------------------
@@ -705,6 +736,9 @@ function switchTab(tabId) {
         if (typeof loadStrategyPlaybook === 'function') {
             loadStrategyPlaybook(document.getElementById('sj-strategy-select')?.value || 'london_sweep');
         }
+    }
+    if (tabId === 'avatars') {
+        if (typeof renderAvatarHub === 'function') renderAvatarHub();
     }
     if (tabId === 'profile') {
         const nameInput = document.getElementById('profile-name-input');
@@ -1103,6 +1137,14 @@ async function saveStrategyToAccount() {
         const data = await res.json();
         if (data.status === 'success') {
             showToast(data.message);
+            if (typeof openCreateAvatarModal === 'function') {
+                openCreateAvatarModal({
+                    strategyName: currentStrategy.title || 'Custom Strategy',
+                    pair: currentPair || 'EURUSD',
+                    tf: String(currentTimeframe || '15'),
+                    rules: Array.isArray(currentStrategy.rules) ? currentStrategy.rules.join('\n') : ''
+                });
+            }
         }
     } catch (err) {
         console.error('Save error:', err);
@@ -1478,6 +1520,9 @@ function handleUserMenuAction(action) {
             break;
         case 'shelf':
             switchTab('library');
+            break;
+        case 'avatars':
+            switchTab('avatars');
             break;
         case 'logout':
             logoutUser();
@@ -3210,4 +3255,523 @@ function renderPerfEquityCanvas(points) {
     ctx.lineWidth = 2;
     ctx.stroke();
 }
+
+// =========================================================================
+// LIVING 3D STRATEGY MANAGER AVATARS (UPGRADES, WRETCHED STATE & GAMES)
+// =========================================================================
+const AVATAR_PORTRAIT_CATALOG = [
+    { id: 'marcus', label: 'Marcus', src: '/static/img/avatars/marcus_vance.svg', title: 'London Quant' },
+    { id: 'kenji', label: 'Kenji', src: '/static/img/avatars/kenji_sato.jpg', title: 'Tokyo Algo' },
+    { id: 'elena', label: 'Elena', src: '/static/img/avatars/elena_rostova.jpg', title: 'Macro Trend' },
+    { id: 'viktor', label: 'Viktor', src: '/static/img/avatars/viktor_kael.jpg', title: 'Gold Tactician' },
+    { id: 'aria', label: 'Aria', src: '/static/img/avatars/aria_chen.svg', title: 'FX Scalper' },
+    { id: 'dante', label: 'Dante', src: '/static/img/avatars/dante_cole.svg', title: 'NY Killzone' }
+];
+
+const defaultStrategyAvatars = [
+    {
+        key: 'london_sweep',
+        name: 'Marcus Vance',
+        initials: 'MV',
+        role: 'London Session Specialist',
+        strategy: 'London Liquidity Sweep',
+        pair: 'EURUSD',
+        tf: '15',
+        account: 'FTMO-Server3 #849201',
+        img: '/static/img/avatars/marcus_vance.svg',
+        level: 7,
+        xp: 740,
+        morale: 92,
+        sharpness: 88,
+        discipline: 96,
+        pnl: 14210.00,
+        streak: 4,
+        rules: 'Sweep Asian High/Low between 07:00-09:30 GMT, confirm 15m rejection close + FVG.',
+        quote: 'London liquidity is clean today. Staying patient for the 15m sweep.'
+    },
+    {
+        key: 'asian_sweep',
+        name: 'Kenji Sato',
+        initials: 'KS',
+        role: 'Tokyo Volatility Trader',
+        strategy: 'Asian Range Breakout',
+        pair: 'GBPUSD',
+        tf: '5',
+        account: 'FTMO-Server3 #849201',
+        img: '/static/img/avatars/kenji_sato.jpg',
+        level: 5,
+        xp: 480,
+        morale: 84,
+        sharpness: 91,
+        discipline: 92,
+        pnl: 5340.00,
+        streak: 2,
+        rules: 'Box Tokyo 01:00-06:45 GMT range, enter 5m impulse break retest.',
+        quote: 'Monitoring GBPUSD compression for Frankfurt open expansion.'
+    },
+    {
+        key: 'ema_scalp',
+        name: 'Elena Rostova',
+        initials: 'ER',
+        role: 'Trend Continuation Quant',
+        strategy: '50 EMA Trend Retest',
+        pair: 'USDJPY',
+        tf: '60',
+        account: 'ICMarketsSC-Live04 #510442',
+        img: '/static/img/avatars/elena_rostova.jpg',
+        level: 4,
+        xp: 310,
+        morale: 78,
+        sharpness: 85,
+        discipline: 94,
+        pnl: 2810.00,
+        streak: 1,
+        rules: 'H4 trend aligned, enter 1h 50 EMA rejection pinbar or engulfing.',
+        quote: 'Yield spread favors USDJPY continuation along the 50 EMA.'
+    },
+    {
+        key: 'gold_break',
+        name: 'Viktor Kael',
+        initials: 'VK',
+        role: 'Precious Metals Specialist',
+        strategy: 'Gold XAU/USD Breakout',
+        pair: 'XAUUSD',
+        tf: '15',
+        account: 'ICMarketsSC-Live04 #510442',
+        img: '/static/img/avatars/viktor_kael.jpg',
+        level: 6,
+        xp: 620,
+        morale: 90,
+        sharpness: 93,
+        discipline: 95,
+        pnl: 10480.00,
+        streak: 3,
+        rules: 'H4 Order Block displacement >1.8x volume, enter 15m FVG pullback.',
+        quote: 'Gold order flow is heavy around NY COMEX open. Hunting liquidity.'
+    }
+];
+
+let strategyAvatars = JSON.parse(localStorage.getItem('lt_strategy_avatars') || 'null') || defaultStrategyAvatars;
+let activeStrategyAvatarKey = localStorage.getItem('lt_active_avatar_key') || 'london_sweep';
+let selectedCreateAvatarImg = AVATAR_PORTRAIT_CATALOG[0].src;
+let sniperStreak = 0;
+
+function persistStrategyAvatars() {
+    localStorage.setItem('lt_strategy_avatars', JSON.stringify(strategyAvatars));
+    localStorage.setItem('lt_active_avatar_key', activeStrategyAvatarKey);
+}
+
+function getActiveStrategyAvatar() {
+    return strategyAvatars.find(a => a.key === activeStrategyAvatarKey) || strategyAvatars[0];
+}
+
+function getAvatarRankTitle(level) {
+    if (level >= 10) return 'APEX LEGEND';
+    if (level >= 7) return 'SENIOR QUANT';
+    if (level >= 5) return 'DESK ASSOCIATE';
+    if (level >= 3) return 'LIVE OPERATOR';
+    return 'ROOKIE BOT';
+}
+
+function isAvatarWretched(av) {
+    return av.morale < 50 || av.streak <= -2;
+}
+
+function getAvatarUpgrades(level, wretched) {
+    if (wretched) return ['Drawdown Protocol Active', 'Needs Recovery Drill'];
+    const perks = ['Emerald Rim Aura'];
+    if (level >= 3) perks.push('MT5 Auto-Shield');
+    if (level >= 5) perks.push('Gold Trim Armor');
+    if (level >= 7) perks.push('Institutional Desk');
+    if (level >= 9) perks.push('Apex Execution');
+    return perks;
+}
+
+function initStrategyAvatars() {
+    renderHeaderActiveAvatar();
+    renderStudioAvatarsList();
+    renderAvatarHub();
+}
+
+function renderHeaderActiveAvatar() {
+    const av = getActiveStrategyAvatar();
+    if (!av) return;
+    const wretched = isAvatarWretched(av);
+    const imgEl = document.getElementById('header-avatar-img');
+    const ringEl = document.getElementById('header-avatar-ring');
+    const lvlEl = document.getElementById('header-avatar-lvl');
+    const nameEl = document.getElementById('header-avatar-name');
+    const statusEl = document.getElementById('header-avatar-status');
+
+    if (imgEl) {
+        imgEl.src = av.img;
+        imgEl.style.filter = wretched ? 'grayscale(65%) contrast(115%) brightness(75%)' : 'none';
+    }
+    if (ringEl) {
+        ringEl.className = wretched
+            ? 'relative w-8 h-8 rounded-full p-0.5 bg-gradient-to-tr from-rose-600 to-amber-700 shadow-[0_0_14px_rgba(244,63,94,0.45)] transition-all'
+            : av.level >= 7
+                ? 'relative w-8 h-8 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 via-teal-300 to-amber-300 shadow-[0_0_16px_rgba(16,185,129,0.5)] transition-all'
+                : 'relative w-8 h-8 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 to-teal-300 shadow-[0_0_12px_rgba(16,185,129,0.35)] transition-all';
+    }
+    if (lvlEl) {
+        lvlEl.textContent = `L${av.level}`;
+        lvlEl.className = wretched
+            ? 'absolute -bottom-1 -right-1 px-1 rounded-full bg-[#090B10] border border-rose-500/70 text-[8px] font-mono font-bold text-rose-400 leading-tight'
+            : 'absolute -bottom-1 -right-1 px-1 rounded-full bg-[#090B10] border border-emerald-400/60 text-[8px] font-mono font-bold text-emerald-400 leading-tight';
+    }
+    if (nameEl) nameEl.textContent = av.name;
+    if (statusEl) {
+        const pnlStr = `${av.pnl >= 0 ? '+' : '-'}$${Math.abs(Math.round(av.pnl)).toLocaleString()}`;
+        statusEl.textContent = wretched ? `Wretched • ${pnlStr}` : `Thriving • ${pnlStr}`;
+        statusEl.className = wretched ? 'text-[9px] font-mono text-rose-400 block' : 'text-[9px] font-mono text-emerald-400 block';
+    }
+}
+
+function renderStudioAvatarsList() {
+    const list = document.getElementById('studio-avatars-list');
+    const cnt = document.getElementById('studio-traders-count');
+    if (cnt) cnt.textContent = String(strategyAvatars.length);
+    if (!list) return;
+
+    list.innerHTML = strategyAvatars.map(av => {
+        const isAct = av.key === activeStrategyAvatarKey;
+        const wretched = isAvatarWretched(av);
+        return `
+            <div onclick="loadProjectStrategy('${av.key}')" id="proj-${av.key}" class="project-item ${isAct ? 'active bg-white/[0.08] text-white border border-white/10' : 'text-slate-400 hover:text-white hover:bg-white/[0.03]'} p-2 rounded-lg flex items-center justify-between cursor-pointer transition-colors">
+                <div class="flex items-center space-x-2.5 truncate">
+                    <div class="relative shrink-0">
+                        <img src="${av.img}" alt="${av.name}" style="${wretched ? 'filter: grayscale(65%) brightness(75%);' : ''}" class="w-7 h-7 rounded-full object-cover border ${wretched ? 'border-rose-500/60' : 'border-emerald-500/40'} bg-[#07080A]">
+                        <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ${wretched ? 'bg-rose-500' : 'bg-emerald-400'} border border-[#0B0D13]"></span>
+                    </div>
+                    <div class="truncate">
+                        <span class="block truncate font-semibold ${isAct ? 'text-white' : 'text-slate-200'} leading-tight">${av.name}</span>
+                        <span class="block truncate text-[10px] text-slate-400">${av.strategy}</span>
+                    </div>
+                </div>
+                <span class="text-[10px] font-mono ${wretched ? 'text-rose-400' : 'text-emerald-400'} shrink-0">L${av.level}</span>
+            </div>
+        `;
+    }).join('');
+}
+
+function renderAvatarHub() {
+    const av = getActiveStrategyAvatar();
+    if (!av) return;
+    const wretched = isAvatarWretched(av);
+    const rank = getAvatarRankTitle(av.level);
+
+    const img = document.getElementById('avatar-showcase-img');
+    const ring = document.getElementById('avatar-showcase-ring');
+    const glow = document.getElementById('avatar-showcase-glow');
+    const lvlPill = document.getElementById('avatar-showcase-lvl-pill');
+    const condBadge = document.getElementById('avatar-condition-badge');
+    const quoteEl = document.getElementById('avatar-showcase-quote');
+    const nameEl = document.getElementById('avatar-showcase-name');
+    const metaEl = document.getElementById('avatar-showcase-meta');
+    const pnlEl = document.getElementById('avatar-showcase-pnl');
+    const xpLbl = document.getElementById('avatar-xp-label');
+    const xpBar = document.getElementById('avatar-xp-bar');
+
+    if (img) {
+        img.src = av.img;
+        img.style.filter = wretched ? 'grayscale(70%) contrast(118%) brightness(72%)' : 'none';
+    }
+    if (ring) {
+        ring.className = wretched
+            ? 'relative w-44 h-44 sm:w-48 sm:h-48 rounded-full p-1 bg-gradient-to-tr from-rose-600 via-rose-500 to-slate-700 shadow-[0_0_40px_rgba(244,63,94,0.35)] transition-all'
+            : 'relative w-44 h-44 sm:w-48 sm:h-48 rounded-full p-1 bg-gradient-to-tr from-emerald-400 via-teal-300 to-amber-300 shadow-[0_0_40px_rgba(16,185,129,0.35)] transition-all';
+    }
+    if (glow) {
+        glow.className = wretched
+            ? 'absolute -top-24 -left-24 w-96 h-96 rounded-full blur-[120px] bg-rose-600/25 pointer-events-none transition-all'
+            : 'absolute -top-24 -left-24 w-96 h-96 rounded-full blur-[120px] bg-emerald-500/20 pointer-events-none transition-all';
+    }
+    if (lvlPill) {
+        lvlPill.textContent = `LVL ${av.level} • ${rank}`;
+        lvlPill.className = wretched
+            ? 'absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#090B10] border border-rose-500/70 text-[11px] font-mono font-bold text-rose-400 whitespace-nowrap shadow-lg'
+            : 'absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#090B10] border border-emerald-400/60 text-[11px] font-mono font-bold text-emerald-400 whitespace-nowrap shadow-lg';
+    }
+    if (condBadge) {
+        condBadge.className = wretched
+            ? 'mt-5 inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/35 text-[11px] font-semibold text-rose-400'
+            : 'mt-5 inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-semibold text-emerald-400';
+        condBadge.innerHTML = wretched
+            ? `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span><span>Wretched &bull; Drawdown Stress</span>`
+            : `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>Thriving &bull; Peak Execution</span>`;
+    }
+    if (quoteEl) {
+        quoteEl.textContent = wretched
+            ? `"Tough drawdown... Send coffee or run a Discipline Drill with me to lock focus back in."`
+            : `"${av.quote}"`;
+    }
+    if (nameEl) nameEl.textContent = av.name;
+    if (metaEl) metaEl.textContent = `${av.strategy} • ${av.pair} ${av.tf}m • ${av.account}`;
+    if (pnlEl) {
+        pnlEl.textContent = `${av.pnl >= 0 ? '+' : '-'}$${Math.abs(av.pnl).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        pnlEl.className = `text-xl font-bold font-mono ${av.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+    }
+    if (xpLbl) xpLbl.textContent = `${av.xp} / 1,000 XP to LVL ${av.level + 1}`;
+    if (xpBar) xpBar.style.width = `${Math.min(100, Math.round((av.xp / 1000) * 100))}%`;
+
+    const setBar = (statId, barId, val, colorCls) => {
+        const s = document.getElementById(statId);
+        const b = document.getElementById(barId);
+        if (s) s.textContent = `${val}%`;
+        if (b) {
+            b.style.width = `${val}%`;
+            b.className = `h-full ${colorCls} rounded-full transition-all`;
+        }
+    };
+    setBar('avatar-stat-morale', 'avatar-bar-morale', av.morale, wretched ? 'bg-rose-500' : 'bg-emerald-400');
+    setBar('avatar-stat-sharpness', 'avatar-bar-sharpness', av.sharpness, 'bg-cyan-400');
+    setBar('avatar-stat-discipline', 'avatar-bar-discipline', av.discipline, av.discipline < 75 ? 'bg-amber-400' : 'bg-emerald-400');
+
+    const perksEl = document.getElementById('avatar-upgrades-list');
+    if (perksEl) {
+        perksEl.innerHTML = getAvatarUpgrades(av.level, wretched).map(p =>
+            `<span class="px-2.5 py-1 rounded-lg ${wretched ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30' : 'bg-white/[0.06] text-slate-200 border border-white/[0.10]'}">${p}</span>`
+        ).join('');
+    }
+
+    // Roster grid
+    const grid = document.getElementById('avatar-roster-grid');
+    if (grid) {
+        grid.innerHTML = strategyAvatars.map(item => {
+            const isAct = item.key === activeStrategyAvatarKey;
+            const wr = isAvatarWretched(item);
+            return `
+                <div onclick="selectStrategyAvatar('${item.key}')" class="bg-white border ${isAct ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-black/[0.06] hover:border-black/[0.16]'} rounded-2xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] cursor-pointer transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-3">
+                                <img src="${item.img}" alt="${item.name}" style="${wr ? 'filter: grayscale(70%) brightness(75%);' : ''}" class="w-11 h-11 rounded-full object-cover border-2 ${wr ? 'border-rose-500' : 'border-emerald-500'} bg-[#07080A]">
+                                <div>
+                                    <h4 class="text-sm font-bold text-[#1D1D1F]">${item.name}</h4>
+                                    <span class="text-[11px] text-[#86868B] block">${item.role}</span>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${wr ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}">L${item.level}</span>
+                        </div>
+                        <p class="text-xs font-semibold text-[#1D1D1F]">${item.strategy}</p>
+                        <p class="text-[11px] font-mono text-[#86868B] mt-0.5">${item.pair} ${item.tf}m &bull; ${item.account}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 mt-4 border-t border-black/[0.06] text-xs">
+                        <span class="font-mono font-bold ${item.pnl >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${item.pnl >= 0 ? '+' : '-'}$${Math.abs(Math.round(item.pnl)).toLocaleString()}</span>
+                        <span class="text-[11px] font-semibold ${wr ? 'text-rose-600' : 'text-emerald-600'}">${wr ? 'Wretched' : 'Thriving'}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+    if (window.lucide) lucide.createIcons();
+}
+
+function selectStrategyAvatar(key) {
+    activeStrategyAvatarKey = key;
+    persistStrategyAvatars();
+    renderHeaderActiveAvatar();
+    renderStudioAvatarsList();
+    renderAvatarHub();
+}
+
+function grantAvatarXP(av, xpAmount) {
+    av.xp += xpAmount;
+    let leveledUp = false;
+    while (av.xp >= 1000) {
+        av.xp -= 1000;
+        av.level += 1;
+        leveledUp = true;
+    }
+    return leveledUp;
+}
+
+function simulateAvatarTrade(isWin) {
+    const av = getActiveStrategyAvatar();
+    if (!av) return;
+    if (isWin) {
+        const profit = 420 + Math.round(Math.random() * 480);
+        av.pnl += profit;
+        av.morale = Math.min(100, av.morale + 14);
+        av.sharpness = Math.min(100, av.sharpness + 6);
+        av.streak = Math.max(1, av.streak + 1);
+        const leveledUp = grantAvatarXP(av, 220);
+        pushTraderNotification(av.name, av.initials, `Closed +$${profit} winner on ${av.pair}! ${leveledUp ? `Upgraded to LVL ${av.level}!` : '+220 XP earned.'}`, av.key);
+    } else {
+        const loss = 310 + Math.round(Math.random() * 240);
+        av.pnl -= loss;
+        av.morale = Math.max(18, av.morale - 28);
+        av.sharpness = Math.max(35, av.sharpness - 12);
+        av.streak = Math.min(-2, av.streak - 1);
+        pushTraderNotification(av.name, av.initials, `Stopped out -$${loss} on ${av.pair}. Morale dropped (${av.morale}%) — feeling wretched.`, av.key);
+    }
+    persistStrategyAvatars();
+    renderHeaderActiveAvatar();
+    renderStudioAvatarsList();
+    renderAvatarHub();
+}
+
+function boostAvatarMorale() {
+    const av = getActiveStrategyAvatar();
+    if (!av) return;
+    av.morale = Math.min(100, av.morale + 22);
+    av.sharpness = Math.min(100, av.sharpness + 10);
+    if (av.morale >= 50 && av.streak < 0) av.streak = 0;
+    persistStrategyAvatars();
+    renderHeaderActiveAvatar();
+    renderStudioAvatarsList();
+    renderAvatarHub();
+    showToast(`Sent espresso & focus reset to ${av.name}! Morale is now ${av.morale}%.`);
+}
+
+function chatWithActiveAvatar() {
+    const av = getActiveStrategyAvatar();
+    if (av) chatWithTrader(av.key);
+}
+
+const sniperScenarios = [
+    { text: 'EURUSD sweeps the Asian High at 1.0865 with a long upper rejection wick and closes back inside the range on a 15m FVG. Your call?', answer: 'SELL' },
+    { text: 'XAUUSD breaks above a compressed London range with 2.1x volume and retests the H4 Order Block as support. Your call?', answer: 'BUY' },
+    { text: 'GBPUSD pierces the Asian Low at 1.2580 and immediately prints a bullish engulfing 5m candle back inside the box. Your call?', answer: 'BUY' }
+];
+let currentSniperIdx = 0;
+
+function playSniperGame(choice) {
+    const av = getActiveStrategyAvatar();
+    const sc = sniperScenarios[currentSniperIdx % sniperScenarios.length];
+    const correct = choice === sc.answer;
+    if (correct) {
+        sniperStreak += 1;
+        if (av) {
+            av.morale = Math.min(100, av.morale + 15);
+            if (av.morale >= 50 && av.streak < 0) av.streak = 0;
+            grantAvatarXP(av, 60);
+        }
+        showToast(`Bullseye! ${av ? av.name : 'Avatar'} gained +60 XP & +15% Morale.`);
+    } else {
+        sniperStreak = 0;
+        showToast(`Missed setup (correct call was ${sc.answer}). Try the next chart!`);
+    }
+    currentSniperIdx = (currentSniperIdx + 1) % sniperScenarios.length;
+    const txtEl = document.getElementById('sniper-scenario-text');
+    const strkEl = document.getElementById('sniper-streak-badge');
+    if (txtEl) txtEl.textContent = sniperScenarios[currentSniperIdx].text;
+    if (strkEl) strkEl.textContent = `Streak: ${sniperStreak}`;
+    persistStrategyAvatars();
+    renderHeaderActiveAvatar();
+    renderStudioAvatarsList();
+    renderAvatarHub();
+}
+
+function answerDisciplineDrill(isCorrect) {
+    const av = getActiveStrategyAvatar();
+    if (isCorrect) {
+        if (av) {
+            av.morale = Math.min(100, av.morale + 18);
+            av.discipline = Math.min(100, av.discipline + 2);
+            if (av.morale >= 50 && av.streak < 0) av.streak = 0;
+            grantAvatarXP(av, 50);
+        }
+        showToast(`Disciplined! ${av ? av.name : 'Avatar'} recovered +18% Morale & earned +50 XP.`);
+    } else {
+        showToast('Risk violation! Never widen stops or enter into wide news spreads.');
+    }
+    persistStrategyAvatars();
+    renderHeaderActiveAvatar();
+    renderStudioAvatarsList();
+    renderAvatarHub();
+}
+
+function openCreateAvatarModal(prefill) {
+    const modal = document.getElementById('modal-create-avatar');
+    if (!modal) return;
+    if (prefill) {
+        const sn = document.getElementById('ca-strategy-name');
+        const pr = document.getElementById('ca-pair');
+        const tf = document.getElementById('ca-tf');
+        const rl = document.getElementById('ca-rules');
+        if (sn && prefill.strategyName) sn.value = prefill.strategyName;
+        if (pr && prefill.pair) pr.value = prefill.pair;
+        if (tf && prefill.tf) tf.value = prefill.tf;
+        if (rl && prefill.rules) rl.value = prefill.rules;
+    }
+    renderCreateAvatarGallery();
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    if (window.lucide) lucide.createIcons();
+}
+
+function closeCreateAvatarModal() {
+    const modal = document.getElementById('modal-create-avatar');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+}
+
+function renderCreateAvatarGallery() {
+    const gal = document.getElementById('create-avatar-gallery');
+    if (!gal) return;
+    gal.innerHTML = AVATAR_PORTRAIT_CATALOG.map(p => {
+        const isSel = selectedCreateAvatarImg === p.src;
+        return `
+            <button type="button" onclick="selectCreateAvatarPortrait('${p.src}')" class="p-2 rounded-2xl border transition-all flex flex-col items-center text-center cursor-pointer ${isSel ? 'bg-emerald-500/15 border-emerald-400 ring-2 ring-emerald-400/30' : 'bg-white/[0.04] border-white/[0.08] hover:border-white/25'}">
+                <img src="${p.src}" alt="${p.label}" class="w-14 h-14 rounded-full object-cover bg-[#050608] mb-1.5">
+                <span class="text-[11px] font-bold text-white block">${p.label}</span>
+                <span class="text-[9px] text-slate-400 block">${p.title}</span>
+            </button>
+        `;
+    }).join('');
+}
+
+function selectCreateAvatarPortrait(src) {
+    selectedCreateAvatarImg = src;
+    renderCreateAvatarGallery();
+}
+
+function submitCreateAvatarForm(event) {
+    if (event) event.preventDefault();
+    const name = (document.getElementById('ca-name')?.value || '').trim() || 'Julian Mercer';
+    const role = (document.getElementById('ca-role')?.value || '').trim() || 'Personal Quant Trader';
+    const strategy = (document.getElementById('ca-strategy-name')?.value || '').trim() || 'Custom Strategy';
+    const pair = ((document.getElementById('ca-pair')?.value || 'EURUSD').trim() || 'EURUSD').toUpperCase();
+    const tf = document.getElementById('ca-tf')?.value || '15';
+    const account = document.getElementById('ca-account')?.value || 'FTMO-Server3 #849201';
+    const rules = (document.getElementById('ca-rules')?.value || '').trim();
+    const initials = name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'LT';
+    const key = 'custom_' + Date.now();
+
+    const newAvatar = {
+        key,
+        name,
+        initials,
+        role,
+        strategy,
+        pair,
+        tf,
+        account,
+        img: selectedCreateAvatarImg,
+        level: 1,
+        xp: 100,
+        morale: 95,
+        sharpness: 90,
+        discipline: 98,
+        pnl: 0.00,
+        streak: 0,
+        rules,
+        quote: `Ready to trade ${strategy} on ${pair} (${tf}m) for your ${account} account.`
+    };
+
+    strategyAvatars.unshift(newAvatar);
+    activeStrategyAvatarKey = key;
+    persistStrategyAvatars();
+    renderHeaderActiveAvatar();
+    renderStudioAvatarsList();
+    renderAvatarHub();
+    closeCreateAvatarModal();
+    pushTraderNotification(name, initials, `Initialized on ${account} to trade ${strategy} (${pair} ${tf}m).`, key);
+    switchTab('avatars');
+}
+
 

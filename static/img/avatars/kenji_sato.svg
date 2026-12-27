@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#0F262E"/>
+      <stop offset="65%" stop-color="#080B10"/>
+      <stop offset="100%" stop-color="#040507"/>
+    </radialGradient>
+    <radialGradient id="rim" cx="75%" cy="22%" r="60%">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="jacket" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E242E"/>
+      <stop offset="100%" stop-color="#090B10"/>
+    </linearGradient>
+    <radialGradient id="skin" cx="44%" cy="36%" r="60%">
+      <stop offset="0%" stop-color="#F7D5BA"/>
+      <stop offset="70%" stop-color="#DFB18D"/>
+      <stop offset="100%" stop-color="#AC7A58"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" rx="128" fill="url(#bg)"/>
+  <rect width="256" height="256" rx="128" fill="url(#rim)"/>
+  <!-- Tech Mock-Neck Jacket -->
+  <path d="M30 256 C36 196 72 176 128 176 C184 176 220 196 226 256 Z" fill="url(#jacket)"/>
+  <path d="M104 166 L152 166 L148 188 L108 188 Z" fill="#141820"/>
+  <line x1="128" y1="188" x2="128" y2="256" stroke="#22D3EE" stroke-width="1.5" stroke-opacity="0.45"/>
+  <!-- Neck -->
+  <rect x="112" y="142" width="32" height="32" rx="12" fill="#C4916E"/>
+  <!-- Head 3D -->
+  <ellipse cx="128" cy="112" rx="42" ry="50" fill="url(#skin)"/>
+  <!-- Hair -->
+  <path d="M84 102 C82 58 106 42 132 44 C158 46 174 64 172 102 C164 80 150 72 128 72 C106 72 92 82 84 102 Z" fill="#12141A"/>
+  <!-- Minimalist Glasses -->
+  <rect x="94" y="99" width="28" height="18" rx="5" stroke="#94A3B8" stroke-width="2.2" fill="#22D3EE" fill-opacity="0.08"/>
+  <rect x="134" y="99" width="28" height="18" rx="5" stroke="#94A3B8" stroke-width="2.2" fill="#22D3EE" fill-opacity="0.08"/>
+  <line x1="122" y1="107" x2="134" y2="107" stroke="#94A3B8" stroke-width="2"/>
+  <!-- Eyes -->
+  <ellipse cx="108" cy="108" rx="4.8" ry="3.5" fill="#111318"/>
+  <ellipse cx="148" cy="108" rx="4.8" ry="3.5" fill="#111318"/>
+  <circle cx="109.2" cy="107" r="1.4" fill="#FFFFFF"/>
+  <circle cx="149.2" cy="107" r="1.4" fill="#FFFFFF"/>
+  <!-- Nose & Mouth -->
+  <path d="M128 106 L126 122 L131 124" stroke="#A67452" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M118 137 Q128 141 138 137" stroke="#925A3E" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
