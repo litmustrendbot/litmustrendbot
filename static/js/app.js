@@ -2116,8 +2116,11 @@ function filterLiveTradesTable() {
                         ${pipsFormatted ? `<span class="text-[10px] text-slate-400 font-mono">${pipsFormatted}</span>` : ''}
                     </div>
                 </td>
-                <td class="py-3.5 text-right">
-                    <button onclick="closeLiveTrade(${t.ticket})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-bold transition-all cursor-pointer shadow-2xs active:scale-95" title="Close position immediately at market">
+                <td class="py-3.5 text-right whitespace-nowrap space-x-1.5">
+                    <button type="button" onclick="openSignatureCardForLive('${t.ticket}')" class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 transition-all cursor-pointer align-middle" title="Create 9:16 / 16:9 Signature Social Card">
+                        <i data-lucide="share-2" class="w-3 h-3"></i>
+                    </button>
+                    <button onclick="closeLiveTrade(${t.ticket})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[10px] font-bold transition-all cursor-pointer shadow-2xs active:scale-95 align-middle" title="Close position immediately at market">
                         Close
                     </button>
                 </td>
@@ -2747,13 +2750,17 @@ function renderJournalCalendar() {
         }
         const ring = isSelected ? 'ring-2 ring-[#1D1D1F]' : '';
         cells += `
-            <div onclick="${info ? `filterJournalByDay(${d})` : ''}" class="min-h-[46px] rounded-xl border p-1.5 flex flex-col justify-between transition-all ${bgClass} ${ring}">
-                <span class="text-[10px] font-mono font-semibold">${d}</span>
+            <div onclick="${info ? `filterJournalByDay(${d})` : ''}" class="min-h-[46px] rounded-xl border p-1.5 flex flex-col justify-between transition-all relative ${bgClass} ${ring}">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-mono font-semibold">${d}</span>
+                    ${info ? `<button type="button" onclick="event.stopPropagation(); openSignatureCardForDay(${d})" class="w-4 h-4 rounded bg-white/80 hover:bg-[#16A34A] text-emerald-700 hover:text-white border border-emerald-300/80 flex items-center justify-center transition-colors cursor-pointer" title="Create Signature Trade Card"><i data-lucide="share-2" class="w-2.5 h-2.5"></i></button>` : ''}
+                </div>
                 <div>${pnlHtml}</div>
             </div>
         `;
     }
     cal.innerHTML = cells;
+    if (window.lucide) lucide.createIcons();
 }
 
 function filterJournalByDay(day) {
@@ -2881,7 +2888,14 @@ function renderJournalTable() {
                 <td class="py-3 px-3 font-mono text-[11px] whitespace-nowrap"><span class="text-rose-500">${t.mae}</span> / <span class="text-emerald-600">${t.mfe}</span></td>
                 <td class="py-3 px-3 font-mono font-bold ${isWin ? 'text-emerald-600' : 'text-rose-600'}">${t.rMult}</td>
                 <td class="py-3 px-3 font-mono font-bold ${isWin ? 'text-emerald-600' : 'text-rose-600'}">${pnlStr}</td>
-                <td class="py-3 px-4 text-[11px] font-medium text-[#1D1D1F]">${t.setupTag}</td>
+                <td class="py-3 px-4 text-[11px] font-medium text-[#1D1D1F] whitespace-nowrap">
+                    <div class="flex items-center justify-between gap-2">
+                        <span>${t.setupTag}</span>
+                        <button type="button" onclick="event.stopPropagation(); openSignatureCardForJournal('${t.ticket}')" class="p-1 rounded-md bg-emerald-50 hover:bg-[#16A34A] text-emerald-700 hover:text-white border border-emerald-200 transition-colors cursor-pointer" title="Create Signature Social Card">
+                            <i data-lucide="share-2" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                </td>
             </tr>
         `;
     }).join('');
@@ -4286,6 +4300,218 @@ function submitCreateAvatarForm(event) {
     closeCreateAvatarModal();
     pushTraderNotification(name, initials, `Initialized on ${account} to trade ${strategy} (${pair} ${tf}m).`, key);
     switchTab('avatars');
+}
+
+// =========================================================================
+// SIGNATURE SOCIAL TRADE CARD GENERATOR (9:16 & 16:9 PNG EXPORT)
+// =========================================================================
+let activeSignatureAspect = '9:16';
+let activeSignatureTrade = null;
+
+function openSignatureCardForDay(day) {
+    const dayTrades = getAccountScopedTrades().filter(t => t.date.startsWith('2026-12-') && t.day === day);
+    if (!dayTrades.length) return;
+    const best = [...dayTrades].sort((a, b) => b.pnl - a.pnl)[0];
+    openSignatureCard(best);
+}
+
+function openSignatureCardForJournal(ticket) {
+    const t = journalTrades.find(x => x.ticket === ticket);
+    if (t) openSignatureCard(t);
+}
+
+function openSignatureCardForLive(ticket) {
+    const t = (liveTradesData || []).find(x => String(x.ticket) === String(ticket));
+    if (!t) return;
+    openSignatureCard({
+        ticket: String(t.ticket),
+        pair: t.symbol || 'EURUSD',
+        side: t.type || 'BUY',
+        pnl: Number(t.pnl || 0),
+        lots: Number(t.lots || 1.0),
+        entry: String(t.entry_price || t.entry || '1.08420'),
+        exit: String(t.current_price || t.exit || 'Live'),
+        sl: String(t.sl || 'Protected'),
+        tp: String(t.tp || 'Trailing'),
+        rMult: t.r_mult || ((t.pnl || 0) >= 0 ? '+2.10R' : '-0.80R'),
+        duration: t.duration || 'Active',
+        session: t.session || 'Live Session',
+        strategy: t.strategy || 'LitmusTrend Execution',
+        trader: t.trader || (getActiveStrategyAvatar()?.name || 'Marcus Vance'),
+        date: new Date().toISOString().slice(0, 10)
+    });
+}
+
+function openSignatureCard(trade) {
+    activeSignatureTrade = trade;
+    const modal = document.getElementById('modal-signature-card');
+    if (!modal) return;
+
+    const isWin = (trade.pnl || 0) >= 0;
+    const pnlStr = `${isWin ? '+' : '-'}$${Math.abs(Number(trade.pnl || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    const setEl = (id, val, cls) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = val;
+        if (cls) el.className = cls;
+    };
+
+    setEl('sig-card-pair', trade.pair || 'EURUSD');
+    setEl('sig-card-side', trade.side || 'BUY', `px-2 py-0.5 rounded-md text-[10px] font-mono font-bold ${(trade.side === 'SELL') ? 'bg-rose-500/20 text-rose-400' : 'bg-emerald-500/20 text-emerald-400'}`);
+    setEl('sig-card-rr', trade.rMult || '+2.50R');
+    setEl('sig-card-pnl', pnlStr, `text-4xl font-extrabold font-mono tracking-tight leading-none my-2 ${isWin ? 'text-emerald-400' : 'text-rose-400'}`);
+    setEl('sig-card-meta', `${Number(trade.lots || 1).toFixed(2)} Lots • ${trade.session || 'London'} Session • ${trade.duration || '1h 15m'}`);
+    setEl('sig-card-entry', trade.entry || '—');
+    setEl('sig-card-exit', trade.exit || '—');
+    setEl('sig-card-sl', trade.sl || '—');
+    setEl('sig-card-tp', trade.tp || '—');
+    setEl('sig-card-manager', trade.trader || 'Marcus Vance');
+    setEl('sig-card-strategy', trade.strategy || 'London Liquidity Sweep');
+    setEl('sig-card-date', trade.date || '2026-12-27');
+
+    const glow = document.getElementById('sig-card-glow');
+    if (glow) {
+        glow.className = `absolute -top-20 -right-20 w-72 h-72 rounded-full blur-[95px] pointer-events-none ${isWin ? 'bg-emerald-500/25' : 'bg-rose-500/25'}`;
+    }
+    const av = strategyAvatars.find(a => a.name === trade.trader) || getActiveStrategyAvatar();
+    const avImg = document.getElementById('sig-card-avatar');
+    if (avImg && av) avImg.src = av.img;
+
+    setSignatureCardAspect(activeSignatureAspect);
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    if (window.lucide) lucide.createIcons();
+}
+
+function closeSignatureCardModal() {
+    const modal = document.getElementById('modal-signature-card');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+}
+
+function setSignatureCardAspect(aspect) {
+    activeSignatureAspect = aspect === '16:9' ? '16:9' : '9:16';
+    const preview = document.getElementById('signature-card-preview');
+    const b916 = document.getElementById('btn-sig-aspect-916');
+    const b169 = document.getElementById('btn-sig-aspect-169');
+    const dlLbl = document.getElementById('btn-sig-download-label');
+    const grid = document.getElementById('sig-card-stats-grid');
+
+    if (activeSignatureAspect === '16:9') {
+        if (preview) preview.className = 'relative overflow-hidden rounded-[24px] border border-white/[0.14] bg-[#050608] shadow-[0_20px_60px_rgba(0,0,0,0.75)] transition-all duration-300 w-full max-w-[540px] aspect-[16/9] p-6 flex flex-col justify-between';
+        if (grid) grid.className = 'grid grid-cols-4 gap-3 mt-4 pt-3 border-t border-white/[0.10] text-xs';
+        if (b169) b169.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-black transition-all cursor-pointer';
+        if (b916) b916.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all cursor-pointer';
+        if (dlLbl) dlLbl.textContent = 'Download 16:9 PNG';
+    } else {
+        if (preview) preview.className = 'relative overflow-hidden rounded-[24px] border border-white/[0.14] bg-[#050608] shadow-[0_20px_60px_rgba(0,0,0,0.75)] transition-all duration-300 w-[290px] aspect-[9/16] p-6 flex flex-col justify-between';
+        if (grid) grid.className = 'grid grid-cols-2 gap-2.5 mt-4 pt-3 border-t border-white/[0.10] text-xs';
+        if (b916) b916.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-black transition-all cursor-pointer';
+        if (b169) b169.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all cursor-pointer';
+        if (dlLbl) dlLbl.textContent = 'Download 9:16 PNG';
+    }
+}
+
+function copySignatureCaption() {
+    if (!activeSignatureTrade) return;
+    const t = activeSignatureTrade;
+    const isWin = (t.pnl || 0) >= 0;
+    const pnlStr = `${isWin ? '+' : '-'}$${Math.abs(Number(t.pnl || 0)).toFixed(2)}`;
+    const caption = `Locked in ${pnlStr} (${t.rMult}) on ${t.pair} ${t.side} | Entry ${t.entry} -> Exit ${t.exit} | Managed by ${t.trader} (${t.strategy}) on @LitmusTrend`;
+    if (navigator.clipboard) navigator.clipboard.writeText(caption);
+    showToast('Copied social caption to clipboard!');
+}
+
+function downloadSignatureCardPng() {
+    if (!activeSignatureTrade) return;
+    const t = activeSignatureTrade;
+    const isWide = activeSignatureAspect === '16:9';
+    const W = isWide ? 1920 : 1080;
+    const H = isWide ? 1080 : 1920;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Background
+    ctx.fillStyle = '#050608';
+    ctx.fillRect(0, 0, W, H);
+
+    const isWin = (t.pnl || 0) >= 0;
+    const accent = isWin ? '#10B981' : '#F43F5E';
+
+    // Ambient glow
+    const grad = ctx.createRadialGradient(W * 0.8, H * 0.15, 20, W * 0.8, H * 0.15, W * 0.6);
+    grad.addColorStop(0, isWin ? 'rgba(16,185,129,0.28)' : 'rgba(244,63,94,0.28)');
+    grad.addColorStop(1, 'rgba(5,6,8,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    const pad = isWide ? 110 : 90;
+    // Header
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `800 ${isWide ? 44 : 42}px "Plus Jakarta Sans", sans-serif`;
+    ctx.fillText('LITMUSTREND', pad, pad + 30);
+    ctx.fillStyle = accent;
+    ctx.font = `700 ${isWide ? 24 : 24}px "JetBrains Mono", monospace`;
+    ctx.fillText('VERIFIED EXECUTION', W - pad - 280, pad + 26);
+
+    // Pair + Side + R:R
+    const midY = isWide ? H * 0.42 : H * 0.38;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `800 ${isWide ? 54 : 58}px "JetBrains Mono", monospace`;
+    ctx.fillText(`${t.pair}  ${t.side}  ${t.rMult}`, pad, midY);
+
+    // Hero P&L
+    const pnlStr = `${isWin ? '+' : '-'}$${Math.abs(Number(t.pnl || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    ctx.fillStyle = accent;
+    ctx.font = `800 ${isWide ? 132 : 140}px "JetBrains Mono", monospace`;
+    ctx.fillText(pnlStr, pad, midY + (isWide ? 135 : 150));
+
+    // Meta
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = `500 ${isWide ? 28 : 30}px "JetBrains Mono", monospace`;
+    ctx.fillText(`${Number(t.lots || 1).toFixed(2)} Lots  •  ${t.session || 'London'} Session  •  ${t.duration || '1h 15m'}`, pad, midY + (isWide ? 200 : 225));
+
+    // Stats Grid
+    const gridY = isWide ? H * 0.72 : H * 0.65;
+    const cols = isWide ? 4 : 2;
+    const items = [
+        ['ENTRY', t.entry || '—', '#FFFFFF'],
+        ['EXIT', t.exit || '—', '#FFFFFF'],
+        ['STOP LOSS', t.sl || '—', '#FB7185'],
+        ['TAKE PROFIT', t.tp || '—', '#34D399']
+    ];
+    items.forEach((it, idx) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const x = pad + col * ((W - pad * 2) / cols);
+        const y = gridY + row * 130;
+        ctx.fillStyle = '#64748B';
+        ctx.font = `700 22px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillText(it[0], x, y);
+        ctx.fillStyle = it[2];
+        ctx.font = `700 38px "JetBrains Mono", monospace`;
+        ctx.fillText(String(it[1]), x, y + 46);
+    });
+
+    // Footer
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `700 32px "Plus Jakarta Sans", sans-serif`;
+    ctx.fillText(`${t.trader || 'Marcus Vance'}  •  ${t.strategy || 'LitmusTrend'}`, pad, H - pad);
+    ctx.fillStyle = '#64748B';
+    ctx.font = `500 26px "JetBrains Mono", monospace`;
+    ctx.fillText(t.date || '', W - pad - 180, H - pad);
+
+    const a = document.createElement('a');
+    a.download = `LitmusTrend_${t.pair}_${activeSignatureAspect.replace(':', 'x')}.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    showToast(`Downloaded ${activeSignatureAspect} Signature Card PNG!`);
 }
 
 
