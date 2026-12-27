@@ -3315,6 +3315,8 @@ const defaultStrategyAvatars = [
         name: 'Marcus Vance',
         initials: 'MV',
         role: 'London Session Specialist',
+        traitWord: 'Stoic',
+        wretchedWord: 'Anxious',
         strategy: 'London Liquidity Sweep',
         pair: 'EURUSD',
         tf: '15',
@@ -3344,6 +3346,8 @@ const defaultStrategyAvatars = [
         name: 'Kenji Sato',
         initials: 'KS',
         role: 'Tokyo Volatility Trader',
+        traitWord: 'Restless',
+        wretchedWord: 'Anxious',
         strategy: 'Asian Range Breakout',
         pair: 'GBPUSD',
         tf: '5',
@@ -3373,6 +3377,8 @@ const defaultStrategyAvatars = [
         name: 'Elena Rostova',
         initials: 'ER',
         role: 'Trend Continuation Quant',
+        traitWord: 'Proud',
+        wretchedWord: 'Tense',
         strategy: '50 EMA Trend Retest',
         pair: 'USDJPY',
         tf: '60',
@@ -3401,6 +3407,8 @@ const defaultStrategyAvatars = [
         name: 'Viktor Kael',
         initials: 'VK',
         role: 'Precious Metals Specialist',
+        traitWord: 'Bossy',
+        wretchedWord: 'Grumpy',
         strategy: 'Gold XAU/USD Breakout',
         pair: 'XAUUSD',
         tf: '15',
@@ -3436,6 +3444,8 @@ let strategyAvatars = (JSON.parse(localStorage.getItem('lt_strategy_avatars') ||
         fullImg: (def.fullImg || a.fullImg || (a.img || def.img || '').replace('.svg', '.jpg')),
         costume: a.costume || def.costume || 'emerald',
         attitude: def.attitude || a.attitude || 'Focused, calm, and disciplined',
+        traitWord: a.traitWord || def.traitWord || 'Stoic',
+        wretchedWord: a.wretchedWord || def.wretchedWord || 'Anxious',
         characteristics: def.characteristics || a.characteristics || 'Thoughtful book-lover who prefers quiet focus over noisy crowds.',
         hobby: def.hobby || a.hobby || 'Creative Writing — writes a victory note after winning trades',
         hobbyType: def.hobbyType || a.hobbyType || 'write',
@@ -3635,7 +3645,7 @@ function renderAvatarHub() {
         condBadge.className = wretched
             ? 'text-xs font-semibold text-rose-600'
             : 'text-xs font-semibold text-emerald-600';
-        condBadge.textContent = wretched ? 'Wretched' : 'Thriving';
+        condBadge.textContent = wretched ? (av.wretchedWord || 'Anxious') : (av.traitWord || 'Stoic');
     }
     const dotsEl = document.getElementById('avatar-carousel-dots');
     if (dotsEl) {
@@ -3972,6 +3982,8 @@ function pickSidebarPmPortrait(idx) {
 function submitSidebarPmCreator(event) {
     if (event) event.preventDefault();
     const name = (document.getElementById('sidebar-pm-name')?.value || '').trim() || 'Julian Mercer';
+    const nickname = (document.getElementById('sidebar-pm-nickname')?.value || '').trim() || sidebarChosenPortrait.title || 'Session Specialist';
+    const traitWord = document.getElementById('sidebar-pm-trait')?.value || 'Stoic';
     const strategy = (document.getElementById('sidebar-pm-strategy')?.value || '').trim() || 'Custom Strategy';
     const pair = currentPair || 'EURUSD';
     const tf = String(currentTimeframe || '15');
@@ -3982,7 +3994,9 @@ function submitSidebarPmCreator(event) {
         key,
         name,
         initials,
-        role: sidebarChosenPortrait.title || 'Portfolio Manager',
+        role: nickname,
+        traitWord,
+        wretchedWord: 'Anxious',
         strategy,
         pair,
         tf,
