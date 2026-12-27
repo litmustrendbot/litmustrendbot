@@ -3293,12 +3293,12 @@ function renderPerfEquityCanvas(points) {
 // LIVING 3D STRATEGY MANAGER AVATARS (UPGRADES, WRETCHED STATE & GAMES)
 // =========================================================================
 const AVATAR_PORTRAIT_CATALOG = [
-    { id: 'marcus', label: 'Marcus', src: '/static/img/avatars/marcus_vance.svg', title: 'London Quant' },
+    { id: 'marcus', label: 'Marcus', src: '/static/img/avatars/marcus_vance.jpg', title: 'London Quant' },
     { id: 'kenji', label: 'Kenji', src: '/static/img/avatars/kenji_sato.jpg', title: 'Tokyo Algo' },
     { id: 'elena', label: 'Elena', src: '/static/img/avatars/elena_rostova.jpg', title: 'Macro Trend' },
     { id: 'viktor', label: 'Viktor', src: '/static/img/avatars/viktor_kael.jpg', title: 'Gold Tactician' },
-    { id: 'aria', label: 'Aria', src: '/static/img/avatars/aria_chen.svg', title: 'FX Scalper' },
-    { id: 'dante', label: 'Dante', src: '/static/img/avatars/dante_cole.svg', title: 'NY Killzone' }
+    { id: 'aria', label: 'Aria', src: '/static/img/avatars/aria_chen.jpg', title: 'FX Scalper' },
+    { id: 'dante', label: 'Dante', src: '/static/img/avatars/dante_cole.jpg', title: 'NY Killzone' }
 ];
 
 const defaultStrategyAvatars = [
@@ -3311,7 +3311,7 @@ const defaultStrategyAvatars = [
         pair: 'EURUSD',
         tf: '15',
         account: 'FTMO-Server3 #849201',
-        img: '/static/img/avatars/marcus_vance.svg',
+        img: '/static/img/avatars/marcus_vance.jpg',
         level: 7,
         xp: 740,
         morale: 92,
@@ -3384,7 +3384,10 @@ const defaultStrategyAvatars = [
     }
 ];
 
-let strategyAvatars = JSON.parse(localStorage.getItem('lt_strategy_avatars') || 'null') || defaultStrategyAvatars;
+let strategyAvatars = (JSON.parse(localStorage.getItem('lt_strategy_avatars') || 'null') || defaultStrategyAvatars).map(a => ({
+    ...a,
+    img: (a.img || '').replace('.svg', '.jpg')
+}));
 let activeStrategyAvatarKey = localStorage.getItem('lt_active_avatar_key') || 'london_sweep';
 let selectedCreateAvatarImg = AVATAR_PORTRAIT_CATALOG[0].src;
 let sniperStreak = 0;
