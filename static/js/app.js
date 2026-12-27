@@ -3459,18 +3459,28 @@ function renderStudioAvatarsList() {
     list.innerHTML = strategyAvatars.map(av => {
         const isAct = av.key === activeStrategyAvatarKey;
         const wretched = isAvatarWretched(av);
+        const rich = !wretched && av.pnl >= 10000;
+        const ringCls = wretched
+            ? 'border-rose-500/70'
+            : rich
+                ? 'border-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.45)]'
+                : 'border-emerald-500/50';
+        const imgFilter = wretched
+            ? 'filter: grayscale(70%) brightness(72%);'
+            : rich
+                ? 'filter: saturate(115%) contrast(105%);'
+                : '';
         return `
-            <div onclick="loadProjectStrategy('${av.key}')" id="proj-${av.key}" class="project-item ${isAct ? 'active bg-white/[0.08] text-white border border-white/10' : 'text-slate-400 hover:text-white hover:bg-white/[0.03]'} p-2 rounded-lg flex items-center justify-between cursor-pointer transition-colors">
+            <div onclick="loadProjectStrategy('${av.key}')" id="proj-${av.key}" class="project-item ${isAct ? 'active bg-white/[0.08] text-white border border-white/10' : 'text-slate-400 hover:text-white hover:bg-white/[0.03]'} p-2 rounded-lg flex items-center cursor-pointer transition-colors">
                 <div class="flex items-center space-x-2.5 truncate">
                     <div class="relative shrink-0">
-                        <img src="${av.img}" alt="${av.name}" style="${wretched ? 'filter: grayscale(65%) brightness(75%);' : ''}" class="w-7 h-7 rounded-full object-cover border ${wretched ? 'border-rose-500/60' : 'border-emerald-500/40'} bg-[#07080A]">
+                        <img src="${av.img}" alt="${av.name}" style="${imgFilter}" class="w-7 h-7 rounded-full object-cover border ${ringCls} bg-[#07080A] transition-all">
                     </div>
                     <div class="truncate">
                         <span class="block truncate font-semibold ${isAct ? 'text-white' : 'text-slate-200'} leading-tight">${av.name}</span>
                         <span class="block truncate text-[10px] text-slate-400">${av.strategy}</span>
                     </div>
                 </div>
-                <span class="text-[10px] font-mono ${wretched ? 'text-rose-400' : 'text-emerald-400'} shrink-0">L${av.level}</span>
             </div>
         `;
     }).join('');
@@ -3565,15 +3575,12 @@ function renderAvatarHub() {
             return `
                 <div onclick="selectStrategyAvatar('${item.key}')" class="bg-white border ${isAct ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-black/[0.06] hover:border-black/[0.16]'} rounded-2xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] cursor-pointer transition-all flex flex-col justify-between">
                     <div>
-                        <div class="flex items-center justify-between mb-3">
-                            <div class="flex items-center space-x-3">
-                                <img src="${item.img}" alt="${item.name}" style="${wr ? 'filter: grayscale(70%) brightness(75%);' : ''}" class="w-11 h-11 rounded-full object-cover border-2 ${wr ? 'border-rose-500' : 'border-emerald-500'} bg-[#07080A]">
-                                <div>
-                                    <h4 class="text-sm font-bold text-[#1D1D1F]">${item.name}</h4>
-                                    <span class="text-[11px] text-[#86868B] block">${item.role}</span>
-                                </div>
+                        <div class="flex items-center space-x-3 mb-3">
+                            <img src="${item.img}" alt="${item.name}" style="${wr ? 'filter: grayscale(70%) brightness(75%);' : item.pnl >= 10000 ? 'filter: saturate(115%) contrast(105%);' : ''}" class="w-11 h-11 rounded-full object-cover border-2 ${wr ? 'border-rose-500' : item.pnl >= 10000 ? 'border-amber-400' : 'border-emerald-500'} bg-[#07080A]">
+                            <div>
+                                <h4 class="text-sm font-bold text-[#1D1D1F]">${item.name}</h4>
+                                <span class="text-[11px] text-[#86868B] block">${item.role}</span>
                             </div>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${wr ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}">L${item.level}</span>
                         </div>
                         <p class="text-xs font-semibold text-[#1D1D1F]">${item.strategy}</p>
                         <p class="text-[11px] font-mono text-[#86868B] mt-0.5">${item.pair} ${item.tf}m &bull; ${item.account}</p>
