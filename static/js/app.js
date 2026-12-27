@@ -3786,6 +3786,105 @@ function closeCreateAvatarModal() {
     }
 }
 
+let sidebarChosenPortrait = AVATAR_PORTRAIT_CATALOG[0];
+
+function openSidebarPmCreator() {
+    const sidebar = document.getElementById('studio-sidebar');
+    const floatBtn = document.getElementById('btn-floating-sidebar-toggle');
+    if (sidebar && sidebar.classList.contains('hidden')) {
+        sidebar.classList.remove('hidden');
+        if (floatBtn) floatBtn.classList.add('hidden');
+    }
+    const roster = document.getElementById('studio-pm-roster-view');
+    const creator = document.getElementById('studio-pm-creator-view');
+    if (roster) roster.classList.add('hidden');
+    if (creator) creator.classList.remove('hidden');
+    resetSidebarPmPortraitStep();
+    if (window.lucide) lucide.createIcons();
+}
+
+function closeSidebarPmCreator() {
+    const roster = document.getElementById('studio-pm-roster-view');
+    const creator = document.getElementById('studio-pm-creator-view');
+    if (creator) creator.classList.add('hidden');
+    if (roster) roster.classList.remove('hidden');
+}
+
+function resetSidebarPmPortraitStep() {
+    const grid = document.getElementById('sidebar-pm-portrait-grid');
+    const form = document.getElementById('sidebar-pm-name-form');
+    if (form) form.classList.add('hidden');
+    if (grid) {
+        grid.classList.remove('hidden');
+        grid.innerHTML = AVATAR_PORTRAIT_CATALOG.map((p, idx) => `
+            <button type="button" onclick="pickSidebarPmPortrait(${idx})" class="p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.10] border border-white/[0.08] hover:border-emerald-400/60 flex flex-col items-center text-center transition-all cursor-pointer group">
+                <img src="${p.src}" alt="${p.label}" class="w-14 h-14 rounded-full object-cover bg-[#050608] border border-white/15 group-hover:border-emerald-400 transition-colors mb-1.5">
+                <span class="text-[11px] font-semibold text-white block truncate w-full">${p.title}</span>
+            </button>
+        `).join('');
+    }
+}
+
+function pickSidebarPmPortrait(idx) {
+    const p = AVATAR_PORTRAIT_CATALOG[idx] || AVATAR_PORTRAIT_CATALOG[0];
+    sidebarChosenPortrait = p;
+    const grid = document.getElementById('sidebar-pm-portrait-grid');
+    const form = document.getElementById('sidebar-pm-name-form');
+    const imgEl = document.getElementById('sidebar-pm-chosen-img');
+    const titleEl = document.getElementById('sidebar-pm-chosen-title');
+    const nameInput = document.getElementById('sidebar-pm-name');
+    if (imgEl) imgEl.src = p.src;
+    if (titleEl) titleEl.textContent = p.title;
+    if (grid) grid.classList.add('hidden');
+    if (form) form.classList.remove('hidden');
+    if (nameInput) {
+        nameInput.value = '';
+        nameInput.focus();
+    }
+}
+
+function submitSidebarPmCreator(event) {
+    if (event) event.preventDefault();
+    const name = (document.getElementById('sidebar-pm-name')?.value || '').trim() || 'Julian Mercer';
+    const strategy = (document.getElementById('sidebar-pm-strategy')?.value || '').trim() || 'Custom Strategy';
+    const pair = ((document.getElementById('sidebar-pm-pair')?.value || 'EURUSD').trim() || 'EURUSD').toUpperCase();
+    const tf = document.getElementById('sidebar-pm-tf')?.value || '15';
+    const initials = name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'PM';
+    const key = 'custom_' + Date.now();
+
+    const newPm = {
+        key,
+        name,
+        initials,
+        role: sidebarChosenPortrait.title || 'Portfolio Manager',
+        strategy,
+        pair,
+        tf,
+        account: 'FTMO-Server3 #849201',
+        img: sidebarChosenPortrait.src,
+        level: 1,
+        xp: 100,
+        morale: 95,
+        sharpness: 90,
+        discipline: 98,
+        pnl: 0.00,
+        streak: 0,
+        rules: `Execute ${strategy} on ${pair} (${tf}m).`,
+        quote: `Ready to manage ${strategy} on ${pair} (${tf}m).`
+    };
+
+    strategyAvatars.unshift(newPm);
+    activeStrategyAvatarKey = key;
+    persistStrategyAvatars();
+    renderHeaderActiveAvatar();
+    renderStudioAvatarsList();
+    renderPmPillDropdown();
+    renderAvatarHub();
+    closeSidebarPmCreator();
+    loadProjectStrategy(key);
+    pushTraderNotification(name, initials, `Commissioned to Alpha Desk for ${strategy} (${pair} ${tf}m).`, key);
+}
+
 function renderCreateAvatarGallery() {
     const gal = document.getElementById('create-avatar-gallery');
     if (!gal) return;

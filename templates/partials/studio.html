@@ -25,18 +25,76 @@
                     </button>
 
                     <!-- Alpha Desk Portfolio Managers List -->
-                    <div class="pt-2 space-y-1">
+                    <div id="studio-pm-roster-view" class="pt-2 space-y-1">
                         <div class="flex items-center justify-between px-2 py-1 text-[10px] font-mono text-slate-500 uppercase tracking-widest">
                             <span>Alpha Desk</span>
                             <div class="flex items-center space-x-2">
                                 <span id="studio-traders-count" class="text-emerald-400">4</span>
-                                <button type="button" onclick="openCreateAvatarModal()" class="text-slate-400 hover:text-emerald-400 cursor-pointer" title="Commission Portfolio Manager">
+                                <button type="button" onclick="openSidebarPmCreator()" class="text-slate-400 hover:text-emerald-400 cursor-pointer" title="Commission Portfolio Manager">
                                     <i data-lucide="user-plus" class="w-3 h-3"></i>
                                 </button>
                             </div>
                         </div>
 
                         <div id="studio-avatars-list" class="space-y-1 font-sans text-xs"></div>
+                    </div>
+
+                    <!-- Inline Alpha Desk: Choose Portrait & Name Portfolio Manager -->
+                    <div id="studio-pm-creator-view" class="hidden pt-2 space-y-3">
+                        <div class="flex items-center justify-between px-1">
+                            <span class="text-[10px] font-mono text-emerald-400 uppercase tracking-widest">Select Manager</span>
+                            <button type="button" onclick="closeSidebarPmCreator()" class="text-[10px] font-semibold text-slate-400 hover:text-white flex items-center space-x-1 cursor-pointer">
+                                <i data-lucide="arrow-left" class="w-3 h-3"></i>
+                                <span>Back</span>
+                            </button>
+                        </div>
+
+                        <!-- Step 1: 3D Portrait Grid -->
+                        <div id="sidebar-pm-portrait-grid" class="grid grid-cols-2 gap-2"></div>
+
+                        <!-- Step 2: Name & Activate Selected Portrait -->
+                        <form id="sidebar-pm-name-form" onsubmit="submitSidebarPmCreator(event)" class="hidden space-y-2.5 pt-1">
+                            <div class="flex items-center justify-between p-2 rounded-xl bg-white/[0.05] border border-white/10">
+                                <div class="flex items-center space-x-2.5">
+                                    <img id="sidebar-pm-chosen-img" src="/static/img/avatars/marcus_vance.svg" alt="Chosen Portrait" class="w-9 h-9 rounded-full object-cover border border-emerald-400/60 bg-[#07080A]">
+                                    <div>
+                                        <span id="sidebar-pm-chosen-title" class="text-[11px] font-semibold text-white block">London Quant</span>
+                                        <span class="text-[9px] text-emerald-400 font-mono">Selected Portrait</span>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="resetSidebarPmPortraitStep()" class="text-[10px] text-slate-400 hover:text-white underline cursor-pointer">Change</button>
+                            </div>
+
+                            <div>
+                                <label for="sidebar-pm-name" class="block text-[10px] font-semibold text-slate-300 mb-1">Portfolio Manager Name</label>
+                                <input type="text" id="sidebar-pm-name" required placeholder="e.g. Julian Mercer" class="w-full bg-white/[0.05] border border-white/[0.12] rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                            </div>
+
+                            <div>
+                                <label for="sidebar-pm-strategy" class="block text-[10px] font-semibold text-slate-300 mb-1">Strategy Name</label>
+                                <input type="text" id="sidebar-pm-strategy" required placeholder="e.g. NY Killzone Sweep" class="w-full bg-white/[0.05] border border-white/[0.12] rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label for="sidebar-pm-pair" class="block text-[10px] font-semibold text-slate-300 mb-1">Pair</label>
+                                    <input type="text" id="sidebar-pm-pair" value="EURUSD" class="w-full bg-white/[0.05] border border-white/[0.12] rounded-lg px-2 py-1.5 text-[11px] font-mono text-white focus:outline-none focus:border-emerald-500">
+                                </div>
+                                <div>
+                                    <label for="sidebar-pm-tf" class="block text-[10px] font-semibold text-slate-300 mb-1">Timeframe</label>
+                                    <select id="sidebar-pm-tf" class="w-full bg-[#12151E] border border-white/[0.12] rounded-lg px-2 py-1.5 text-[11px] font-mono text-white focus:outline-none focus:border-emerald-500">
+                                        <option value="5">5m</option>
+                                        <option value="15" selected>15m</option>
+                                        <option value="60">1h</option>
+                                        <option value="240">4h</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold transition-all cursor-pointer">
+                                Activate Manager
+                            </button>
+                        </form>
                     </div>
 
                 </div>
@@ -199,7 +257,7 @@
                                         <div class="px-3 py-1 text-[9px] font-mono uppercase tracking-wider text-slate-500 border-b border-white/[0.06] mb-1">Alpha Desk &bull; Portfolio Managers</div>
                                         <div id="pm-pill-options" class="divide-y divide-white/[0.04]"></div>
                                         <div class="border-t border-white/[0.08] mt-1 pt-1 px-1.5">
-                                            <button type="button" onclick="closePmPillDropdown(); openCreateAvatarModal()" class="w-full px-2.5 py-2 rounded-lg text-left text-emerald-400 hover:bg-emerald-500/15 font-semibold flex items-center space-x-2 cursor-pointer transition-colors">
+                                            <button type="button" onclick="closePmPillDropdown(); openSidebarPmCreator()" class="w-full px-2.5 py-2 rounded-lg text-left text-emerald-400 hover:bg-emerald-500/15 font-semibold flex items-center space-x-2 cursor-pointer transition-colors">
                                                 <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
                                                 <span>Create Portfolio Manager</span>
                                             </button>
