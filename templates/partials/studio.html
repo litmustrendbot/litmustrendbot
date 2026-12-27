@@ -54,15 +54,12 @@
 
                         <!-- Step 2: Name & Activate Selected Portrait -->
                         <form id="sidebar-pm-name-form" onsubmit="submitSidebarPmCreator(event)" class="hidden space-y-2.5 pt-1">
-                            <div class="flex items-center justify-between p-2 rounded-xl bg-white/[0.05] border border-white/10">
-                                <div class="flex items-center space-x-2.5">
-                                    <img id="sidebar-pm-chosen-img" src="/static/img/avatars/marcus_vance.svg" alt="Chosen Portrait" class="w-9 h-9 rounded-full object-cover border border-emerald-400/60 bg-[#07080A]">
-                                    <div>
-                                        <span id="sidebar-pm-chosen-title" class="text-[11px] font-semibold text-white block">London Quant</span>
-                                        <span class="text-[9px] text-emerald-400 font-mono">Selected Portrait</span>
-                                    </div>
+                            <div class="flex items-center space-x-2.5 p-2 rounded-xl bg-white/[0.05] border border-white/10">
+                                <img id="sidebar-pm-chosen-img" src="/static/img/avatars/marcus_vance.svg" alt="Chosen Portrait" class="w-9 h-9 rounded-full object-cover border border-emerald-400/60 bg-[#07080A] shrink-0">
+                                <div class="min-w-0">
+                                    <span id="sidebar-pm-chosen-title" class="text-[11px] font-semibold text-white block truncate">London Quant</span>
+                                    <button type="button" onclick="resetSidebarPmPortraitStep()" class="text-[10px] text-emerald-400 hover:text-emerald-300 underline cursor-pointer">Change</button>
                                 </div>
-                                <button type="button" onclick="resetSidebarPmPortraitStep()" class="text-[10px] text-slate-400 hover:text-white underline cursor-pointer">Change</button>
                             </div>
 
                             <div>
