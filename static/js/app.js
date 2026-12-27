@@ -3320,6 +3320,7 @@ const defaultStrategyAvatars = [
         tf: '15',
         account: 'FTMO-Server3 #849201',
         img: '/static/img/avatars/marcus_vance.jpg',
+        fullImg: '/static/img/avatars/marcus_full.jpg',
         costume: 'emerald',
         attitude: 'Calculated & Unshakeable',
         characteristics: 'Patient sniper; waits for clean London session sweeps before striking.',
@@ -3345,6 +3346,7 @@ const defaultStrategyAvatars = [
         tf: '5',
         account: 'FTMO-Server3 #849201',
         img: '/static/img/avatars/kenji_sato.jpg',
+        fullImg: '/static/img/avatars/kenji_full.jpg',
         costume: 'cyber',
         attitude: 'Razor-Sharp & Methodical',
         characteristics: 'Algo-minded breakout specialist; thrives on Frankfurt open expansion.',
@@ -3395,6 +3397,7 @@ const defaultStrategyAvatars = [
         tf: '15',
         account: 'ICMarketsSC-Live04 #510442',
         img: '/static/img/avatars/viktor_kael.jpg',
+        fullImg: '/static/img/avatars/viktor_full.jpg',
         costume: 'gold',
         attitude: 'Bold & High-Conviction',
         characteristics: 'Aggressive liquidity hunter; strikes hard on NY COMEX displacement.',
@@ -3418,6 +3421,7 @@ let strategyAvatars = (JSON.parse(localStorage.getItem('lt_strategy_avatars') ||
         ...def,
         ...a,
         img: (a.img || def.img || '').replace('.svg', '.jpg'),
+        fullImg: a.fullImg || def.fullImg || (a.img || def.img || '').replace('.svg', '.jpg'),
         costume: a.costume || def.costume || 'emerald',
         attitude: a.attitude || def.attitude || 'Focused & Disciplined',
         characteristics: a.characteristics || def.characteristics || 'Rule-driven execution manager built to protect capital.',
@@ -3592,33 +3596,40 @@ function renderAvatarHub() {
     const xpBar = document.getElementById('avatar-xp-bar');
 
     if (img) {
-        img.src = av.img;
+        img.src = av.fullImg || av.img;
         img.style.filter = wretched ? 'grayscale(70%) contrast(118%) brightness(72%)' : 'none';
     }
     const costume = AVATAR_COSTUMES[av.costume] || AVATAR_COSTUMES.emerald;
     if (ring) {
         ring.className = wretched
-            ? 'relative w-44 h-44 sm:w-48 sm:h-48 rounded-full p-1 bg-gradient-to-tr from-rose-600 via-rose-500 to-slate-700 shadow-[0_0_40px_rgba(244,63,94,0.35)] transition-all'
-            : `relative w-44 h-44 sm:w-48 sm:h-48 rounded-full p-1 bg-gradient-to-tr ${costume.ring} transition-all`;
+            ? 'absolute bottom-6 left-1/2 -translate-x-1/2 w-56 h-10 rounded-full bg-gradient-to-r from-rose-600 via-rose-500 to-slate-700 opacity-45 blur-md pointer-events-none transition-all'
+            : `absolute bottom-6 left-1/2 -translate-x-1/2 w-56 h-10 rounded-full bg-gradient-to-r ${costume.ring} opacity-40 blur-md pointer-events-none transition-all`;
     }
     if (glow) {
         glow.className = wretched
-            ? 'absolute -top-24 -left-24 w-96 h-96 rounded-full blur-[120px] bg-rose-600/25 pointer-events-none transition-all'
-            : `absolute -top-24 -left-24 w-96 h-96 rounded-full blur-[120px] ${costume.glow} pointer-events-none transition-all`;
+            ? 'absolute -top-20 -left-20 w-[420px] h-[420px] rounded-full blur-[130px] bg-rose-600/25 pointer-events-none transition-all'
+            : `absolute -top-20 -left-20 w-[420px] h-[420px] rounded-full blur-[130px] ${costume.glow} pointer-events-none transition-all`;
     }
     if (lvlPill) {
         lvlPill.textContent = `LVL ${av.level} • ${rank}`;
         lvlPill.className = wretched
-            ? 'absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#090B10] border border-rose-500/70 text-[11px] font-mono font-bold text-rose-400 whitespace-nowrap shadow-lg'
-            : 'absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#090B10] border border-emerald-400/60 text-[11px] font-mono font-bold text-emerald-400 whitespace-nowrap shadow-lg';
+            ? 'absolute top-3.5 left-3.5 z-20 px-3 py-1 rounded-full bg-[#090B10]/90 border border-rose-500/70 text-[10px] font-mono font-bold text-rose-400 whitespace-nowrap shadow-md'
+            : 'absolute top-3.5 left-3.5 z-20 px-3 py-1 rounded-full bg-[#090B10]/90 border border-emerald-400/50 text-[10px] font-mono font-bold text-emerald-400 whitespace-nowrap shadow-md';
     }
     if (condBadge) {
         condBadge.className = wretched
-            ? 'mt-5 inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/35 text-[11px] font-semibold text-rose-400'
-            : 'mt-5 inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-semibold text-emerald-400';
+            ? 'absolute top-3.5 right-3.5 z-20 inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/35 text-[10px] font-semibold text-rose-400'
+            : 'absolute top-3.5 right-3.5 z-20 inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-semibold text-emerald-400';
         condBadge.innerHTML = wretched
-            ? `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span><span>Wretched &bull; Drawdown Stress</span>`
-            : `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>Thriving &bull; Peak Execution</span>`;
+            ? `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span><span>Wretched</span>`
+            : `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>Thriving</span>`;
+    }
+    const dotsEl = document.getElementById('avatar-carousel-dots');
+    if (dotsEl) {
+        dotsEl.innerHTML = strategyAvatars.map(item => {
+            const isAct = item.key === activeStrategyAvatarKey;
+            return `<button type="button" onclick="selectStrategyAvatar('${item.key}')" class="h-1.5 rounded-full transition-all cursor-pointer ${isAct ? 'w-6 bg-emerald-400' : 'w-1.5 bg-slate-300 hover:bg-slate-400'}" title="${item.name}"></button>`;
+        }).join('');
     }
     if (quoteEl) {
         quoteEl.textContent = wretched
@@ -3706,6 +3717,13 @@ function selectStrategyAvatar(key) {
     renderHeaderActiveAvatar();
     renderStudioAvatarsList();
     renderAvatarHub();
+}
+
+function cyclePortfolioManager(dir) {
+    if (!strategyAvatars.length) return;
+    const idx = strategyAvatars.findIndex(a => a.key === activeStrategyAvatarKey);
+    const nextIdx = (idx + dir + strategyAvatars.length) % strategyAvatars.length;
+    selectStrategyAvatar(strategyAvatars[nextIdx].key);
 }
 
 function changeAvatarCostume(costumeId) {

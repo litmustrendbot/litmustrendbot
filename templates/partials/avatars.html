@@ -12,29 +12,49 @@
                 </button>
             </div>
 
-            <!-- Active Avatar Showcase (3D Portrait + Progression + Condition) -->
-            <div id="avatar-showcase-card" class="rounded-[26px] bg-[#07080A] text-white border border-white/[0.10] p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.22)] mb-8 relative overflow-hidden">
-                <div id="avatar-showcase-glow" class="absolute -top-24 -left-24 w-96 h-96 rounded-full blur-[120px] bg-emerald-500/20 pointer-events-none transition-all"></div>
+            <!-- Active Avatar Showcase (Full-Body 3D Stage Left + Characteristics & Controls Right) -->
+            <div id="avatar-showcase-card" class="rounded-[28px] bg-[#050608] text-white border border-white/[0.10] p-6 sm:p-8 shadow-[0_24px_70px_rgba(0,0,0,0.32)] mb-8 relative overflow-hidden">
+                <div id="avatar-showcase-glow" class="absolute -top-20 -left-20 w-[420px] h-[420px] rounded-full blur-[130px] bg-emerald-500/20 pointer-events-none transition-all"></div>
                 <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                    <!-- Left: 3D Portrait & Condition State -->
-                    <div class="lg:col-span-4 flex flex-col items-center text-center">
-                        <div id="avatar-showcase-ring" class="relative w-44 h-44 sm:w-48 sm:h-48 rounded-full p-1 bg-gradient-to-tr from-emerald-400 via-teal-300 to-amber-300 shadow-[0_0_40px_rgba(16,185,129,0.35)] transition-all">
-                            <img id="avatar-showcase-img" src="/static/img/avatars/marcus_vance.jpg" alt="Strategy Manager 3D Avatar" class="w-full h-full rounded-full object-cover bg-[#050608] transition-all duration-500">
-                            <span id="avatar-showcase-lvl-pill" class="absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#090B10] border border-emerald-400/60 text-[11px] font-mono font-bold text-emerald-400 whitespace-nowrap shadow-lg">
+                    <!-- Left: Full-Body 3D Character Standee + Carousel Controls -->
+                    <div class="lg:col-span-5 flex flex-col items-center text-center relative">
+                        <div class="relative w-full flex items-center justify-center min-h-[380px] sm:min-h-[430px] rounded-3xl bg-gradient-to-b from-white/[0.03] to-black/60 border border-white/[0.07] overflow-hidden px-10 py-4">
+                            <!-- Carousel Previous Button -->
+                            <button type="button" onclick="cyclePortfolioManager(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white hover:text-black border border-white/[0.15] text-white flex items-center justify-center transition-all cursor-pointer shadow-lg" title="Previous Portfolio Manager">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            </button>
+
+                            <!-- Glowing Pedestal Ring -->
+                            <div id="avatar-showcase-ring" class="absolute bottom-6 left-1/2 -translate-x-1/2 w-56 h-10 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300 opacity-35 blur-md pointer-events-none transition-all"></div>
+
+                            <!-- Full-Body 3D Character Render -->
+                            <img id="avatar-showcase-img" src="/static/img/avatars/marcus_vance.jpg" alt="Strategy Manager 3D Character" class="relative z-10 h-[340px] sm:h-[395px] w-auto max-w-full object-contain drop-shadow-[0_18px_35px_rgba(0,0,0,0.85)] transition-all duration-500">
+
+                            <!-- Carousel Next Button -->
+                            <button type="button" onclick="cyclePortfolioManager(1)" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white hover:text-black border border-white/[0.15] text-white flex items-center justify-center transition-all cursor-pointer shadow-lg" title="Next Portfolio Manager">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+
+                            <!-- Level & Condition Overlay Badges -->
+                            <span id="avatar-showcase-lvl-pill" class="absolute top-3.5 left-3.5 z-20 px-3 py-1 rounded-full bg-[#090B10]/90 border border-emerald-400/50 text-[10px] font-mono font-bold text-emerald-400 whitespace-nowrap shadow-md">
                                 LVL 7 &bull; SENIOR QUANT
                             </span>
+                            <div id="avatar-condition-badge" class="absolute top-3.5 right-3.5 z-20 inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-semibold text-emerald-400">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span>Thriving</span>
+                            </div>
                         </div>
-                        <div id="avatar-condition-badge" class="mt-5 inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-semibold text-emerald-400">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span>Thriving &bull; Peak Execution</span>
-                        </div>
-                        <p id="avatar-showcase-quote" class="text-xs text-slate-300 italic mt-3 max-w-xs leading-relaxed">
+
+                        <!-- Carousel Dot Indicators -->
+                        <div id="avatar-carousel-dots" class="flex items-center justify-center space-x-2 mt-3.5"></div>
+
+                        <p id="avatar-showcase-quote" class="text-xs text-slate-300 italic mt-2.5 max-w-sm leading-relaxed">
                             "London liquidity is clean today. Staying patient for the 15m sweep."
                         </p>
                     </div>
 
-                    <!-- Right: Game Stats, XP Bar, Perks & Live Controls -->
-                    <div class="lg:col-span-8 space-y-5">
+                    <!-- Right: Characteristics, Costume, Stats, Likes & Dislikes -->
+                    <div class="lg:col-span-7 space-y-5">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                             <div>
                                 <h3 id="avatar-showcase-name" class="text-2xl font-extrabold tracking-tight text-white">Marcus Vance</h3>
