@@ -1,1 +1,197 @@
+        <!-- FULL PAGE: STRATEGY MANAGER AVATAR HUB & GAMES           -->
+        <!-- ======================================================== -->
+        <section id="section-avatars" class="tab-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1D1D1F]">Alpha Desk &mdash; Portfolio Managers</h2>
+                    <p class="text-xs sm:text-sm text-[#6E6E73] mt-1">Your dedicated Portfolio Managers executing strategies in real time&mdash;upgrading with profits, recovering from drawdowns, and sharpening their edge.</p>
+                </div>
+                <button type="button" onclick="openCreateAvatarModal()" class="inline-flex items-center space-x-2 bg-[#16A34A] hover:bg-[#15803D] text-white px-5 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition-all cursor-pointer">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span>Commission Manager</span>
+                </button>
+            </div>
 
+            <!-- Active Avatar Showcase (3D Portrait + Progression + Condition) -->
+            <div id="avatar-showcase-card" class="rounded-[26px] bg-[#07080A] text-white border border-white/[0.10] p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.22)] mb-8 relative overflow-hidden">
+                <div id="avatar-showcase-glow" class="absolute -top-24 -left-24 w-96 h-96 rounded-full blur-[120px] bg-emerald-500/20 pointer-events-none transition-all"></div>
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Left: 3D Portrait & Condition State -->
+                    <div class="lg:col-span-4 flex flex-col items-center text-center">
+                        <div id="avatar-showcase-ring" class="relative w-44 h-44 sm:w-48 sm:h-48 rounded-full p-1 bg-gradient-to-tr from-emerald-400 via-teal-300 to-amber-300 shadow-[0_0_40px_rgba(16,185,129,0.35)] transition-all">
+                            <img id="avatar-showcase-img" src="/static/img/avatars/marcus_vance.jpg" alt="Strategy Manager 3D Avatar" class="w-full h-full rounded-full object-cover bg-[#050608] transition-all duration-500">
+                            <span id="avatar-showcase-lvl-pill" class="absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#090B10] border border-emerald-400/60 text-[11px] font-mono font-bold text-emerald-400 whitespace-nowrap shadow-lg">
+                                LVL 7 &bull; SENIOR QUANT
+                            </span>
+                        </div>
+                        <div id="avatar-condition-badge" class="mt-5 inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-semibold text-emerald-400">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>Thriving &bull; Peak Execution</span>
+                        </div>
+                        <p id="avatar-showcase-quote" class="text-xs text-slate-300 italic mt-3 max-w-xs leading-relaxed">
+                            "London liquidity is clean today. Staying patient for the 15m sweep."
+                        </p>
+                    </div>
+
+                    <!-- Right: Game Stats, XP Bar, Perks & Live Controls -->
+                    <div class="lg:col-span-8 space-y-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+                            <div>
+                                <h3 id="avatar-showcase-name" class="text-2xl font-extrabold tracking-tight text-white">Marcus Vance</h3>
+                                <p id="avatar-showcase-meta" class="text-xs text-slate-400 font-mono mt-0.5">London Liquidity Sweep &bull; EURUSD 15m &bull; FTMO #849201</p>
+                            </div>
+                            <div class="text-left sm:text-right">
+                                <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">Avatar Net P&amp;L</span>
+                                <span id="avatar-showcase-pnl" class="text-xl font-bold font-mono text-emerald-400">+$14,210.00</span>
+                            </div>
+                        </div>
+
+                        <!-- XP Progress -->
+                        <div>
+                            <div class="flex items-center justify-between text-xs mb-1.5">
+                                <span class="font-semibold text-slate-200">Rank Progression</span>
+                                <span id="avatar-xp-label" class="font-mono text-emerald-400">740 / 1,000 XP to LVL 8</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-white/[0.08] rounded-full overflow-hidden">
+                                <div id="avatar-xp-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 rounded-full transition-all duration-500" style="width: 74%"></div>
+                            </div>
+                        </div>
+
+                        <!-- 3 Core Condition Bars -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="bg-white/[0.04] border border-white/[0.08] rounded-2xl p-3.5">
+                                <div class="flex items-center justify-between text-[11px] mb-1.5">
+                                    <span class="text-slate-400 font-medium">Morale</span>
+                                    <span id="avatar-stat-morale" class="font-mono font-bold text-emerald-400">92%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-white/[0.08] rounded-full overflow-hidden">
+                                    <div id="avatar-bar-morale" class="h-full bg-emerald-400 rounded-full transition-all" style="width: 92%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-white/[0.04] border border-white/[0.08] rounded-2xl p-3.5">
+                                <div class="flex items-center justify-between text-[11px] mb-1.5">
+                                    <span class="text-slate-400 font-medium">Sharpness</span>
+                                    <span id="avatar-stat-sharpness" class="font-mono font-bold text-white">88%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-white/[0.08] rounded-full overflow-hidden">
+                                    <div id="avatar-bar-sharpness" class="h-full bg-cyan-400 rounded-full transition-all" style="width: 88%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-white/[0.04] border border-white/[0.08] rounded-2xl p-3.5">
+                                <div class="flex items-center justify-between text-[11px] mb-1.5">
+                                    <span class="text-slate-400 font-medium">Discipline</span>
+                                    <span id="avatar-stat-discipline" class="font-mono font-bold text-emerald-400">96%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-white/[0.08] rounded-full overflow-hidden">
+                                    <div id="avatar-bar-discipline" class="h-full bg-emerald-400 rounded-full transition-all" style="width: 96%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Unlocked Upgrades & Live Actions -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                            <div id="avatar-upgrades-list" class="flex flex-wrap items-center gap-2 text-[10px] font-mono"></div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="simulateAvatarTrade(true)" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition-all cursor-pointer">
+                                    + Win Trade (Upgrade)
+                                </button>
+                                <button type="button" onclick="simulateAvatarTrade(false)" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-semibold transition-all cursor-pointer">
+                                    - Loss Trade (Wretched)
+                                </button>
+                                <button type="button" onclick="boostAvatarMorale()" class="px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.12] text-white text-xs font-semibold transition-all cursor-pointer">
+                                    Send Coffee (+Morale)
+                                </button>
+                                <button type="button" onclick="chatWithActiveAvatar()" class="px-4 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-black text-xs font-bold transition-all cursor-pointer">
+                                    Chat with Manager &rarr;
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Costume Customizer & Character Dossier -->
+                        <div class="pt-4 mt-2 border-t border-white/[0.08] grid grid-cols-1 md:grid-cols-12 gap-4">
+                            <!-- Costume Switcher -->
+                            <div class="md:col-span-5 bg-white/[0.03] border border-white/[0.07] rounded-2xl p-3.5">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Costume &amp; Aura</span>
+                                    <span id="avatar-costume-label" class="text-[10px] font-semibold text-emerald-400">Emerald Varsity</span>
+                                </div>
+                                <div id="avatar-costume-options" class="flex flex-wrap gap-1.5"></div>
+                            </div>
+
+                            <!-- Attitude, Characteristics, Likes & Dislikes -->
+                            <div class="md:col-span-7 bg-white/[0.03] border border-white/[0.07] rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+                                <div>
+                                    <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">Attitude</span>
+                                    <span id="avatar-dossier-attitude" class="text-white font-semibold mt-0.5 block">Calculated &amp; Unshakeable</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">Characteristics</span>
+                                    <span id="avatar-dossier-traits" class="text-slate-200 mt-0.5 block">Patient sniper; waits for London sweeps</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] font-mono uppercase tracking-wider text-emerald-400 block">Likes</span>
+                                    <span id="avatar-dossier-likes" class="text-slate-200 mt-0.5 block">15m FVG retests, tight spreads, 1:2.5+ R:R</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] font-mono uppercase tracking-wider text-rose-400 block">Dislikes</span>
+                                    <span id="avatar-dossier-dislikes" class="text-slate-200 mt-0.5 block">NFP whipsaws, chasing candles, wide SL</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Games & Activities -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Game 1: Chart Sniper Challenge -->
+                <div class="bg-white border border-black/[0.06] rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[10px] font-bold uppercase tracking-wider">Mini-Game &bull; +60 XP</span>
+                            <span id="sniper-streak-badge" class="text-[11px] font-mono font-semibold text-[#6E6E73]">Streak: 0</span>
+                        </div>
+                        <h3 class="text-base font-bold text-[#1D1D1F]">Chart Sniper Challenge</h3>
+                        <p id="sniper-scenario-text" class="text-xs text-[#6E6E73] mt-1.5 leading-relaxed">
+                            EURUSD sweeps the Asian High at 1.0865 with a long upper rejection wick and closes back inside the range on a 15m FVG. Your call?
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 mt-5">
+                        <button type="button" onclick="playSniperGame('BUY')" class="py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold transition-all cursor-pointer">
+                            Call BUY (Long)
+                        </button>
+                        <button type="button" onclick="playSniperGame('SELL')" class="py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition-all cursor-pointer">
+                            Call SELL (Short)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Game 2: Risk & Discipline Recovery Drill -->
+                <div class="bg-white border border-black/[0.06] rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-[#1D1D1F] text-[10px] font-bold uppercase tracking-wider">Recovery Drill &bull; +50 XP</span>
+                            <span class="text-[11px] font-mono font-semibold text-emerald-600">Heals Wretched State</span>
+                        </div>
+                        <h3 class="text-base font-bold text-[#1D1D1F]">Trader Discipline Drill</h3>
+                        <p id="drill-question-text" class="text-xs text-[#6E6E73] mt-1.5 leading-relaxed">
+                            US CPI releases in 4 minutes and EURUSD spread spikes to 3.4 pips. Your avatar spots a partial setup—what is the disciplined move?
+                        </p>
+                    </div>
+                    <div id="drill-options-wrap" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-5">
+                        <button type="button" onclick="answerDisciplineDrill(false)" class="py-2 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-black/[0.08] text-[11px] font-semibold text-[#1D1D1F] transition-all cursor-pointer">Enter Full Size</button>
+                        <button type="button" onclick="answerDisciplineDrill(true)" class="py-2 px-3 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-black/[0.08] hover:border-emerald-300 text-[11px] font-semibold text-[#1D1D1F] transition-all cursor-pointer">Pause Until Spread Normalizes</button>
+                        <button type="button" onclick="answerDisciplineDrill(false)" class="py-2 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-black/[0.08] text-[11px] font-semibold text-[#1D1D1F] transition-all cursor-pointer">Widen Stop Loss 2x</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Roster Grid -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-bold text-[#1D1D1F]">Alpha Desk Roster</h3>
+                    <span class="text-xs text-[#86868B]">Select a Portfolio Manager to set them active in the header</span>
+                </div>
+                <div id="avatar-roster-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+            </div>
+        </section>

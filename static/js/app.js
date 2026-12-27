@@ -3301,6 +3301,14 @@ const AVATAR_PORTRAIT_CATALOG = [
     { id: 'dante', label: 'Dante', src: '/static/img/avatars/dante_cole.jpg', title: 'NY Killzone' }
 ];
 
+const AVATAR_COSTUMES = {
+    emerald: { id: 'emerald', name: 'Emerald Varsity', ring: 'from-emerald-400 via-teal-300 to-emerald-500 shadow-[0_0_40px_rgba(16,185,129,0.38)]', glow: 'bg-emerald-500/20', headerRing: 'from-emerald-400 to-teal-300 shadow-[0_0_14px_rgba(16,185,129,0.45)]' },
+    gold: { id: 'gold', name: 'Gold Prestige', ring: 'from-amber-400 via-yellow-300 to-amber-500 shadow-[0_0_42px_rgba(251,191,36,0.45)]', glow: 'bg-amber-500/20', headerRing: 'from-amber-400 to-yellow-300 shadow-[0_0_16px_rgba(251,191,36,0.5)]' },
+    cyber: { id: 'cyber', name: 'Cyber Cyan', ring: 'from-cyan-400 via-sky-300 to-blue-500 shadow-[0_0_40px_rgba(34,211,238,0.40)]', glow: 'bg-cyan-500/20', headerRing: 'from-cyan-400 to-blue-400 shadow-[0_0_14px_rgba(34,211,238,0.45)]' },
+    royal: { id: 'royal', name: 'Royal Violet', ring: 'from-purple-400 via-fuchsia-400 to-indigo-500 shadow-[0_0_40px_rgba(168,85,247,0.40)]', glow: 'bg-purple-500/20', headerRing: 'from-purple-400 to-indigo-400 shadow-[0_0_14px_rgba(168,85,247,0.45)]' },
+    obsidian: { id: 'obsidian', name: 'Obsidian Stealth', ring: 'from-slate-300 via-slate-500 to-slate-700 shadow-[0_0_32px_rgba(148,163,184,0.28)]', glow: 'bg-slate-400/15', headerRing: 'from-slate-300 to-slate-500 shadow-[0_0_12px_rgba(148,163,184,0.35)]' }
+};
+
 const defaultStrategyAvatars = [
     {
         key: 'london_sweep',
@@ -3312,6 +3320,11 @@ const defaultStrategyAvatars = [
         tf: '15',
         account: 'FTMO-Server3 #849201',
         img: '/static/img/avatars/marcus_vance.jpg',
+        costume: 'emerald',
+        attitude: 'Calculated & Unshakeable',
+        characteristics: 'Patient sniper; waits for clean London session sweeps before striking.',
+        likes: '15m FVG retests, tight 1.2p spreads, 1:2.5+ R:R',
+        dislikes: 'NFP whipsaws, chasing candles, widening stop losses',
         level: 7,
         xp: 740,
         morale: 92,
@@ -3332,6 +3345,11 @@ const defaultStrategyAvatars = [
         tf: '5',
         account: 'FTMO-Server3 #849201',
         img: '/static/img/avatars/kenji_sato.jpg',
+        costume: 'cyber',
+        attitude: 'Razor-Sharp & Methodical',
+        characteristics: 'Algo-minded breakout specialist; thrives on Frankfurt open expansion.',
+        likes: 'Tight 25-pip Tokyo boxes, 5m momentum candles, zero hesitation',
+        dislikes: 'Overextended Asian ranges >45p, bank holiday chop',
         level: 5,
         xp: 480,
         morale: 84,
@@ -3352,6 +3370,11 @@ const defaultStrategyAvatars = [
         tf: '60',
         account: 'ICMarketsSC-Live04 #510442',
         img: '/static/img/avatars/elena_rostova.jpg',
+        costume: 'royal',
+        attitude: 'Poised & Macro-Driven',
+        characteristics: 'Calm trend follower; rides multi-session institutional order flow.',
+        likes: 'Clean H4 structure, 50 EMA pinbar rejections, trailing stops',
+        dislikes: 'Flat sideways EMAs, counter-trend scalping, FOMC spikes',
         level: 4,
         xp: 310,
         morale: 78,
@@ -3372,6 +3395,11 @@ const defaultStrategyAvatars = [
         tf: '15',
         account: 'ICMarketsSC-Live04 #510442',
         img: '/static/img/avatars/viktor_kael.jpg',
+        costume: 'gold',
+        attitude: 'Bold & High-Conviction',
+        characteristics: 'Aggressive liquidity hunter; strikes hard on NY COMEX displacement.',
+        likes: 'High-volume H4 Order Blocks, London Fix momentum, 1:3+ runners',
+        dislikes: 'Low-volume Friday afternoons, mid-range chop',
         level: 6,
         xp: 620,
         morale: 90,
@@ -3384,10 +3412,19 @@ const defaultStrategyAvatars = [
     }
 ];
 
-let strategyAvatars = (JSON.parse(localStorage.getItem('lt_strategy_avatars') || 'null') || defaultStrategyAvatars).map(a => ({
-    ...a,
-    img: (a.img || '').replace('.svg', '.jpg')
-}));
+let strategyAvatars = (JSON.parse(localStorage.getItem('lt_strategy_avatars') || 'null') || defaultStrategyAvatars).map(a => {
+    const def = defaultStrategyAvatars.find(d => d.key === a.key) || {};
+    return {
+        ...def,
+        ...a,
+        img: (a.img || def.img || '').replace('.svg', '.jpg'),
+        costume: a.costume || def.costume || 'emerald',
+        attitude: a.attitude || def.attitude || 'Focused & Disciplined',
+        characteristics: a.characteristics || def.characteristics || 'Rule-driven execution manager built to protect capital.',
+        likes: a.likes || def.likes || 'Clean structure, high R:R setups, tight spreads',
+        dislikes: a.dislikes || def.dislikes || 'News spikes, overleveraging, emotional overrides'
+    };
+});
 let activeStrategyAvatarKey = localStorage.getItem('lt_active_avatar_key') || 'london_sweep';
 let selectedCreateAvatarImg = AVATAR_PORTRAIT_CATALOG[0].src;
 let sniperStreak = 0;
@@ -3491,12 +3528,11 @@ function renderHeaderActiveAvatar() {
         imgEl.src = av.img;
         imgEl.style.filter = wretched ? 'grayscale(65%) contrast(115%) brightness(75%)' : 'none';
     }
+    const costume = AVATAR_COSTUMES[av.costume] || AVATAR_COSTUMES.emerald;
     if (ringEl) {
         ringEl.className = wretched
             ? 'w-9 h-9 rounded-full p-0.5 bg-gradient-to-tr from-rose-600 to-amber-700 shadow-[0_0_14px_rgba(244,63,94,0.45)] transition-all'
-            : av.level >= 7
-                ? 'w-9 h-9 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 via-teal-300 to-amber-300 shadow-[0_0_16px_rgba(16,185,129,0.5)] transition-all'
-                : 'w-9 h-9 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 to-teal-300 shadow-[0_0_12px_rgba(16,185,129,0.35)] transition-all';
+            : `w-9 h-9 rounded-full p-0.5 bg-gradient-to-tr ${costume.headerRing} transition-all`;
     }
     if (typeof renderPmPillDropdown === 'function') renderPmPillDropdown();
 }
@@ -3559,15 +3595,16 @@ function renderAvatarHub() {
         img.src = av.img;
         img.style.filter = wretched ? 'grayscale(70%) contrast(118%) brightness(72%)' : 'none';
     }
+    const costume = AVATAR_COSTUMES[av.costume] || AVATAR_COSTUMES.emerald;
     if (ring) {
         ring.className = wretched
             ? 'relative w-44 h-44 sm:w-48 sm:h-48 rounded-full p-1 bg-gradient-to-tr from-rose-600 via-rose-500 to-slate-700 shadow-[0_0_40px_rgba(244,63,94,0.35)] transition-all'
-            : 'relative w-44 h-44 sm:w-48 sm:h-48 rounded-full p-1 bg-gradient-to-tr from-emerald-400 via-teal-300 to-amber-300 shadow-[0_0_40px_rgba(16,185,129,0.35)] transition-all';
+            : `relative w-44 h-44 sm:w-48 sm:h-48 rounded-full p-1 bg-gradient-to-tr ${costume.ring} transition-all`;
     }
     if (glow) {
         glow.className = wretched
             ? 'absolute -top-24 -left-24 w-96 h-96 rounded-full blur-[120px] bg-rose-600/25 pointer-events-none transition-all'
-            : 'absolute -top-24 -left-24 w-96 h-96 rounded-full blur-[120px] bg-emerald-500/20 pointer-events-none transition-all';
+            : `absolute -top-24 -left-24 w-96 h-96 rounded-full blur-[120px] ${costume.glow} pointer-events-none transition-all`;
     }
     if (lvlPill) {
         lvlPill.textContent = `LVL ${av.level} • ${rank}`;
@@ -3617,6 +3654,22 @@ function renderAvatarHub() {
         ).join('');
     }
 
+    // Costume Customizer & Character Dossier
+    const costumeLbl = document.getElementById('avatar-costume-label');
+    const costumeOpts = document.getElementById('avatar-costume-options');
+    if (costumeLbl) costumeLbl.textContent = costume.name;
+    if (costumeOpts) {
+        costumeOpts.innerHTML = Object.values(AVATAR_COSTUMES).map(c => {
+            const isSel = c.id === costume.id;
+            return `<button type="button" onclick="changeAvatarCostume('${c.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${isSel ? 'bg-white text-black' : 'bg-white/[0.06] text-slate-300 hover:bg-white/[0.12] hover:text-white'}">${c.name}</button>`;
+        }).join('');
+    }
+    const setDossier = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setDossier('avatar-dossier-attitude', av.attitude || 'Calculated & Unshakeable');
+    setDossier('avatar-dossier-traits', av.characteristics || 'Disciplined institutional execution.');
+    setDossier('avatar-dossier-likes', av.likes || 'Clean liquidity sweeps, tight spreads.');
+    setDossier('avatar-dossier-dislikes', av.dislikes || 'News spikes, chasing candles.');
+
     // Roster grid
     const grid = document.getElementById('avatar-roster-grid');
     if (grid) {
@@ -3653,6 +3706,16 @@ function selectStrategyAvatar(key) {
     renderHeaderActiveAvatar();
     renderStudioAvatarsList();
     renderAvatarHub();
+}
+
+function changeAvatarCostume(costumeId) {
+    const av = getActiveStrategyAvatar();
+    if (!av || !AVATAR_COSTUMES[costumeId]) return;
+    av.costume = costumeId;
+    persistStrategyAvatars();
+    renderHeaderActiveAvatar();
+    renderAvatarHub();
+    showToast(`${av.name} equipped ${AVATAR_COSTUMES[costumeId].name} costume!`);
 }
 
 function grantAvatarXP(av, xpAmount) {
