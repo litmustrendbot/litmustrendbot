@@ -3320,7 +3320,7 @@ const defaultStrategyAvatars = [
         tf: '15',
         account: 'FTMO-Server3 #849201',
         img: '/static/img/avatars/marcus_vance.jpg',
-        fullImg: '/static/img/avatars/marcus_full.jpg',
+        fullImg: '/static/img/avatars/marcus_full.png',
         costume: 'emerald',
         attitude: 'Calculated & Unshakeable',
         characteristics: 'Patient sniper; waits for clean London session sweeps before striking.',
@@ -3346,7 +3346,7 @@ const defaultStrategyAvatars = [
         tf: '5',
         account: 'FTMO-Server3 #849201',
         img: '/static/img/avatars/kenji_sato.jpg',
-        fullImg: '/static/img/avatars/kenji_full.jpg',
+        fullImg: '/static/img/avatars/kenji_full.png',
         costume: 'cyber',
         attitude: 'Razor-Sharp & Methodical',
         characteristics: 'Algo-minded breakout specialist; thrives on Frankfurt open expansion.',
@@ -3397,7 +3397,7 @@ const defaultStrategyAvatars = [
         tf: '15',
         account: 'ICMarketsSC-Live04 #510442',
         img: '/static/img/avatars/viktor_kael.jpg',
-        fullImg: '/static/img/avatars/viktor_full.jpg',
+        fullImg: '/static/img/avatars/viktor_full.png',
         costume: 'gold',
         attitude: 'Bold & High-Conviction',
         characteristics: 'Aggressive liquidity hunter; strikes hard on NY COMEX displacement.',
@@ -3421,7 +3421,7 @@ let strategyAvatars = (JSON.parse(localStorage.getItem('lt_strategy_avatars') ||
         ...def,
         ...a,
         img: (a.img || def.img || '').replace('.svg', '.jpg'),
-        fullImg: a.fullImg || def.fullImg || (a.img || def.img || '').replace('.svg', '.jpg'),
+        fullImg: (def.fullImg || a.fullImg || (a.img || def.img || '').replace('.svg', '.jpg')),
         costume: a.costume || def.costume || 'emerald',
         attitude: a.attitude || def.attitude || 'Focused & Disciplined',
         characteristics: a.characteristics || def.characteristics || 'Rule-driven execution manager built to protect capital.',
@@ -3618,26 +3618,24 @@ function renderAvatarHub() {
     }
     if (condBadge) {
         condBadge.className = wretched
-            ? 'absolute top-3.5 right-3.5 z-20 inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/35 text-[10px] font-semibold text-rose-400'
-            : 'absolute top-3.5 right-3.5 z-20 inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-semibold text-emerald-400';
-        condBadge.innerHTML = wretched
-            ? `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span><span>Wretched</span>`
-            : `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>Thriving</span>`;
+            ? 'text-xs font-semibold text-rose-600'
+            : 'text-xs font-semibold text-emerald-600';
+        condBadge.textContent = wretched ? 'Wretched' : 'Thriving';
     }
     const dotsEl = document.getElementById('avatar-carousel-dots');
     if (dotsEl) {
         dotsEl.innerHTML = strategyAvatars.map(item => {
             const isAct = item.key === activeStrategyAvatarKey;
-            return `<button type="button" onclick="selectStrategyAvatar('${item.key}')" class="h-1.5 rounded-full transition-all cursor-pointer ${isAct ? 'w-6 bg-emerald-400' : 'w-1.5 bg-slate-300 hover:bg-slate-400'}" title="${item.name}"></button>`;
+            return `<button type="button" onclick="selectStrategyAvatar('${item.key}')" class="h-1.5 rounded-full transition-all cursor-pointer ${isAct ? 'w-6 bg-[#1D1D1F]' : 'w-1.5 bg-black/15 hover:bg-black/30'}" title="${item.name}"></button>`;
         }).join('');
     }
+    if (nameEl) nameEl.textContent = av.name;
+    if (metaEl) metaEl.textContent = `${av.strategy} • ${av.role}`;
     if (quoteEl) {
         quoteEl.textContent = wretched
             ? `"Tough drawdown... Send coffee or run a Discipline Drill with me to lock focus back in."`
             : `"${av.quote}"`;
     }
-    if (nameEl) nameEl.textContent = av.name;
-    if (metaEl) metaEl.textContent = `${av.strategy} • ${av.pair} ${av.tf}m • ${av.account}`;
     if (pnlEl) {
         pnlEl.textContent = `${av.pnl >= 0 ? '+' : '-'}$${Math.abs(av.pnl).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
         pnlEl.className = `text-xl font-bold font-mono ${av.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
