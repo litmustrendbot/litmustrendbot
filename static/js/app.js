@@ -3847,8 +3847,8 @@ function submitSidebarPmCreator(event) {
     if (event) event.preventDefault();
     const name = (document.getElementById('sidebar-pm-name')?.value || '').trim() || 'Julian Mercer';
     const strategy = (document.getElementById('sidebar-pm-strategy')?.value || '').trim() || 'Custom Strategy';
-    const pair = ((document.getElementById('sidebar-pm-pair')?.value || 'EURUSD').trim() || 'EURUSD').toUpperCase();
-    const tf = document.getElementById('sidebar-pm-tf')?.value || '15';
+    const pair = currentPair || 'EURUSD';
+    const tf = String(currentTimeframe || '15');
     const initials = name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'PM';
     const key = 'custom_' + Date.now();
 
