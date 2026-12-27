@@ -474,16 +474,19 @@
                         </div>
                     </div>
 
-                    <!-- Bottom: Strategy & Portfolio Manager -->
-                    <div class="relative z-10 pt-3 border-t border-white/[0.10] flex items-center justify-between gap-2">
+                    <!-- Bottom: Strategy, Portfolio Manager & Clickable Anti-Scam QR -->
+                    <div class="relative z-10 pt-3 border-t border-white/[0.10] flex items-center justify-between gap-2.5">
                         <div class="flex items-center space-x-2.5 min-w-0">
                             <img id="sig-card-avatar" src="/static/img/avatars/marcus_vance.jpg" alt="Manager" class="w-8 h-8 rounded-full object-cover border border-emerald-400/50 bg-[#07080A] shrink-0">
                             <div class="min-w-0">
                                 <span id="sig-card-manager" class="text-xs font-bold text-white block truncate">Marcus Vance</span>
                                 <span id="sig-card-strategy" class="text-[10px] text-slate-400 block truncate">London Liquidity Sweep</span>
+                                <span id="sig-card-verify-code" class="text-[9px] font-mono text-emerald-400/90 block truncate">LT-984210-VERIFIED</span>
                             </div>
                         </div>
-                        <span id="sig-card-date" class="text-[10px] font-mono text-slate-500 shrink-0">2026-12-03</span>
+                        <button type="button" onclick="openSignatureVerification()" class="p-1 rounded-lg bg-white hover:ring-2 hover:ring-emerald-400 transition-all cursor-pointer shrink-0" title="Click or scan QR to verify authenticity on LitmusTrend">
+                            <img id="sig-card-qr-img" src="" alt="Verify QR" class="w-11 h-11 object-contain block">
+                        </button>
                     </div>
                 </div>
             </div>

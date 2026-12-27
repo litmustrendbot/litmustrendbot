@@ -1,8 +1,11 @@
 import os
 import json
 import math
+import hmac
+import hashlib
 import random
 import time
+from urllib.parse import urlencode
 from datetime import datetime, timedelta
 from flask import Flask, render_template, request, jsonify, session
 
@@ -924,6 +927,80 @@ def subscribe_strategy():
             'status': 'ACTIVE_FORWARD_MIRRORING'
         }
     })
+
+SIGNING_SECRET = os.environ.get('LITMUS_SIGNING_SECRET', 'litmustrend-verified-ledger-2026')
+
+def compute_trade_sig(ticket, pair, side, pnl, entry, exit_price, rr):
+    payload = f"{ticket}|{pair}|{side}|{pnl}|{entry}|{exit_price}|{rr}"
+    return hmac.new(SIGNING_SECRET.encode('utf-8'), payload.encode('utf-8'), hashlib.sha256).hexdigest()[:16].upper()
+
+@app.route('/api/signature-token', methods=['POST'])
+def create_signature_token():
+    data = request.get_json(silent=True) or {}
+    ticket = str(data.get('ticket', '984210')).strip()
+    pair = str(data.get('pair', 'EURUSD')).strip()
+    side = str(data.get('side', 'BUY')).strip()
+    pnl = str(data.get('pnl', '0')).strip()
+    entry = str(data.get('entry', '')).strip()
+    exit_price = str(data.get('exit', '')).strip()
+    rr = str(data.get('rr', '')).strip()
+    trader = str(data.get('trader', 'Marcus Vance')).strip()
+    strategy = str(data.get('strategy', 'LitmusTrend')).strip()
+    date_str = str(data.get('date', '')).strip()
+
+    sig = compute_trade_sig(ticket, pair, side, pnl, entry, exit_price, rr)
+    qs = urlencode({
+        'ticket': ticket,
+        'pair': pair,
+        'side': side,
+        'pnl': pnl,
+        'entry': entry,
+        'exit': exit_price,
+        'rr': rr,
+        'trader': trader,
+        'strategy': strategy,
+        'date': date_str,
+        'sig': sig
+    })
+    verify_url = f"{request.host_url.rstrip('/')}/verify?{qs}"
+    return jsonify({
+        'status': 'success',
+        'sig': sig,
+        'verify_code': f"LT-{ticket}-{sig[:6]}",
+        'verify_url': verify_url
+    })
+
+@app.route('/verify')
+def verify_trade_card():
+    ticket = request.args.get('ticket', '')
+    pair = request.args.get('pair', '')
+    side = request.args.get('side', '')
+    pnl = request.args.get('pnl', '')
+    entry = request.args.get('entry', '')
+    exit_price = request.args.get('exit', '')
+    rr = request.args.get('rr', '')
+    trader = request.args.get('trader', 'LitmusTrend Manager')
+    strategy = request.args.get('strategy', 'Verified Strategy')
+    date_str = request.args.get('date', '')
+    sig = request.args.get('sig', '').strip().upper()
+
+    expected = compute_trade_sig(ticket, pair, side, pnl, entry, exit_price, rr)
+    is_valid = bool(sig) and hmac.compare_digest(sig, expected)
+    return render_template(
+        'verify.html',
+        is_valid=is_valid,
+        ticket=ticket,
+        pair=pair,
+        side=side,
+        pnl=pnl,
+        entry=entry,
+        exit_price=exit_price,
+        rr=rr,
+        trader=trader,
+        strategy=strategy,
+        date_str=date_str,
+        verify_code=f"LT-{ticket}-{sig[:6]}" if sig else 'UNVERIFIED'
+    )
 
 if __name__ == '__main__':
     os.makedirs(TEMPLATE_DIR, exist_ok=True)

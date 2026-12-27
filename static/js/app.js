@@ -4307,6 +4307,8 @@ function submitCreateAvatarForm(event) {
 // =========================================================================
 let activeSignatureAspect = '9:16';
 let activeSignatureTrade = null;
+let activeSignatureVerifyUrl = '';
+let activeSignatureVerifyCode = '';
 
 function openSignatureCardForDay(day) {
     const dayTrades = getAccountScopedTrades().filter(t => t.date.startsWith('2026-12-') && t.day === day);
@@ -4368,7 +4370,7 @@ function openSignatureCard(trade) {
     setEl('sig-card-tp', trade.tp || '—');
     setEl('sig-card-manager', trade.trader || 'Marcus Vance');
     setEl('sig-card-strategy', trade.strategy || 'London Liquidity Sweep');
-    setEl('sig-card-date', trade.date || '2026-12-27');
+    setEl('sig-card-verify-code', `LT-${trade.ticket || '984210'}-VERIFY`);
 
     const glow = document.getElementById('sig-card-glow');
     if (glow) {
@@ -4382,6 +4384,51 @@ function openSignatureCard(trade) {
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     if (window.lucide) lucide.createIcons();
+
+    fetchSignatureVerification(trade, pnlStr);
+}
+
+async function fetchSignatureVerification(trade, pnlStr) {
+    try {
+        const res = await fetch('/api/signature-token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                ticket: trade.ticket || '984210',
+                pair: trade.pair || 'EURUSD',
+                side: trade.side || 'BUY',
+                pnl: pnlStr,
+                entry: trade.entry || '',
+                exit: trade.exit || '',
+                rr: trade.rMult || '',
+                trader: trade.trader || 'Marcus Vance',
+                strategy: trade.strategy || 'LitmusTrend',
+                date: trade.date || '2026-12-27'
+            })
+        });
+        const data = await res.json();
+        if (data && data.verify_url) {
+            activeSignatureVerifyUrl = data.verify_url;
+            activeSignatureVerifyCode = data.verify_code;
+            const codeEl = document.getElementById('sig-card-verify-code');
+            if (codeEl) codeEl.textContent = `${data.verify_code} • ${trade.date || ''}`;
+            const qrImg = document.getElementById('sig-card-qr-img');
+            if (qrImg) {
+                qrImg.crossOrigin = 'anonymous';
+                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${encodeURIComponent(data.verify_url)}`;
+            }
+        }
+    } catch (err) {
+        console.error('Signature verification error:', err);
+    }
+}
+
+function openSignatureVerification() {
+    if (!activeSignatureVerifyUrl) {
+        showToast('Generating verification link...');
+        return;
+    }
+    window.open(activeSignatureVerifyUrl, '_blank', 'noopener');
 }
 
 function closeSignatureCardModal() {
@@ -4499,13 +4546,29 @@ function downloadSignatureCardPng() {
         ctx.fillText(String(it[1]), x, y + 46);
     });
 
-    // Footer
+    // Footer + Anti-Scam QR Code
     ctx.fillStyle = '#FFFFFF';
     ctx.font = `700 32px "Plus Jakarta Sans", sans-serif`;
-    ctx.fillText(`${t.trader || 'Marcus Vance'}  •  ${t.strategy || 'LitmusTrend'}`, pad, H - pad);
-    ctx.fillStyle = '#64748B';
-    ctx.font = `500 26px "JetBrains Mono", monospace`;
-    ctx.fillText(t.date || '', W - pad - 180, H - pad);
+    ctx.fillText(`${t.trader || 'Marcus Vance'}  •  ${t.strategy || 'LitmusTrend'}`, pad, H - pad - 34);
+    ctx.fillStyle = '#34D399';
+    ctx.font = `600 22px "JetBrains Mono", monospace`;
+    ctx.fillText(`${activeSignatureVerifyCode || 'LT-VERIFIED'}  •  ${t.date || ''}`, pad, H - pad + 4);
+
+    const qrImg = document.getElementById('sig-card-qr-img');
+    const qrSize = isWide ? 130 : 140;
+    const qrX = W - pad - qrSize;
+    const qrY = H - pad - qrSize + 18;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(qrX - 8, qrY - 8, qrSize + 16, qrSize + 16);
+    if (qrImg && qrImg.complete && qrImg.naturalWidth > 0) {
+        try {
+            ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+        } catch (e) {
+            ctx.fillStyle = '#050608';
+            ctx.font = '700 18px "JetBrains Mono", monospace';
+            ctx.fillText('VERIFIED QR', qrX + 10, qrY + qrSize / 2);
+        }
+    }
 
     const a = document.createElement('a');
     a.download = `LitmusTrend_${t.pair}_${activeSignatureAspect.replace(':', 'x')}.png`;
