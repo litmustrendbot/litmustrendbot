@@ -56,7 +56,12 @@
                                 <input type="text" id="edit-pm-nickname" placeholder="Nickname" class="w-full bg-black/[0.03] border border-black/[0.10] rounded-lg px-2.5 py-1.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-emerald-600">
                             </div>
                             <div class="flex items-center space-x-2">
-                                <input type="text" id="edit-pm-strategy" required placeholder="Strategy name &amp; rules" class="flex-1 bg-black/[0.03] border border-black/[0.10] rounded-lg px-2.5 py-1.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-emerald-600">
+                                <div class="relative flex-1 flex items-center">
+                                    <input type="text" id="edit-pm-strategy" required placeholder="Strategy name &amp; rules" class="w-full bg-black/[0.03] border border-black/[0.10] rounded-lg pl-2.5 pr-8 py-1.5 text-xs text-[#1D1D1F] focus:outline-none focus:border-emerald-600">
+                                    <button type="button" onclick="openStrategyPlaybookFromManager()" class="absolute right-2 text-[#86868B] hover:text-[#16A34A] transition-colors cursor-pointer" title="Edit full strategy in Strategy Playbook">
+                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
                                 <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-[11px] font-semibold cursor-pointer">Save</button>
                                 <button type="button" onclick="cancelInlinePmEdits()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-[#86868B] hover:text-[#1D1D1F] cursor-pointer">Cancel</button>
                             </div>

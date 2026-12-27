@@ -3802,6 +3802,15 @@ function cancelInlinePmEdits() {
     if (form) form.classList.add('hidden');
 }
 
+function openStrategyPlaybookFromManager() {
+    const av = getActiveStrategyAvatar();
+    cancelInlinePmEdits();
+    switchTab('playbook');
+    if (av && typeof loadStrategyPlaybook === 'function') {
+        loadStrategyPlaybook(av.key);
+    }
+}
+
 function saveInlinePmEdits(event) {
     if (event) event.preventDefault();
     const av = getActiveStrategyAvatar();
