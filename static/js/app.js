@@ -3322,10 +3322,13 @@ const defaultStrategyAvatars = [
         img: '/static/img/avatars/marcus_vance.jpg',
         fullImg: '/static/img/avatars/marcus_full.png',
         costume: 'emerald',
-        attitude: 'Calculated & Unshakeable',
-        characteristics: 'Patient sniper; waits for clean London session sweeps before striking.',
-        likes: '15m FVG retests, tight 1.2p spreads, 1:2.5+ R:R',
-        dislikes: 'NFP whipsaws, chasing candles, widening stop losses',
+        attitude: 'Composed, grounded, and quietly confident',
+        characteristics: 'Calm, introverted early-riser who skips loud parties to read philosophy and hit the dance studio.',
+        hobby: 'Freestyle Dancing — breaks into a victory dance after every winning trade',
+        hobbyType: 'dance',
+        celebrationMsg: 'Marcus Vance hits a celebratory freestyle two-step after locking in profits!',
+        likes: 'Morning espresso, reading books, clean music beats, quiet mornings',
+        dislikes: 'Loud parties, impulsive drama, messy rooms, rushing decisions',
         level: 7,
         xp: 740,
         morale: 92,
@@ -3348,10 +3351,13 @@ const defaultStrategyAvatars = [
         img: '/static/img/avatars/kenji_sato.jpg',
         fullImg: '/static/img/avatars/kenji_full.png',
         costume: 'cyber',
-        attitude: 'Razor-Sharp & Methodical',
-        characteristics: 'Algo-minded breakout specialist; thrives on Frankfurt open expansion.',
-        likes: 'Tight 25-pip Tokyo boxes, 5m momentum candles, zero hesitation',
-        dislikes: 'Overextended Asian ranges >45p, bank holiday chop',
+        attitude: 'Playful, witty, and laser-focused',
+        characteristics: 'Night-owl gamer and minimalist who loves lo-fi beats, speedruns, and sketching Tokyo skylines.',
+        hobby: 'Singing & Lo-Fi Beatboxing — sings a victory hook whenever a trade hits target',
+        hobbyType: 'sing',
+        celebrationMsg: 'Kenji Sato drops a celebratory lo-fi chorus in the booth to celebrate the win!',
+        likes: 'Matcha tea, Tokyo night walks, anime soundtracks, mechanical keyboards',
+        dislikes: 'Small talk, slow Wi-Fi, cluttered desks, waking up before 6 AM',
         level: 5,
         xp: 480,
         morale: 84,
@@ -3373,10 +3379,13 @@ const defaultStrategyAvatars = [
         account: 'ICMarketsSC-Live04 #510442',
         img: '/static/img/avatars/elena_rostova.jpg',
         costume: 'royal',
-        attitude: 'Poised & Macro-Driven',
-        characteristics: 'Calm trend follower; rides multi-session institutional order flow.',
-        likes: 'Clean H4 structure, 50 EMA pinbar rejections, trailing stops',
-        dislikes: 'Flat sideways EMAs, counter-trend scalping, FOMC spikes',
+        attitude: 'Graceful, resilient, and fiercely independent',
+        characteristics: 'Great marathon runner and avid traveler who journals in airport lounges and reads classic novels.',
+        hobby: 'Creative Writing & Journaling — pens a sharp victory reflection after every win',
+        hobbyType: 'write',
+        celebrationMsg: 'Elena Rostova opens her leather notebook and writes a victory journal entry!',
+        likes: '10K sunrise runs, travelling, classic literature, boutique cafés',
+        dislikes: 'Sitting still all day, loud crowds, fast food, gossip',
         level: 4,
         xp: 310,
         morale: 78,
@@ -3399,10 +3408,13 @@ const defaultStrategyAvatars = [
         img: '/static/img/avatars/viktor_kael.jpg',
         fullImg: '/static/img/avatars/viktor_full.png',
         costume: 'gold',
-        attitude: 'Bold & High-Conviction',
-        characteristics: 'Aggressive liquidity hunter; strikes hard on NY COMEX displacement.',
-        likes: 'High-volume H4 Order Blocks, London Fix momentum, 1:3+ runners',
-        dislikes: 'Low-volume Friday afternoons, mid-range chop',
+        attitude: 'Bold, warm-hearted, and unbothered',
+        characteristics: 'Old-school gentleman who skips nightlife to play park chess, hike mountains, and play acoustic jazz.',
+        hobby: 'Acoustic Guitar — strums a celebratory jazz riff when gold hits take-profit',
+        hobbyType: 'strum',
+        celebrationMsg: 'Viktor Kael picks up his acoustic guitar and strums a smooth victory riff!',
+        likes: 'Vinyl jazz records, dark roast coffee, hardcover biographies, mountain hikes',
+        dislikes: 'Dishonesty, cheap shortcuts, noisy clubs, impatience',
         level: 6,
         xp: 620,
         morale: 90,
@@ -3423,10 +3435,13 @@ let strategyAvatars = (JSON.parse(localStorage.getItem('lt_strategy_avatars') ||
         img: (a.img || def.img || '').replace('.svg', '.jpg'),
         fullImg: (def.fullImg || a.fullImg || (a.img || def.img || '').replace('.svg', '.jpg')),
         costume: a.costume || def.costume || 'emerald',
-        attitude: a.attitude || def.attitude || 'Focused & Disciplined',
-        characteristics: a.characteristics || def.characteristics || 'Rule-driven execution manager built to protect capital.',
-        likes: a.likes || def.likes || 'Clean structure, high R:R setups, tight spreads',
-        dislikes: a.dislikes || def.dislikes || 'News spikes, overleveraging, emotional overrides'
+        attitude: def.attitude || a.attitude || 'Focused, calm, and disciplined',
+        characteristics: def.characteristics || a.characteristics || 'Thoughtful book-lover who prefers quiet focus over noisy crowds.',
+        hobby: def.hobby || a.hobby || 'Creative Writing — writes a victory note after winning trades',
+        hobbyType: def.hobbyType || a.hobbyType || 'write',
+        celebrationMsg: def.celebrationMsg || a.celebrationMsg || `${a.name || 'Manager'} celebrates the winning trade!`,
+        likes: def.likes || a.likes || 'Quiet mornings, reading, clean coffee',
+        dislikes: def.dislikes || a.dislikes || 'Loud parties, chaos, impatience'
     };
 });
 let activeStrategyAvatarKey = localStorage.getItem('lt_active_avatar_key') || 'london_sweep';
@@ -3674,10 +3689,13 @@ function renderAvatarHub() {
         }).join('');
     }
     const setDossier = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-    setDossier('avatar-dossier-attitude', av.attitude || 'Calculated & Unshakeable');
-    setDossier('avatar-dossier-traits', av.characteristics || 'Disciplined institutional execution.');
-    setDossier('avatar-dossier-likes', av.likes || 'Clean liquidity sweeps, tight spreads.');
-    setDossier('avatar-dossier-dislikes', av.dislikes || 'News spikes, chasing candles.');
+    setDossier('avatar-dossier-attitude', av.attitude || 'Composed & grounded');
+    setDossier('avatar-dossier-traits', av.characteristics || 'Thoughtful, disciplined personality.');
+    setDossier('avatar-dossier-hobby', av.hobby || 'Creative Writing — celebrates wins with a journal note');
+    setDossier('avatar-dossier-likes', av.likes || 'Reading books, quiet mornings, espresso');
+    setDossier('avatar-dossier-dislikes', av.dislikes || 'Loud parties, rushing, chaos');
+    const toastEl = document.getElementById('avatar-celebration-toast');
+    if (toastEl) toastEl.classList.add('hidden');
 
     // Roster grid
     const grid = document.getElementById('avatar-roster-grid');
@@ -3722,6 +3740,31 @@ function cyclePortfolioManager(dir) {
     const idx = strategyAvatars.findIndex(a => a.key === activeStrategyAvatarKey);
     const nextIdx = (idx + dir + strategyAvatars.length) % strategyAvatars.length;
     selectStrategyAvatar(strategyAvatars[nextIdx].key);
+}
+
+function celebrateManagerWin() {
+    const av = getActiveStrategyAvatar();
+    if (!av) return;
+    const img = document.getElementById('avatar-showcase-img');
+    const toastEl = document.getElementById('avatar-celebration-toast');
+    const animMap = {
+        dance: 'animate-pm-dance',
+        sing: 'animate-pm-sing',
+        write: 'animate-pm-write',
+        strum: 'animate-pm-strum'
+    };
+    const animCls = animMap[av.hobbyType] || 'animate-pm-dance';
+    if (img) {
+        Object.values(animMap).forEach(c => img.classList.remove(c));
+        void img.offsetWidth;
+        img.classList.add(animCls);
+    }
+    const msg = av.celebrationMsg || `${av.name} celebrates the winning trade!`;
+    if (toastEl) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+    }
+    showToast(msg);
 }
 
 function changeAvatarCostume(costumeId) {

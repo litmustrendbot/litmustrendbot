@@ -517,3 +517,33 @@ a:hover,
 .animate-pnl-glow {
     animation: pnlPulseGlow 1.2s ease-in-out infinite;
 }
+
+/* Portfolio Manager Win Celebration Animations */
+@keyframes pmDance {
+    0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+    20% { transform: translateY(-14px) rotate(-4deg) scale(1.03); }
+    40% { transform: translateY(0) rotate(4deg) scale(1); }
+    60% { transform: translateY(-16px) rotate(-3deg) scale(1.04); }
+    80% { transform: translateY(0) rotate(3deg) scale(1); }
+}
+@keyframes pmSing {
+    0%, 100% { transform: translateY(0) scale(1); }
+    25% { transform: translateY(-8px) scale(1.03); }
+    50% { transform: translateY(-3px) scale(1.01); }
+    75% { transform: translateY(-10px) scale(1.04); }
+}
+@keyframes pmWrite {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    30% { transform: translateX(-6px) rotate(-1.5deg); }
+    60% { transform: translateX(6px) rotate(1.5deg); }
+}
+@keyframes pmStrum {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(-2.5deg) translateY(-6px) scale(1.02); }
+    50% { transform: rotate(2.5deg) translateY(-2px) scale(1.02); }
+    75% { transform: rotate(-2deg) translateY(-8px) scale(1.03); }
+}
+.animate-pm-dance { animation: pmDance 0.9s ease-in-out 2; }
+.animate-pm-sing { animation: pmSing 0.8s ease-in-out 2; }
+.animate-pm-write { animation: pmWrite 0.8s ease-in-out 2; }
+.animate-pm-strum { animation: pmStrum 0.85s ease-in-out 2; }

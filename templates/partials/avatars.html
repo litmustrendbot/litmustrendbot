@@ -51,31 +51,40 @@
                         <p id="avatar-showcase-meta" class="text-sm text-[#86868B] mt-1">London Liquidity Sweep &bull; London Session Specialist</p>
                     </div>
 
-                    <div class="py-5">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#86868B] block mb-1.5">Characteristics</span>
-                        <p id="avatar-dossier-traits" class="text-sm text-[#1D1D1F] leading-relaxed">Patient sniper; waits for clean London session sweeps before striking.</p>
+                    <div class="py-4">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#86868B] block mb-1">Characteristics</span>
+                        <p id="avatar-dossier-traits" class="text-sm text-[#1D1D1F] leading-relaxed">Calm, introverted early-riser who skips loud parties to read philosophy and hit the dance studio.</p>
                     </div>
 
-                    <div class="py-5">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#86868B] block mb-1.5">Attitude</span>
-                        <p id="avatar-dossier-attitude" class="text-sm text-[#1D1D1F] leading-relaxed">Calculated &amp; Unshakeable</p>
+                    <div class="py-4">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#86868B] block mb-1">Attitude</span>
+                        <p id="avatar-dossier-attitude" class="text-sm text-[#1D1D1F] leading-relaxed">Composed, grounded, and quietly confident</p>
                     </div>
 
-                    <div class="py-5">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 block mb-1.5">Likes</span>
-                        <p id="avatar-dossier-likes" class="text-sm text-[#1D1D1F] leading-relaxed">15m FVG retests, tight 1.2p spreads, 1:2.5+ R:R</p>
+                    <div class="py-4">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#86868B] block mb-1">Hobby &amp; Win Celebration</span>
+                        <p id="avatar-dossier-hobby" class="text-sm text-[#1D1D1F] leading-relaxed">Freestyle Dancing &mdash; breaks into a victory dance after every winning trade</p>
                     </div>
 
-                    <div class="py-5">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-rose-600 block mb-1.5">Dislikes</span>
-                        <p id="avatar-dossier-dislikes" class="text-sm text-[#1D1D1F] leading-relaxed">NFP whipsaws, chasing candles, widening stop losses</p>
+                    <div class="py-4">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 block mb-1">Likes</span>
+                        <p id="avatar-dossier-likes" class="text-sm text-[#1D1D1F] leading-relaxed">Morning espresso, reading books, clean beats, quiet mornings</p>
                     </div>
 
-                    <div class="pt-6 flex items-center justify-between">
+                    <div class="py-4">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-rose-600 block mb-1">Dislikes</span>
+                        <p id="avatar-dossier-dislikes" class="text-sm text-[#1D1D1F] leading-relaxed">Loud parties, impulsive drama, messy rooms, rushing</p>
+                    </div>
+
+                    <div class="pt-5 flex items-center justify-between">
                         <button type="button" onclick="chatWithActiveAvatar()" class="text-xs font-semibold text-[#1D1D1F] hover:text-[#16A34A] transition-colors cursor-pointer">
                             Chat with Manager &rarr;
                         </button>
+                        <button type="button" onclick="celebrateManagerWin()" id="btn-celebrate-win" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700 transition-colors cursor-pointer">
+                            Trigger Win Celebration
+                        </button>
                     </div>
+                    <p id="avatar-celebration-toast" class="hidden pt-3 text-xs font-medium text-emerald-600"></p>
                 </div>
             </div>
         </section>
