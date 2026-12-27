@@ -3423,7 +3423,54 @@ function getAvatarUpgrades(level, wretched) {
 function initStrategyAvatars() {
     renderHeaderActiveAvatar();
     renderStudioAvatarsList();
+    renderPmPillDropdown();
     renderAvatarHub();
+}
+
+function togglePmPillDropdown(event) {
+    if (event) event.stopPropagation();
+    const dd = document.getElementById('pm-pill-dropdown');
+    if (!dd) return;
+    renderPmPillDropdown();
+    dd.classList.toggle('hidden');
+    if (window.lucide) lucide.createIcons();
+}
+
+function closePmPillDropdown() {
+    const dd = document.getElementById('pm-pill-dropdown');
+    if (dd) dd.classList.add('hidden');
+}
+
+document.addEventListener('click', (e) => {
+    const wrap = document.getElementById('pm-pill-dropdown-wrapper');
+    if (wrap && !wrap.contains(e.target)) closePmPillDropdown();
+});
+
+function renderPmPillDropdown() {
+    const av = getActiveStrategyAvatar();
+    const pillImg = document.getElementById('pm-pill-avatar-img');
+    const pillName = document.getElementById('pm-pill-avatar-name');
+    if (av && pillImg) pillImg.src = av.img;
+    if (av && pillName) pillName.textContent = av.name;
+
+    const list = document.getElementById('pm-pill-options');
+    if (!list) return;
+    list.innerHTML = strategyAvatars.map(item => {
+        const isAct = item.key === activeStrategyAvatarKey;
+        const wr = isAvatarWretched(item);
+        return `
+            <button type="button" onclick="closePmPillDropdown(); loadProjectStrategy('${item.key}')" class="w-full px-3 py-2 text-left hover:bg-white/[0.08] flex items-center justify-between cursor-pointer transition-colors ${isAct ? 'bg-white/[0.06] text-white' : 'text-slate-300'}">
+                <div class="flex items-center space-x-2.5 min-w-0">
+                    <img src="${item.img}" alt="${item.name}" style="${wr ? 'filter: grayscale(70%) brightness(75%);' : ''}" class="w-6 h-6 rounded-full object-cover border ${wr ? 'border-rose-500/70' : 'border-emerald-500/50'} bg-[#07080A] shrink-0">
+                    <div class="min-w-0">
+                        <span class="block font-semibold truncate">${item.name}</span>
+                        <span class="block text-[9px] text-slate-400 truncate">${item.strategy}</span>
+                    </div>
+                </div>
+                ${isAct ? '<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>' : ''}
+            </button>
+        `;
+    }).join('');
 }
 
 function renderHeaderActiveAvatar() {
@@ -3448,6 +3495,7 @@ function renderHeaderActiveAvatar() {
                 ? 'w-9 h-9 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 via-teal-300 to-amber-300 shadow-[0_0_16px_rgba(16,185,129,0.5)] transition-all'
                 : 'w-9 h-9 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 to-teal-300 shadow-[0_0_12px_rgba(16,185,129,0.35)] transition-all';
     }
+    if (typeof renderPmPillDropdown === 'function') renderPmPillDropdown();
 }
 
 function renderStudioAvatarsList() {
