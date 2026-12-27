@@ -174,7 +174,7 @@
                         </button>
                         <button onclick="handleUserMenuAction('avatars')" class="w-full px-3 py-1.5 text-left flex items-center space-x-2 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer">
                             <i data-lucide="sparkles" class="w-3 h-3 text-emerald-400"></i>
-                            <span>Strategy Managers</span>
+                            <span>Alpha Desk</span>
                         </button>
                         <div class="border-t border-white/[0.08] my-1"></div>
                         <button onclick="handleUserMenuAction('logout')" class="w-full px-3 py-1.5 text-left flex items-center space-x-2 text-rose-400 hover:bg-rose-500/15 hover:text-rose-300 transition-colors cursor-pointer">
@@ -184,8 +184,8 @@
                     </div>
                 </div>
 
-                <!-- Active 3D Strategy Manager Avatar (Circle Image Only) -->
-                <button type="button" onclick="switchTab('avatars')" id="header-active-avatar-widget" class="flex items-center justify-center rounded-full transition-transform hover:scale-105 cursor-pointer" title="Marcus Vance — Open Strategy Managers">
+                <!-- Active Portfolio Manager (Circle Image Only) -->
+                <button type="button" onclick="switchTab('avatars')" id="header-active-avatar-widget" class="flex items-center justify-center rounded-full transition-transform hover:scale-105 cursor-pointer" title="Marcus Vance — Open Alpha Desk">
                     <div id="header-avatar-ring" class="w-9 h-9 rounded-full p-0.5 bg-gradient-to-tr from-emerald-400 to-teal-300 shadow-[0_0_14px_rgba(16,185,129,0.45)] transition-all">
                         <img id="header-avatar-img" src="/static/img/avatars/marcus_vance.svg" alt="Active Strategy Manager" class="w-full h-full rounded-full object-cover bg-[#07080A] transition-all">
                     </div>
@@ -1291,13 +1291,13 @@
                         <span>New Strategy</span>
                     </button>
 
-                    <!-- Personal Trader Avatars List -->
+                    <!-- Alpha Desk Portfolio Managers List -->
                     <div class="pt-2 space-y-1">
                         <div class="flex items-center justify-between px-2 py-1 text-[10px] font-mono text-slate-500 uppercase tracking-widest">
-                            <span>Your Traders</span>
+                            <span>Alpha Desk</span>
                             <div class="flex items-center space-x-2">
                                 <span id="studio-traders-count" class="text-emerald-400">4</span>
-                                <button type="button" onclick="openCreateAvatarModal()" class="text-slate-400 hover:text-emerald-400 cursor-pointer" title="Create Strategy Manager Avatar">
+                                <button type="button" onclick="openCreateAvatarModal()" class="text-slate-400 hover:text-emerald-400 cursor-pointer" title="Commission Portfolio Manager">
                                     <i data-lucide="user-plus" class="w-3 h-3"></i>
                                 </button>
                             </div>
@@ -2894,12 +2894,12 @@
         <section id="section-avatars" class="tab-section hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
                 <div>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1D1D1F]">Strategy Managers</h2>
-                    <p class="text-xs sm:text-sm text-[#6E6E73] mt-1">Living 3D trader avatars executing your strategies—level them up with profits, restore morale after drawdowns, and sharpen their edge.</p>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1D1D1F]">Alpha Desk &mdash; Portfolio Managers</h2>
+                    <p class="text-xs sm:text-sm text-[#6E6E73] mt-1">Your dedicated Portfolio Managers executing strategies in real time&mdash;upgrading with profits, recovering from drawdowns, and sharpening their edge.</p>
                 </div>
                 <button type="button" onclick="openCreateAvatarModal()" class="inline-flex items-center space-x-2 bg-[#16A34A] hover:bg-[#15803D] text-white px-5 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition-all cursor-pointer">
                     <i data-lucide="user-plus" class="w-4 h-4"></i>
-                    <span>Create Strategy Avatar</span>
+                    <span>Commission Manager</span>
                 </button>
             </div>
 
@@ -3048,8 +3048,8 @@
             <!-- Roster Grid -->
             <div>
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-base font-bold text-[#1D1D1F]">Your Strategy Manager Roster</h3>
-                    <span class="text-xs text-[#86868B]">Click any avatar to set them active in the header</span>
+                    <h3 class="text-base font-bold text-[#1D1D1F]">Alpha Desk Roster</h3>
+                    <span class="text-xs text-[#86868B]">Select a Portfolio Manager to set them active in the header</span>
                 </div>
                 <div id="avatar-roster-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5"></div>
             </div>
@@ -3402,15 +3402,15 @@
             </button>
 
             <div class="mb-5">
-                <span class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 block mb-1">Living Strategy Manager</span>
-                <h3 class="text-xl font-bold text-white">Create &amp; Assign Your 3D Trader Avatar</h3>
-                <p class="text-xs text-slate-400 mt-1">Choose a 3D avatar, give your manager a name, and bind your strategy so it trades your account like a real personal trader.</p>
+                <span class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 block mb-1">Alpha Desk</span>
+                <h3 class="text-xl font-bold text-white">Commission a Portfolio Manager</h3>
+                <p class="text-xs text-slate-400 mt-1">Select a manager profile, give them a name, and assign your strategy so they trade your account autonomously.</p>
             </div>
 
             <form onsubmit="submitCreateAvatarForm(event)" class="space-y-5 text-xs">
-                <!-- 1. Choose 3D Avatar Picture -->
+                <!-- 1. Choose Manager Portrait -->
                 <div>
-                    <label class="block text-slate-300 font-semibold mb-2">1. Choose 3D Avatar</label>
+                    <label class="block text-slate-300 font-semibold mb-2">1. Select Portfolio Manager</label>
                     <div id="create-avatar-gallery" class="grid grid-cols-3 sm:grid-cols-6 gap-3"></div>
                 </div>
 
