@@ -3431,7 +3431,6 @@ function renderStudioAvatarsList() {
                 <div class="flex items-center space-x-2.5 truncate">
                     <div class="relative shrink-0">
                         <img src="${av.img}" alt="${av.name}" style="${wretched ? 'filter: grayscale(65%) brightness(75%);' : ''}" class="w-7 h-7 rounded-full object-cover border ${wretched ? 'border-rose-500/60' : 'border-emerald-500/40'} bg-[#07080A]">
-                        <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ${wretched ? 'bg-rose-500' : 'bg-emerald-400'} border border-[#0B0D13]"></span>
                     </div>
                     <div class="truncate">
                         <span class="block truncate font-semibold ${isAct ? 'text-white' : 'text-slate-200'} leading-tight">${av.name}</span>
