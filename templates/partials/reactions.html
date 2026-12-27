@@ -1,0 +1,69 @@
+        <!-- ======================================================== -->
+        <!-- FULL PAGE: PORTFOLIO MANAGER REACTIONS (HEADER AVATAR)   -->
+        <!-- ======================================================== -->
+        <section id="section-reactions" class="tab-section hidden relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:h-[calc(100vh-64px)] lg:overflow-hidden lg:flex lg:flex-col lg:justify-center">
+            <!-- Top Bar: Back + Period Switcher -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <button type="button" onclick="switchTab('studio')" class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-black/[0.04] hover:bg-black/[0.09] text-xs font-semibold text-[#1D1D1F] transition-all cursor-pointer">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span>Back</span>
+                </button>
+
+                <!-- 5 Reaction Timeframe / Event Pills -->
+                <div class="flex flex-wrap items-center gap-1.5 bg-black/[0.04] p-1 rounded-full">
+                    <button type="button" onclick="selectReactionSlot('day')" id="react-tab-day" class="react-slot-btn px-3 py-1 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition-all cursor-pointer">Today</button>
+                    <button type="button" onclick="selectReactionSlot('month')" id="react-tab-month" class="react-slot-btn px-3 py-1 rounded-full text-xs font-semibold text-[#6E6E73] hover:text-[#1D1D1F] transition-all cursor-pointer">This Month</button>
+                    <button type="button" onclick="selectReactionSlot('best_win')" id="react-tab-best_win" class="react-slot-btn px-3 py-1 rounded-full text-xs font-semibold text-[#6E6E73] hover:text-[#1D1D1F] transition-all cursor-pointer">Biggest Win</button>
+                    <button type="button" onclick="selectReactionSlot('worst_loss')" id="react-tab-worst_loss" class="react-slot-btn px-3 py-1 rounded-full text-xs font-semibold text-[#6E6E73] hover:text-[#1D1D1F] transition-all cursor-pointer">Biggest Loss</button>
+                    <button type="button" onclick="selectReactionSlot('year')" id="react-tab-year" class="react-slot-btn px-3 py-1 rounded-full text-xs font-semibold text-[#6E6E73] hover:text-[#1D1D1F] transition-all cursor-pointer">This Year</button>
+                </div>
+            </div>
+
+            <!-- Two-Column Apple Reaction Stage -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <!-- Left: Character Reaction Visual Stage -->
+                <div class="lg:col-span-5 flex flex-col items-center">
+                    <div id="reaction-visual-stage" class="relative w-full flex items-center justify-center min-h-[290px] sm:min-h-[350px] transition-all duration-500">
+                        <div id="reaction-aura-bg" class="absolute w-64 h-64 rounded-full blur-3xl bg-emerald-500/15 pointer-events-none transition-all duration-500"></div>
+                        <img id="reaction-character-img" src="/static/img/avatars/marcus_full.png" alt="Manager Reaction" class="relative z-10 h-[280px] sm:h-[340px] w-auto max-w-full object-contain transition-all duration-500">
+                        <span id="reaction-expression-pill" class="absolute top-2 right-4 z-20 px-3 py-1 rounded-full bg-white/95 border border-black/[0.08] shadow-sm text-[11px] font-bold text-[#1D1D1F]">
+                            Composed
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Right: Reaction Breakdown (Box-Free Apple Typography) -->
+                <div class="lg:col-span-7 divide-y divide-black/[0.08]">
+                    <div class="pb-3">
+                        <div class="flex items-baseline justify-between gap-4">
+                            <h3 id="reaction-manager-name" class="text-2xl sm:text-3xl font-bold tracking-tight text-[#1D1D1F]">Marcus Vance</h3>
+                            <span id="reaction-manager-trait" class="text-xs font-semibold text-emerald-600">Stoic</span>
+                        </div>
+                        <p id="reaction-manager-nick" class="text-xs sm:text-sm text-[#86868B] mt-0.5">London Session Specialist</p>
+                    </div>
+
+                    <div class="py-3">
+                        <span id="reaction-period-label" class="text-[10px] font-semibold uppercase tracking-wider text-[#86868B] block mb-1">Today's Performance</span>
+                        <div class="flex items-baseline space-x-3">
+                            <span id="reaction-pnl-value" class="text-2xl sm:text-3xl font-bold font-mono text-emerald-600">+$675.00</span>
+                            <span id="reaction-trade-meta" class="text-xs font-mono text-[#6E6E73]">EURUSD &bull; +2.50R</span>
+                        </div>
+                    </div>
+
+                    <div class="py-3">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-[#86868B] block mb-1">Behaviour &amp; Attitude</span>
+                        <p id="reaction-behaviour-title" class="text-sm font-bold text-[#1D1D1F] mb-1">Quiet Victory Two-Step</p>
+                        <p id="reaction-behaviour-quote" class="text-xs sm:text-sm text-[#424245] italic leading-relaxed">"Clean execution. Staying sharp for tomorrow's London open."</p>
+                    </div>
+
+                    <div class="pt-3 flex items-center justify-between">
+                        <button type="button" onclick="switchTab('avatars')" class="text-xs font-semibold text-[#6E6E73] hover:text-[#1D1D1F] transition-colors cursor-pointer">
+                            View Manager Profile &rarr;
+                        </button>
+                        <button type="button" onclick="chatWithActiveAvatar()" class="text-xs font-semibold text-[#16A34A] hover:text-[#15803D] transition-colors cursor-pointer">
+                            Chat with Manager &rarr;
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>

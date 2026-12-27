@@ -773,6 +773,9 @@ function switchTab(tabId) {
     if (tabId === 'avatars') {
         if (typeof renderAvatarHub === 'function') renderAvatarHub();
     }
+    if (tabId === 'reactions') {
+        if (typeof renderAvatarReactions === 'function') renderAvatarReactions();
+    }
     if (tabId === 'profile') {
         const nameInput = document.getElementById('profile-name-input');
         const emailInput = document.getElementById('profile-email-input');
@@ -3831,6 +3834,115 @@ function saveInlinePmEdits(event) {
     renderPmPillDropdown();
     renderAvatarHub();
     showToast(`Updated ${av.name}`);
+}
+
+let activeReactionSlot = 'day';
+
+function openAvatarReactions() {
+    switchTab('reactions');
+    renderAvatarReactions();
+}
+
+function selectReactionSlot(slot) {
+    activeReactionSlot = slot;
+    document.querySelectorAll('.react-slot-btn').forEach(btn => {
+        btn.className = 'react-slot-btn px-3 py-1 rounded-full text-xs font-semibold text-[#6E6E73] hover:text-[#1D1D1F] transition-all cursor-pointer';
+    });
+    const activeBtn = document.getElementById(`react-tab-${slot}`);
+    if (activeBtn) {
+        activeBtn.className = 'react-slot-btn px-3 py-1 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition-all cursor-pointer';
+    }
+    renderAvatarReactions();
+}
+
+function getManagerReactionData(av, slot) {
+    const trait = (av.traitWord || 'Stoic').toLowerCase();
+    const pnl = av.pnl || 0;
+
+    const metricsBySlot = {
+        day: { label: "Today's Reaction", val: `+$${Math.max(180, Math.round(pnl * 0.055)).toLocaleString()}.00`, meta: `${av.pair} • +2.10R`, isLoss: false },
+        month: { label: "This Month's Performance", val: `+$${Math.max(1200, Math.round(pnl * 0.34)).toLocaleString()}.00`, meta: '78% Win Rate • 18 Trades', isLoss: false },
+        best_win: { label: 'Biggest Win of the Month', val: `+$${Math.max(680, Math.round(pnl * 0.11)).toLocaleString()}.00`, meta: `${av.pair} • +3.20R Sniper`, isLoss: false },
+        worst_loss: { label: 'Biggest Loss of the Month', val: `-$${Math.max(145, Math.round(Math.abs(pnl) * 0.024)).toLocaleString()}.00`, meta: `${av.pair} • -1.00R Hard SL`, isLoss: true },
+        year: { label: 'Full-Year Performance', val: `+$${Math.max(3800, Math.round(pnl * 2.4)).toLocaleString()}.00`, meta: 'YTD Verified Execution', isLoss: false }
+    };
+
+    const m = metricsBySlot[slot] || metricsBySlot.day;
+
+    const behaviourMap = {
+        bossy: {
+            day: { pill: 'In Command', title: 'Directing the Desk', quote: 'Set the orders, respect the levels, and let the market come to us.', aura: 'bg-amber-400/25', filter: 'contrast(106%) saturate(112%)', anim: 'scale(1.02)' },
+            month: { pill: 'Executive Form', title: 'Running the Month Like a Boss', quote: 'Steady dominance all month. Every position sized with authority.', aura: 'bg-amber-400/30', filter: 'contrast(108%) saturate(115%)', anim: 'scale(1.03)' },
+            best_win: { pill: 'Like a Boss', title: 'Victory Cigar & Gold Aura', quote: 'Expected nothing less. Tell the desk to pour the espresso—we own this range.', aura: 'bg-amber-400/40', filter: 'contrast(110%) saturate(125%) brightness(104%)', anim: 'scale(1.05) translateY(-6px)' },
+            worst_loss: { pill: 'Unapologetic', title: 'Shrugs It Off & Commands Next Move', quote: 'A minor scratch on the ledger. No excuses—stick to the plan and take the next sweep.', aura: 'bg-slate-400/20', filter: 'contrast(108%) saturate(95%)', anim: 'scale(1.0)' },
+            year: { pill: 'Desk Titan', title: 'Full-Year Boss Status', quote: 'Twelve months of discipline. Results speak louder than talk.', aura: 'bg-amber-400/35', filter: 'contrast(108%) saturate(120%)', anim: 'scale(1.04)' }
+        },
+        proud: {
+            day: { pill: 'Poised', title: 'Graceful & Self-Assured', quote: 'Clean charts, clean mind. Every entry earned its place.', aura: 'bg-purple-400/20', filter: 'saturate(110%)', anim: 'scale(1.02)' },
+            month: { pill: 'Radiant', title: 'Head Held High', quote: 'Consistency is an art form. Proud of how cleanly we executed this month.', aura: 'bg-emerald-400/25', filter: 'saturate(115%)', anim: 'scale(1.03)' },
+            best_win: { pill: 'Crowned', title: 'Effortless Excellence', quote: 'Precision beats noise every single time. Let me write this one down in my travel journal.', aura: 'bg-emerald-400/35', filter: 'saturate(122%) brightness(104%)', anim: 'scale(1.05) translateY(-6px)' },
+            worst_loss: { pill: 'Dignified (No Tears)', title: 'Chin Up — Never Cries Over a Loss', quote: 'Losses are tuition, not defeat. My standards haven’t moved an inch.', aura: 'bg-purple-400/20', filter: 'contrast(105%) saturate(92%)', anim: 'scale(1.0)' },
+            year: { pill: 'Unmatched', title: 'Year-Long Mastery', quote: 'A full year of staying true to my rules without compromising once.', aura: 'bg-emerald-400/30', filter: 'saturate(118%)', anim: 'scale(1.04)' }
+        },
+        restless: {
+            day: { pill: 'Locked In', title: 'Bouncing With Energy', quote: 'Caught the move cleanly—now let’s see what the next candle gives us!', aura: 'bg-cyan-400/25', filter: 'saturate(112%)', anim: 'scale(1.02)' },
+            month: { pill: 'Electric', title: 'Singing Lo-Fi Hooks All Month', quote: 'Speedrun pace all month long. Zero lag, pure focus.', aura: 'bg-cyan-400/30', filter: 'saturate(118%)', anim: 'scale(1.03)' },
+            best_win: { pill: 'Hype Mode', title: 'Victory Beatbox & Celebration', quote: 'Let’s gooo! That breakout was surgical—dropping a victory hook in the booth!', aura: 'bg-cyan-400/40', filter: 'saturate(125%) brightness(105%)', anim: 'scale(1.05) translateY(-6px)' },
+            worst_loss: { pill: 'Pacing', title: 'Restless & Replaying the Tape', quote: 'Ugh, caught a spike. Replaying the 5m chart twice before London open.', aura: 'bg-rose-400/25', filter: 'grayscale(35%) brightness(90%)', anim: 'scale(0.98)' },
+            year: { pill: 'High Score', title: 'Annual Leaderboard Run', quote: 'What a year—nonstop setups, crisp execution, and a stacked ledger.', aura: 'bg-cyan-400/35', filter: 'saturate(120%)', anim: 'scale(1.04)' }
+        },
+        stoic: {
+            day: { pill: 'Composed', title: 'Calm Morning Execution', quote: 'Patiently waited for the sweep, took the fill, moved on.', aura: 'bg-emerald-400/20', filter: 'none', anim: 'scale(1.01)' },
+            month: { pill: 'Steady', title: 'Quietly Stacking Wins', quote: 'No hype, no noise—just steady compounding all month.', aura: 'bg-emerald-400/25', filter: 'saturate(110%)', anim: 'scale(1.02)' },
+            best_win: { pill: 'Dancing', title: 'Quiet Victory Two-Step', quote: 'Textbook liquidity sweep. Time for a celebratory freestyle in the studio.', aura: 'bg-emerald-400/35', filter: 'saturate(120%) brightness(104%)', anim: 'scale(1.05) translateY(-6px)' },
+            worst_loss: { pill: 'Ice-Cold', title: 'Zero Emotion, Hard Stop Respected', quote: 'Risk was capped at 1%. Closed cleanly and already reset for tomorrow.', aura: 'bg-slate-400/20', filter: 'grayscale(25%) brightness(94%)', anim: 'scale(1.0)' },
+            year: { pill: 'Unshakeable', title: 'Full-Year Discipline', quote: '365 days of staying calm while everyone else chased candles.', aura: 'bg-emerald-400/30', filter: 'saturate(115%)', anim: 'scale(1.03)' }
+        }
+    };
+
+    const set = behaviourMap[trait] || behaviourMap.stoic;
+    const b = set[slot] || set.day;
+    return { ...m, ...b };
+}
+
+function renderAvatarReactions() {
+    const av = getActiveStrategyAvatar();
+    if (!av) return;
+    const data = getManagerReactionData(av, activeReactionSlot);
+
+    const imgEl = document.getElementById('reaction-character-img');
+    const auraEl = document.getElementById('reaction-aura-bg');
+    const pillEl = document.getElementById('reaction-expression-pill');
+    const nameEl = document.getElementById('reaction-manager-name');
+    const traitEl = document.getElementById('reaction-manager-trait');
+    const nickEl = document.getElementById('reaction-manager-nick');
+    const periodEl = document.getElementById('reaction-period-label');
+    const pnlEl = document.getElementById('reaction-pnl-value');
+    const metaEl = document.getElementById('reaction-trade-meta');
+    const titleEl = document.getElementById('reaction-behaviour-title');
+    const quoteEl = document.getElementById('reaction-behaviour-quote');
+
+    if (imgEl) {
+        imgEl.src = av.fullImg || av.img;
+        imgEl.style.filter = data.filter;
+        imgEl.style.transform = data.anim;
+    }
+    if (auraEl) {
+        auraEl.className = `absolute w-64 h-64 rounded-full blur-3xl ${data.aura} pointer-events-none transition-all duration-500`;
+    }
+    if (pillEl) pillEl.textContent = data.pill;
+    if (nameEl) nameEl.textContent = av.name;
+    if (traitEl) traitEl.textContent = av.traitWord || 'Stoic';
+    if (nickEl) nickEl.textContent = av.role || 'Portfolio Manager';
+    if (periodEl) periodEl.textContent = data.label;
+    if (pnlEl) {
+        pnlEl.textContent = data.val;
+        pnlEl.className = `text-2xl sm:text-3xl font-bold font-mono ${data.isLoss ? 'text-rose-600' : 'text-emerald-600'}`;
+    }
+    if (metaEl) metaEl.textContent = data.meta;
+    if (titleEl) titleEl.textContent = data.title;
+    if (quoteEl) quoteEl.textContent = `"${data.quote}"`;
+    if (window.lucide) lucide.createIcons();
 }
 
 function cyclePortfolioManager(dir) {
