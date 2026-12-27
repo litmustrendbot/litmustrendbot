@@ -1,27 +1,27 @@
         <!-- ======================================================== -->
         <!-- FULL PAGE: ALPHA DESK (APPLE EDITORIAL SHOWCASE)         -->
         <!-- ======================================================== -->
-        <section id="section-avatars" class="tab-section hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <div class="mb-4">
-                <button type="button" onclick="switchTab('studio')" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-black/[0.04] hover:bg-black/[0.09] text-[#1D1D1F] transition-all cursor-pointer" title="Back to AI Studio">
+        <section id="section-avatars" class="tab-section hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:min-h-[calc(100vh-64px)] lg:flex lg:flex-col lg:justify-center">
+            <div class="mb-2">
+                <button type="button" onclick="switchTab('studio')" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-black/[0.04] hover:bg-black/[0.09] text-[#1D1D1F] transition-all cursor-pointer" title="Back to AI Studio">
                     <i data-lucide="arrow-left" class="w-4 h-4"></i>
                 </button>
             </div>
-            <!-- Box-Free Two-Column Apple Showcase -->
-            <div id="avatar-showcase-card" class="relative grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center px-6 sm:px-12">
+            <!-- Box-Free Two-Column Apple Showcase (Fits One Screen) -->
+            <div id="avatar-showcase-card" class="relative grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center px-6 sm:px-12">
                 <!-- Carousel Previous Button (Far Left) -->
-                <button type="button" onclick="cyclePortfolioManager(-1)" class="hidden sm:flex absolute left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/[0.04] hover:bg-black/[0.09] text-[#1D1D1F] items-center justify-center transition-all cursor-pointer" title="Previous Portfolio Manager">
+                <button type="button" onclick="cyclePortfolioManager(-1)" class="hidden sm:flex absolute left-0 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/[0.04] hover:bg-black/[0.09] text-[#1D1D1F] items-center justify-center transition-all cursor-pointer" title="Previous Portfolio Manager">
                     <i data-lucide="chevron-left" class="w-4 h-4"></i>
                 </button>
 
                 <!-- Left: Full-Body 3D Character on White Background -->
                 <div class="lg:col-span-5 flex flex-col items-center">
-                    <div class="relative w-full flex items-center justify-center min-h-[380px] sm:min-h-[440px]">
-                        <img id="avatar-showcase-img" src="/static/img/avatars/marcus_full.png" alt="Portfolio Manager" class="h-[360px] sm:h-[420px] w-auto max-w-full object-contain transition-all duration-500">
+                    <div class="relative w-full flex items-center justify-center min-h-[280px] sm:min-h-[340px]">
+                        <img id="avatar-showcase-img" src="/static/img/avatars/marcus_full.png" alt="Portfolio Manager" class="h-[270px] sm:h-[330px] w-auto max-w-full object-contain transition-all duration-500">
                     </div>
 
                     <!-- Mobile Carousel Controls + Dots -->
-                    <div class="flex items-center justify-center space-x-3 mt-4">
+                    <div class="flex items-center justify-center space-x-3 mt-2.5">
                         <button type="button" onclick="cyclePortfolioManager(-1)" class="sm:hidden w-8 h-8 rounded-full bg-black/[0.04] hover:bg-black/[0.09] text-[#1D1D1F] flex items-center justify-center cursor-pointer" title="Previous">
                             <i data-lucide="chevron-left" class="w-4 h-4"></i>
                         </button>
@@ -33,51 +33,51 @@
                 </div>
 
                 <!-- Carousel Next Button (Far Right) -->
-                <button type="button" onclick="cyclePortfolioManager(1)" class="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/[0.04] hover:bg-black/[0.09] text-[#1D1D1F] items-center justify-center transition-all cursor-pointer" title="Next Portfolio Manager">
+                <button type="button" onclick="cyclePortfolioManager(1)" class="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/[0.04] hover:bg-black/[0.09] text-[#1D1D1F] items-center justify-center transition-all cursor-pointer" title="Next Portfolio Manager">
                     <i data-lucide="chevron-right" class="w-4 h-4"></i>
                 </button>
 
                 <!-- Right: Pure Apple Editorial Characteristics, Likes & Dislikes (Zero Boxes) -->
                 <div class="lg:col-span-7 divide-y divide-black/[0.08]">
-                    <div class="pb-5">
+                    <div class="pb-3">
                         <div class="flex items-baseline justify-between gap-4">
-                            <h3 id="avatar-showcase-name" class="text-3xl sm:text-4xl font-bold tracking-tight text-[#1D1D1F]">Marcus Vance</h3>
+                            <h3 id="avatar-showcase-name" class="text-2xl sm:text-3xl font-bold tracking-tight text-[#1D1D1F]">Marcus Vance</h3>
                             <span id="avatar-condition-badge" class="text-xs font-semibold text-emerald-600">Stoic</span>
                         </div>
-                        <p id="avatar-showcase-meta" class="text-sm text-[#86868B] mt-1">London Session Specialist</p>
+                        <p id="avatar-showcase-meta" class="text-xs sm:text-sm text-[#86868B] mt-0.5">London Session Specialist</p>
                     </div>
 
-                    <div class="py-4">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#86868B] block mb-1">Strategy</span>
-                        <p id="avatar-dossier-strategy" class="text-sm font-semibold text-[#1D1D1F] leading-relaxed">London Liquidity Sweep</p>
+                    <div class="py-2.5">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-[#86868B] block mb-0.5">Strategy</span>
+                        <p id="avatar-dossier-strategy" class="text-xs sm:text-[13px] font-semibold text-[#1D1D1F] leading-snug">London Liquidity Sweep</p>
                     </div>
 
-                    <div class="py-4">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#86868B] block mb-1">Characteristics</span>
-                        <p id="avatar-dossier-traits" class="text-sm text-[#1D1D1F] leading-relaxed">Calm, introverted early-riser who skips loud parties to read philosophy and hit the dance studio.</p>
+                    <div class="py-2.5">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-[#86868B] block mb-0.5">Characteristics</span>
+                        <p id="avatar-dossier-traits" class="text-xs sm:text-[13px] text-[#1D1D1F] leading-snug">Calm, introverted early-riser who skips loud parties to read philosophy and hit the dance studio.</p>
                     </div>
 
-                    <div class="py-4">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#86868B] block mb-1">Attitude</span>
-                        <p id="avatar-dossier-attitude" class="text-sm text-[#1D1D1F] leading-relaxed">Composed, grounded, and quietly confident</p>
+                    <div class="py-2.5">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-[#86868B] block mb-0.5">Attitude</span>
+                        <p id="avatar-dossier-attitude" class="text-xs sm:text-[13px] text-[#1D1D1F] leading-snug">Composed, grounded, and quietly confident</p>
                     </div>
 
-                    <div class="py-4">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#86868B] block mb-1">Hobby &amp; Win Celebration</span>
-                        <p id="avatar-dossier-hobby" class="text-sm text-[#1D1D1F] leading-relaxed">Freestyle Dancing &mdash; breaks into a victory dance after every winning trade</p>
+                    <div class="py-2.5">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-[#86868B] block mb-0.5">Hobby &amp; Win Celebration</span>
+                        <p id="avatar-dossier-hobby" class="text-xs sm:text-[13px] text-[#1D1D1F] leading-snug">Freestyle Dancing &mdash; breaks into a victory dance after every winning trade</p>
                     </div>
 
-                    <div class="py-4">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 block mb-1">Likes</span>
-                        <p id="avatar-dossier-likes" class="text-sm text-[#1D1D1F] leading-relaxed">Morning espresso, reading books, clean beats, quiet mornings</p>
+                    <div class="py-2.5">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-600 block mb-0.5">Likes</span>
+                        <p id="avatar-dossier-likes" class="text-xs sm:text-[13px] text-[#1D1D1F] leading-snug">Morning espresso, reading books, clean beats, quiet mornings</p>
                     </div>
 
-                    <div class="py-4">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-rose-600 block mb-1">Dislikes</span>
-                        <p id="avatar-dossier-dislikes" class="text-sm text-[#1D1D1F] leading-relaxed">Loud parties, impulsive drama, messy rooms, rushing</p>
+                    <div class="py-2.5">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-rose-600 block mb-0.5">Dislikes</span>
+                        <p id="avatar-dossier-dislikes" class="text-xs sm:text-[13px] text-[#1D1D1F] leading-snug">Loud parties, impulsive drama, messy rooms, rushing</p>
                     </div>
 
-                    <div class="pt-5 flex items-center justify-between">
+                    <div class="pt-3 flex items-center justify-between">
                         <button type="button" onclick="chatWithActiveAvatar()" class="text-xs font-semibold text-[#1D1D1F] hover:text-[#16A34A] transition-colors cursor-pointer">
                             Chat with Manager &rarr;
                         </button>
@@ -85,7 +85,7 @@
                             Trigger Win Celebration
                         </button>
                     </div>
-                    <p id="avatar-celebration-toast" class="hidden pt-3 text-xs font-medium text-emerald-600"></p>
+                    <p id="avatar-celebration-toast" class="hidden pt-2 text-xs font-medium text-emerald-600"></p>
                 </div>
             </div>
         </section>
