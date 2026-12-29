@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 460" fill="none">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#050507" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="screen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111620" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#07090E" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="curveFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="420" height="460" fill="url(#glow)"/>
+  <!-- Floating Frameless Display -->
+  <rect x="28" y="42" width="364" height="300" rx="26" fill="url(#screen)" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.2"/>
+  <!-- Top Bar Dots -->
+  <circle cx="56" cy="68" r="4" fill="#EF4444" fill-opacity="0.8"/>
+  <circle cx="72" cy="68" r="4" fill="#F59E0B" fill-opacity="0.8"/>
+  <circle cx="88" cy="68" r="4" fill="#10B981" fill-opacity="0.8"/>
+  <rect x="286" y="60" width="82" height="16" rx="8" fill="#10B981" fill-opacity="0.18"/>
+  <text x="327" y="71" text-anchor="middle" fill="#34D399" font-family="monospace" font-size="9" font-weight="700">MT5 LIVE</text>
+  <!-- Grid Lines -->
+  <line x1="52" y1="120" x2="368" y2="120" stroke="#FFFFFF" stroke-opacity="0.06"/>
+  <line x1="52" y1="175" x2="368" y2="175" stroke="#FFFFFF" stroke-opacity="0.06"/>
+  <line x1="52" y1="230" x2="368" y2="230" stroke="#FFFFFF" stroke-opacity="0.06"/>
+  <!-- Candlesticks -->
+  <line x1="78" y1="190" x2="78" y2="242" stroke="#EF4444" stroke-width="2"/>
+  <rect x="72" y="202" width="12" height="26" rx="2" fill="#EF4444"/>
+  <line x1="112" y1="185" x2="112" y2="235" stroke="#10B981" stroke-width="2"/>
+  <rect x="106" y="196" width="12" height="24" rx="2" fill="#10B981"/>
+  <line x1="146" y1="162" x2="146" y2="215" stroke="#10B981" stroke-width="2"/>
+  <rect x="140" y="172" width="12" height="30" rx="2" fill="#10B981"/>
+  <line x1="180" y1="158" x2="180" y2="205" stroke="#EF4444" stroke-width="2"/>
+  <rect x="174" y="168" width="12" height="20" rx="2" fill="#EF4444"/>
+  <line x1="214" y1="132" x2="214" y2="188" stroke="#10B981" stroke-width="2"/>
+  <rect x="208" y="142" width="12" height="34" rx="2" fill="#10B981"/>
+  <line x1="248" y1="118" x2="248" y2="168" stroke="#10B981" stroke-width="2"/>
+  <rect x="242" y="128" width="12" height="28" rx="2" fill="#10B981"/>
+  <line x1="282" y1="104" x2="282" y2="152" stroke="#10B981" stroke-width="2"/>
+  <rect x="276" y="114" width="12" height="24" rx="2" fill="#10B981"/>
+  <line x1="316" y1="92" x2="316" y2="138" stroke="#10B981" stroke-width="2"/>
+  <rect x="310" y="102" width="12" height="22" rx="2" fill="#34D399"/>
+  <!-- Smooth Equity Trendline -->
+  <path d="M56 268 C110 258, 140 220, 195 198 C245 178, 285 130, 362 96 L362 285 L56 285 Z" fill="url(#curveFill)"/>
+  <path d="M56 268 C110 258, 140 220, 195 198 C245 178, 285 130, 362 96" stroke="#34D399" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="362" cy="96" r="5" fill="#34D399" stroke="#FFFFFF" stroke-width="2"/>
+  <!-- Floating Execution Pill -->
+  <rect x="64" y="302" width="292" height="58" rx="18" fill="#0F141D" stroke="#FFFFFF" stroke-opacity="0.14"/>
+  <circle cx="96" cy="331" r="14" fill="#10B981" fill-opacity="0.2"/>
+  <path d="M90 331 L94 335 L103 326" stroke="#34D399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="122" y="326" fill="#FFFFFF" font-family="sans-serif" font-size="12" font-weight="700">AI Strategy Executed</text>
+  <text x="122" y="343" fill="#94A3B8" font-family="monospace" font-size="10">EURUSD 15m  •  +2.80R  •  Auto-SL</text>
+  <!-- Caption -->
+  <text x="210" y="405" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="15" font-weight="700">AI Studio, Backtesting &amp; MT5 Automation</text>
+  <text x="210" y="427" text-anchor="middle" fill="#94A3B8" font-family="sans-serif" font-size="11">Codify any strategy and deploy it effortlessly.</text>
+</svg>
