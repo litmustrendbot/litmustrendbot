@@ -669,6 +669,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initialize Living 3D Strategy Manager Avatars
     if (typeof initStrategyAvatars === 'function') initStrategyAvatars();
 
+    // Start 5-second 10-image Auth showcase carousel
+    if (typeof startAuthCarousel === 'function') startAuthCarousel();
+
     // Render all Lucide icons on initial load
     if (window.lucide) lucide.createIcons();
 });
@@ -1620,6 +1623,57 @@ function closeAuthModal() {
 }
 
 let authPageMode = 'signin';
+let authCarouselTimer = null;
+let authSlideIdx = 0;
+
+const AUTH_OFFER_SLIDES = [
+    { img: '/static/img/auth_slides/offer_1.jpg', title: 'AI Studio, Backtesting & MT5 Automation', desc: 'Turn ideas into live automated strategies with zero code.' },
+    { img: '/static/img/auth_slides/offer_2.jpg', title: 'Your Time Machine Backtester', desc: 'Stress-test your edge across years of historical market data.' },
+    { img: '/static/img/auth_slides/offer_3.jpg', title: 'Alpha Desk Portfolio Managers', desc: 'Living managers executing your rules across every MT5 account.' },
+    { img: '/static/img/auth_slides/offer_4.jpg', title: 'TradeZella-Grade Account Journal', desc: 'Daily P&L heatmaps, MAE/MFE analytics, and multi-account tracking.' },
+    { img: '/static/img/auth_slides/offer_5.jpg', title: 'Verified 9:16 & 16:9 Signature Cards', desc: 'Anti-scam QR-verified trade cards ready for social media.' }
+];
+
+const AUTH_CUST_SLIDES = [
+    { img: '/static/img/auth_slides/cust_1.jpg', quote: '"My Portfolio Manager runs my London sweep while I sleep."', author: 'Elena R. • Funded Trader' },
+    { img: '/static/img/auth_slides/cust_2.jpg', quote: '"Passed my $100k prop challenge in 11 days with zero manual stress."', author: 'Marcus V. • Prop Desk Trader' },
+    { img: '/static/img/auth_slides/cust_3.jpg', quote: '"Your Time Machine saved me from trading a broken breakout rule."', author: 'Kenji S. • Algorithmic Trader' },
+    { img: '/static/img/auth_slides/cust_4.jpg', quote: '"The Account Journal and QR Signature Cards are unmatched."', author: 'Viktor K. • Gold Specialist' },
+    { img: '/static/img/auth_slides/cust_5.jpg', quote: '"Finally feels like having a real institutional desk in my pocket."', author: 'Aria C. • FX Swing Trader' }
+];
+
+function startAuthCarousel() {
+    if (authCarouselTimer) clearInterval(authCarouselTimer);
+    authCarouselTimer = setInterval(() => {
+        authSlideIdx = (authSlideIdx + 1) % AUTH_OFFER_SLIDES.length;
+        const off = AUTH_OFFER_SLIDES[authSlideIdx];
+        const cust = AUTH_CUST_SLIDES[authSlideIdx];
+        const oImg = document.getElementById('auth-offer-img');
+        const cImg = document.getElementById('auth-cust-img');
+        if (oImg) {
+            oImg.style.opacity = '0.25';
+            setTimeout(() => {
+                oImg.src = off.img;
+                const ot = document.getElementById('auth-offer-title');
+                const od = document.getElementById('auth-offer-desc');
+                if (ot) ot.textContent = off.title;
+                if (od) od.textContent = off.desc;
+                oImg.style.opacity = '1';
+            }, 220);
+        }
+        if (cImg) {
+            cImg.style.opacity = '0.25';
+            setTimeout(() => {
+                cImg.src = cust.img;
+                const cq = document.getElementById('auth-cust-quote');
+                const ca = document.getElementById('auth-cust-author');
+                if (cq) cq.textContent = cust.quote;
+                if (ca) ca.textContent = cust.author;
+                cImg.style.opacity = '1';
+            }, 220);
+        }
+    }, 5000);
+}
 
 function openAuthPage(mode = 'signin') {
     setAuthPageMode(mode);
