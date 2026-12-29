@@ -663,7 +663,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const modelLbl = document.getElementById('active-ai-model-label');
     if (modelLbl && selectedAiLabel) modelLbl.textContent = selectedAiLabel;
 
-    // Initialize TradeZella-grade Journal analytics
+    // Initialize Institutional-grade Journal analytics
     if (typeof initJournalAnalytics === 'function') initJournalAnalytics();
 
     // Initialize Living 3D Strategy Manager Avatars
@@ -1630,7 +1630,7 @@ const AUTH_OFFER_SLIDES = [
     { img: '/static/img/auth_slides/offer_1.jpg', title: 'AI Studio, Backtesting & MT5 Automation', desc: 'Turn ideas into live automated strategies with zero code.' },
     { img: '/static/img/auth_slides/offer_2.jpg', title: 'Your Time Machine Backtester', desc: 'Stress-test your edge across years of historical market data.' },
     { img: '/static/img/auth_slides/offer_3.jpg', title: 'Alpha Desk Portfolio Managers', desc: 'Living managers executing your rules across every MT5 account.' },
-    { img: '/static/img/auth_slides/offer_4.jpg', title: 'TradeZella-Grade Account Journal', desc: 'Daily P&L heatmaps, MAE/MFE analytics, and multi-account tracking.' },
+    { img: '/static/img/auth_slides/offer_4.jpg', title: 'Institutional-Grade Account Journal', desc: 'Daily P&L heatmaps, MAE/MFE analytics, and multi-account tracking.' },
     { img: '/static/img/auth_slides/offer_5.jpg', title: 'Verified 9:16 & 16:9 Signature Cards', desc: 'Anti-scam QR-verified trade cards ready for social media.' }
 ];
 
