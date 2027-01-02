@@ -1649,20 +1649,34 @@ const OVERVIEW_MIDDLE_TEXTS = [
     'Describe your strategy. Let AI trade it live.',
     'Simulate ten years of tick data in 850ms.'
 ];
+const OVERVIEW_ROW2_TEXTS = [
+    'Connect MT5 in seconds. Encrypted vault sync.',
+    'Zero emotion, zero delay. 24/5 live execution.'
+];
 let overviewMiddleTimer = null;
 
 function startOverviewMiddleRotator() {
-    const el = document.getElementById('overview-middle-rotator-text');
-    if (!el) return;
+    const el1 = document.getElementById('overview-middle-rotator-text');
+    const el2 = document.getElementById('overview-row2-rotator-text');
+    if (!el1 && !el2) return;
     if (overviewMiddleTimer) clearInterval(overviewMiddleTimer);
     let idx = 0;
     overviewMiddleTimer = setInterval(() => {
         idx = (idx + 1) % OVERVIEW_MIDDLE_TEXTS.length;
-        el.style.opacity = '0';
-        setTimeout(() => {
-            el.textContent = OVERVIEW_MIDDLE_TEXTS[idx];
-            el.style.opacity = '1';
-        }, 250);
+        if (el1) {
+            el1.style.opacity = '0';
+            setTimeout(() => {
+                el1.textContent = OVERVIEW_MIDDLE_TEXTS[idx];
+                el1.style.opacity = '1';
+            }, 250);
+        }
+        if (el2) {
+            el2.style.opacity = '0';
+            setTimeout(() => {
+                el2.textContent = OVERVIEW_ROW2_TEXTS[idx % OVERVIEW_ROW2_TEXTS.length];
+                el2.style.opacity = '1';
+            }, 250);
+        }
     }, 5000);
 }
 
