@@ -1646,8 +1646,8 @@ const AUTH_CUST_SLIDES = [
 ];
 
 const OVERVIEW_MIDDLE_TEXTS = [
-    'Prompts to live trades.',
-    '10 years in 850ms.'
+    'Describe your strategy once. Let AI execute every setup.',
+    'Simulate ten years of tick data in under 850ms.'
 ];
 let overviewMiddleTimer = null;
 
