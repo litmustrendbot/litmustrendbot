@@ -432,24 +432,28 @@
 
 /* Keep outer left and right grid edges square while keeping inner edges rounded */
 @media (min-width: 768px) and (max-width: 1023px) {
-    #how-it-operates .litmus-reference-card:nth-child(2n + 1) {
+    #how-it-operates .litmus-reference-card:nth-child(2n + 1),
+    #how-it-operates .litmus-reference-card:nth-child(6) {
         border-top-left-radius: 0;
         border-bottom-left-radius: 0;
     }
     #how-it-operates .litmus-reference-card:nth-child(2n),
-    #how-it-operates .litmus-reference-card:nth-child(7) {
+    #how-it-operates .litmus-reference-card:nth-child(6) {
         border-top-right-radius: 0;
         border-bottom-right-radius: 0;
     }
 }
 
 @media (min-width: 1024px) {
-    #how-it-operates .litmus-reference-card:nth-child(3n + 1) {
+    #how-it-operates .litmus-reference-card:nth-child(1),
+    #how-it-operates .litmus-reference-card:nth-child(4),
+    #how-it-operates .litmus-reference-card:nth-child(6) {
         border-top-left-radius: 0;
         border-bottom-left-radius: 0;
     }
-    #how-it-operates .litmus-reference-card:nth-child(3n),
-    #how-it-operates .litmus-reference-card:nth-child(7) {
+    #how-it-operates .litmus-reference-card:nth-child(3),
+    #how-it-operates .litmus-reference-card:nth-child(5),
+    #how-it-operates .litmus-reference-card:nth-child(6) {
         border-top-right-radius: 0;
         border-bottom-right-radius: 0;
     }
