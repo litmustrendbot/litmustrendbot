@@ -1646,8 +1646,8 @@ const AUTH_CUST_SLIDES = [
 ];
 
 const OVERVIEW_MIDDLE_TEXTS = [
-    'Easy methods like natural language prompts, drawn candlestick zones, or MT5 screenshot uploads. Everything is interpreted automatically.',
-    'No more manual calculations. We simulate 10 years of institutional tick data in under 850ms with realistic floating spreads, slippage, and news spikes.'
+    'Prompts to live trades.',
+    '10 years in 850ms.'
 ];
 let overviewMiddleTimer = null;
 
