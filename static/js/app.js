@@ -1687,8 +1687,21 @@ function initStorytellingCarousel() {
     showSlide(0);
     startTimer();
 
+    let clickTimer = null;
+    container.addEventListener('click', () => {
+        if (clickTimer) clearTimeout(clickTimer);
+        clickTimer = setTimeout(() => {
+            container.classList.toggle('story-drawer-open');
+            clickTimer = null;
+        }, 220);
+    });
+
     container.addEventListener('dblclick', (e) => {
         e.preventDefault();
+        if (clickTimer) {
+            clearTimeout(clickTimer);
+            clickTimer = null;
+        }
         advanceImmediately();
     });
 
@@ -1696,6 +1709,10 @@ function initStorytellingCarousel() {
     container.addEventListener('touchend', () => {
         const now = Date.now();
         if (now - lastTap < 350) {
+            if (clickTimer) {
+                clearTimeout(clickTimer);
+                clickTimer = null;
+            }
             advanceImmediately();
             lastTap = 0;
         } else {

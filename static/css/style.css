@@ -505,14 +505,19 @@
     display: none !important;
 }
 
-/* Apple Storytelling Carousel (5s auto-rotate, hover slide-from-left, double-tap next, no buttons) */
+/* Apple Storytelling Carousel (5s auto-rotate, click toggles left writeup drawer, double-tap next) */
 #apple-storytelling-flow {
     cursor: pointer;
     user-select: none;
+    position: relative;
 }
 
 #apple-storytelling-flow > section {
     display: none;
+    position: relative;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    border-bottom: 0 !important;
 }
 
 #apple-storytelling-flow > section.is-active {
@@ -520,24 +525,46 @@
     animation: storySlideFade 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-#apple-storytelling-flow:hover > section.is-active h2 {
-    animation: storySlideFromLeft 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+#apple-storytelling-flow > section > div:first-child {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 30;
+    width: min(88vw, 430px);
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 3rem 2.5rem !important;
+    display: flex;
+    align-items: center;
+    text-align: left !important;
+    background: linear-gradient(135deg, rgba(7, 11, 14, 0.92), rgba(10, 24, 19, 0.88));
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 24px 0 60px rgba(0, 0, 0, 0.65);
+    transform: translateX(-100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+}
+
+#apple-storytelling-flow.story-drawer-open > section.is-active > div:first-child {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#apple-storytelling-flow > section > div:first-child h2 {
+    color: #FFFFFF !important;
+    font-size: clamp(2rem, 3.2vw, 2.85rem) !important;
+    line-height: 1.12 !important;
+    text-align: left !important;
 }
 
 @keyframes storySlideFade {
     0% { opacity: 0; }
     100% { opacity: 1; }
-}
-
-@keyframes storySlideFromLeft {
-    0% {
-        opacity: 0;
-        transform: translateX(-80px);
-    }
-    100% {
-        opacity: 1;
-        transform: translateX(0);
-    }
 }
 
 /* Full-screen Automated Journaling Band sitting behind Row 2 */
