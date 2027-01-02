@@ -505,6 +505,41 @@
     display: none !important;
 }
 
+/* Apple Storytelling Carousel (5s auto-rotate, hover slide-from-left, double-tap next, no buttons) */
+#apple-storytelling-flow {
+    cursor: pointer;
+    user-select: none;
+}
+
+#apple-storytelling-flow > section {
+    display: none;
+}
+
+#apple-storytelling-flow > section.is-active {
+    display: block;
+    animation: storySlideFade 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#apple-storytelling-flow:hover > section.is-active h2 {
+    animation: storySlideFromLeft 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes storySlideFade {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+@keyframes storySlideFromLeft {
+    0% {
+        opacity: 0;
+        transform: translateX(-80px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
 /* Full-screen Automated Journaling Band sitting behind Row 2 */
 .litmus-journaling-band {
     background-color: #06130E;

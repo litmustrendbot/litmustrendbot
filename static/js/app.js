@@ -675,6 +675,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Start 5-second alternating text in overview middle card
     if (typeof startOverviewMiddleRotator === 'function') startOverviewMiddleRotator();
 
+    // Start 5-second Apple storytelling carousel (double-tap advances immediately)
+    if (typeof initStorytellingCarousel === 'function') initStorytellingCarousel();
+
     // Render all Lucide icons on initial load
     if (window.lucide) lucide.createIcons();
 });
@@ -1654,6 +1657,52 @@ const OVERVIEW_ROW2_TEXTS = [
     'Zero emotion, zero delay. 24/5 live execution.'
 ];
 let overviewMiddleTimer = null;
+
+let storyCarouselTimer = null;
+
+function initStorytellingCarousel() {
+    const container = document.getElementById('apple-storytelling-flow');
+    if (!container) return;
+    const slides = Array.from(container.querySelectorAll(':scope > section'));
+    if (slides.length < 2) return;
+
+    let idx = 0;
+    const showSlide = (nextIdx) => {
+        slides.forEach((s, i) => s.classList.toggle('is-active', i === nextIdx));
+        idx = nextIdx;
+    };
+
+    const startTimer = () => {
+        if (storyCarouselTimer) clearInterval(storyCarouselTimer);
+        storyCarouselTimer = setInterval(() => {
+            showSlide((idx + 1) % slides.length);
+        }, 5000);
+    };
+
+    const advanceImmediately = () => {
+        showSlide((idx + 1) % slides.length);
+        startTimer();
+    };
+
+    showSlide(0);
+    startTimer();
+
+    container.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+        advanceImmediately();
+    });
+
+    let lastTap = 0;
+    container.addEventListener('touchend', () => {
+        const now = Date.now();
+        if (now - lastTap < 350) {
+            advanceImmediately();
+            lastTap = 0;
+        } else {
+            lastTap = now;
+        }
+    }, { passive: true });
+}
 
 function startOverviewMiddleRotator() {
     const el1 = document.getElementById('overview-middle-rotator-text');
