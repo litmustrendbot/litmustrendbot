@@ -365,20 +365,23 @@
     transform: scale(1.05);
 }
 
-/* Litmus Cutout Windows - Physical Holes in White Foreground Looking Into Deep Emerald */
+/* Litmus Cutout Windows - Shared Fixed Emerald World Behind White Foreground */
 .litmus-reference-card {
-    background: radial-gradient(circle at 50% 65%, #12382B 0%, #0B231B 48%, #06140F 100%);
+    background-color: #06130E;
+    background-image:
+        radial-gradient(circle at 25% 30%, rgba(16, 185, 129, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 78% 70%, rgba(52, 211, 153, 0.18) 0%, transparent 45%),
+        radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 100vw 100vh, 100vw 100vh, 24px 24px;
+    background-attachment: fixed;
     border-radius: 28px;
-    border-top: 4px solid #CBD5E1;
-    border-left: 3px solid #E2E8F0;
-    border-right: 3px solid #E2E8F0;
-    border-bottom: 2px solid #FFFFFF;
+    border: 1px solid rgba(0, 0, 0, 0.12);
     box-shadow:
-        inset 0 30px 44px -4px rgba(0, 0, 0, 0.96),
-        inset 0 10px 18px rgba(0, 0, 0, 0.92),
-        inset 18px 0 32px -6px rgba(0, 0, 0, 0.88),
-        inset -18px 0 32px -6px rgba(0, 0, 0, 0.88),
-        inset 0 -8px 18px -4px rgba(0, 0, 0, 0.65);
+        inset 0 18px 34px -6px rgba(0, 0, 0, 0.90),
+        inset 0 5px 12px rgba(0, 0, 0, 0.85),
+        inset 12px 0 24px -8px rgba(0, 0, 0, 0.78),
+        inset -12px 0 24px -8px rgba(0, 0, 0, 0.78),
+        0 1px 0 rgba(255, 255, 255, 0.95);
     position: relative;
     overflow: hidden;
     display: flex;
@@ -389,34 +392,42 @@
 }
 
 .litmus-reference-card.litmus-card-compact {
-    background: radial-gradient(circle at 20% 55%, #133B2D 0%, #0A2018 52%, #07130F 100%);
-    border-top: 4px solid #CBD5E1;
-    border-left: 3px solid #E2E8F0;
-    border-right: 3px solid #E2E8F0;
-    border-bottom: 2px solid #FFFFFF;
+    background-color: #06130E;
+    background-image:
+        radial-gradient(circle at 25% 30%, rgba(16, 185, 129, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 78% 70%, rgba(52, 211, 153, 0.18) 0%, transparent 45%),
+        radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 100vw 100vh, 100vw 100vh, 24px 24px;
+    background-attachment: fixed;
+    border: 1px solid rgba(0, 0, 0, 0.12);
     min-height: 250px;
     border-radius: 24px;
     box-shadow:
-        inset 0 24px 36px -4px rgba(0, 0, 0, 0.94),
-        inset 0 8px 14px rgba(0, 0, 0, 0.88),
-        inset 14px 0 26px -6px rgba(0, 0, 0, 0.82),
-        inset -14px 0 26px -6px rgba(0, 0, 0, 0.82);
+        inset 0 16px 30px -6px rgba(0, 0, 0, 0.90),
+        inset 0 4px 10px rgba(0, 0, 0, 0.82),
+        inset 10px 0 20px -8px rgba(0, 0, 0, 0.75),
+        inset -10px 0 20px -8px rgba(0, 0, 0, 0.75),
+        0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .litmus-reference-card.litmus-card-compact:hover {
+    border-color: rgba(16, 185, 129, 0.35);
     box-shadow:
-        inset 0 26px 38px -4px rgba(0, 0, 0, 0.96),
-        inset 0 0 36px rgba(34, 197, 94, 0.18);
+        inset 0 18px 34px -6px rgba(0, 0, 0, 0.94),
+        inset 0 0 28px rgba(34, 197, 94, 0.16),
+        0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .litmus-reference-card:hover {
     transform: none !important;
+    border-color: rgba(16, 185, 129, 0.35);
     box-shadow:
-        inset 0 32px 46px -4px rgba(0, 0, 0, 0.98),
-        inset 0 10px 18px rgba(0, 0, 0, 0.92),
-        inset 18px 0 32px -6px rgba(0, 0, 0, 0.88),
-        inset -18px 0 32px -6px rgba(0, 0, 0, 0.88),
-        inset 0 0 36px rgba(34, 197, 94, 0.16);
+        inset 0 20px 38px -6px rgba(0, 0, 0, 0.94),
+        inset 0 5px 12px rgba(0, 0, 0, 0.88),
+        inset 12px 0 24px -8px rgba(0, 0, 0, 0.8),
+        inset -12px 0 24px -8px rgba(0, 0, 0, 0.8),
+        inset 0 0 32px rgba(34, 197, 94, 0.14),
+        0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 /* Ensure no cards, buttons, or interactive elements move up on hover */
