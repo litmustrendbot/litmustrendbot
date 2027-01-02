@@ -672,6 +672,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Start 5-second 10-image Auth showcase carousel
     if (typeof startAuthCarousel === 'function') startAuthCarousel();
 
+    // Start 5-second alternating text in overview middle card
+    if (typeof startOverviewMiddleRotator === 'function') startOverviewMiddleRotator();
+
     // Render all Lucide icons on initial load
     if (window.lucide) lucide.createIcons();
 });
@@ -1641,6 +1644,27 @@ const AUTH_CUST_SLIDES = [
     { img: '/static/img/auth_slides/cust_4.jpg', quote: '"The Account Journal and QR Signature Cards are unmatched."', author: 'Viktor K. • Gold Specialist' },
     { img: '/static/img/auth_slides/cust_5.jpg', quote: '"Finally feels like having a real institutional desk in my pocket."', author: 'Aria C. • FX Swing Trader' }
 ];
+
+const OVERVIEW_MIDDLE_TEXTS = [
+    'Easy methods like natural language prompts, drawn candlestick zones, or MT5 screenshot uploads. Everything is interpreted automatically.',
+    'No more manual calculations. We simulate 10 years of institutional tick data in under 850ms with realistic floating spreads, slippage, and news spikes.'
+];
+let overviewMiddleTimer = null;
+
+function startOverviewMiddleRotator() {
+    const el = document.getElementById('overview-middle-rotator-text');
+    if (!el) return;
+    if (overviewMiddleTimer) clearInterval(overviewMiddleTimer);
+    let idx = 0;
+    overviewMiddleTimer = setInterval(() => {
+        idx = (idx + 1) % OVERVIEW_MIDDLE_TEXTS.length;
+        el.style.opacity = '0';
+        setTimeout(() => {
+            el.textContent = OVERVIEW_MIDDLE_TEXTS[idx];
+            el.style.opacity = '1';
+        }, 250);
+    }, 5000);
+}
 
 function startAuthCarousel() {
     if (authCarouselTimer) clearInterval(authCarouselTimer);
