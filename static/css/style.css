@@ -510,6 +510,7 @@
     cursor: pointer;
     user-select: none;
     position: relative;
+    margin-top: 24px;
 }
 
 #apple-storytelling-flow > section {
