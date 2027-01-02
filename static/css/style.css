@@ -490,10 +490,10 @@
 .litmus-elongated-title {
     font-family: "SF Pro Display", "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
     font-weight: 300;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
+    letter-spacing: -0.025em;
+    line-height: 1.06;
     transform: scaleY(1.12);
-    transform-origin: top center;
+    transform-origin: center center;
 }
 
 /* Ensure no cards, buttons, or interactive elements move up on hover */
