@@ -500,6 +500,11 @@
     transform-origin: center center;
 }
 
+/* Ensure hidden tab sections stay hidden even when responsive flex utilities are present */
+.tab-section.hidden {
+    display: none !important;
+}
+
 /* Full-screen Automated Journaling Band sitting behind Row 2 */
 .litmus-journaling-band {
     background-color: #06130E;
